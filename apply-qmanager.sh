@@ -13,7 +13,7 @@ bytes='@SIZE@'
 previous='@PREVIOUS@'
 patch_hash='@DELTA@'
 
-fail() { echo "QManager update: $*" >&2; exit 1; }
+fail() { echo "CustomGUI update: $*" >&2; exit 1; }
 test ! -L "$root" && test ! -L "$root/state" && test ! -L "$release" \
     && grep -qx 1 "$root/QMI-INSEEGO-1" && test -s "$release" || fail 'this installation is not enrolled'
 identity=$(/opt/nvtl/bin/read_atcmd ATI)
@@ -23,15 +23,15 @@ unset identity
 test ! -L "$run" || fail 'unsafe runtime directory'
 mkdir -p "$run"
 exec 8>"$run/deploy.lock"
-flock -n 8 || fail 'another QManager deployment is running'
+flock -n 8 || fail 'another CustomGUI deployment is running'
 read -r current current_hash < "$release" || fail 'could not read the enrolled release'
 if [ "$current $current_hash" = "$version $digest" ]; then
-    echo "QManager $version is already installed."
+    echo "CustomGUI $version is already installed."
     exit 0
 fi
 test "$current $current_hash" = "$previous" || fail 'this delta does not apply to the installed release'
 opkg compare-versions "$version" '>>' "$current" || fail 'refusing a downgrade or mismatched rebuild'
-test -f "$root/config/auth.json" && test ! -L "$root/config/auth.json" || fail 'QManager authentication state is missing'
+test -f "$root/config/auth.json" && test ! -L "$root/config/auth.json" || fail 'CustomGUI authentication state is missing'
 auth_before=$(sha256sum "$root/config/auth.json")
 available=$(df -Pk /data | awk 'NR == 2 {print $4}')
 test "$((available * 1024))" -ge "$((bytes * 3 + 64 * 1024 * 1024))" || fail 'insufficient space for staging and rollback'
@@ -54,7 +54,7 @@ rollback() {
         sh "$root/service.sh" bind || ok=0
     fi
     rm -f "$release.new"
-    echo "QManager update failed. Rollback success: $ok. Staged files: $job" >&2
+    echo "CustomGUI update failed. Rollback success: $ok. Staged files: $job" >&2
     exit 1
 }
 trap rollback EXIT
@@ -117,4 +117,4 @@ mv -f "$release.new" "$release"
 trap - EXIT HUP INT TERM
 sync
 case "$job" in /data/.fx4k-update.*) rm -rf "$job" ;; esac
-echo "QManager $version installed and verified."
+echo "CustomGUI $version installed and verified."

@@ -1,4 +1,4 @@
-"""Build a signed OpenWrt feed from a QManager Inseego runtime archive."""
+"""Build a signed OpenWrt feed from a CustomGUI Inseego runtime archive."""
 import argparse
 import gzip
 import hashlib
@@ -52,7 +52,7 @@ def validate(runtime, manifest):
             names.add(member.name)
             total += member.size
     if len(names) != value['files'] or not {'QMI-INSEEGO-1','service.sh','www/health.txt'} <= names:
-        raise ValueError('The archive does not contain the expected QManager runtime.')
+        raise ValueError('The archive does not contain the expected CustomGUI runtime.')
     return f'{match[1]}+inseego.{match[2]}', value['sha256'], total
 
 
@@ -93,14 +93,14 @@ def build(args):
         f'Package: {PACKAGE}\nVersion: {version}\nArchitecture: {ARCH}\n'
         f'Installed-Size: {sum(len(content) for _, content, _ in files)}\nSection: admin\nPriority: optional\n'
         'Maintainer: ElReyDeHotspot\n'
-        'Description: Signed runtime updates for an enrolled Inseego FX4210 QManager installation.\n'
+        'Description: Signed runtime updates for an enrolled Inseego FX4210 CustomGUI installation.\n'
     )
     postinst = ('#!/bin/sh\nset -eu\n[ -z "${IPKG_INSTROOT:-}" ] || exit 0\n'
                 'exec /bin/sh /data/.fx4k-updates/apply-qmanager.sh\n')
     preinst = ('#!/bin/sh\nset -eu\n[ -z "${IPKG_INSTROOT:-}" ] || exit 0\n'
                'r=/data/qmanager-inseego\n'
                'test ! -L "$r" && grep -qx 1 "$r/QMI-INSEEGO-1" && test -s "$r/state/fx4k-release" || {\n'
-               ' echo "Run the full QManager installer to enroll this device first." >&2; exit 1; }\n')
+               ' echo "Run the full CustomGUI installer to enroll this device first." >&2; exit 1; }\n')
     package = archive([
         ('debian-binary', b'2.0\n', 0o644),
         ('data.tar.gz', archive(files), 0o644),

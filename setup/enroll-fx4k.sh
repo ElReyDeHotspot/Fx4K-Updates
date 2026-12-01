@@ -18,7 +18,7 @@ unset identity
 for path in "$root" "$root/state" "$release" "$dir" /etc/opkg /etc/opkg/keys; do
     test ! -L "$path" || fail 'unsafe installation path'
 done
-grep -qx 1 "$root/QMI-INSEEGO-1" && test -s "$root/config/auth.json" || fail 'an initialized QManager installation is required'
+grep -qx 1 "$root/QMI-INSEEGO-1" && test -s "$root/config/auth.json" || fail 'an initialized CustomGUI installation is required'
 if [ ! -s "$release" ]; then
     if ! (cd "$root" && sha256sum -c - >/dev/null <<'BASELINE'
 d6bbdc391e82ed183e45cbcb8982bf2f1bda7481096a0f7c8fbdaf75c45808e7  api.sh
@@ -1444,9 +1444,9 @@ elif printf '%s\n' "$receipt" | grep -Fxq "Version: $version" &&
 else
     feed_opkg install qmanager-inseego
 fi
-read -r current _ < /data/qmanager-inseego/state/fx4k-release || fail 'QManager release could not be verified'
+read -r current _ < /data/qmanager-inseego/state/fx4k-release || fail 'CustomGUI release could not be verified'
 test "$current" = "$version" || fail 'the signed release did not become active'
-echo "QManager $current verified."
+echo "CustomGUI $current verified."
 UPDATER
 chmod 700 "$dir/fx4k-update"
 sh "$dir/fx4k-update" --check
