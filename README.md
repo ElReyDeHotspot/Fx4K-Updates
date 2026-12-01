@@ -4,7 +4,13 @@ Signed OpenWrt package feed for enrolled deployments on the Inseego FX4210 with 
 
 ## Enroll an existing installation
 
-[Download the FX4210 enrollment script](setup/enroll-fx4k.sh) using **Download raw file**. Copy it to the router and run `sh enroll-fx4k.sh` from an existing root shell. Enrollment requires an initialized CustomGUI 0.1.35-inseego.19 installation and network access to GitHub. The script checks the installed files and the feed signature before recording enrollment. It does not need a GitHub token.
+Paste this line into an existing root SSH session on the FX4210. Enrollment requires CustomGUI 0.1.35-inseego.19 to be installed and initialized, plus network access to GitHub.
+
+```sh
+( umask 077; f=$(mktemp /tmp/fx4k-enroll.XXXXXX) || exit 1; trap 'rm -f "$f"' EXIT; curl -q -fsS --proto '=https' 'https://raw.githubusercontent.com/ElReyDeHotspot/Fx4K-Updates/0db6dbb4dd7a73b4385ec5d2b753b80666572d4f/setup/enroll-fx4k.sh' -o "$f" && printf '%s  %s\n' 'f6bdee9f12ad7a0877aff8895c696749910f3fb380358f8b2b2e02d850afa167' "$f" | sha256sum -c - && sh "$f" )
+```
+
+The command verifies the checksum of the pinned [enrollment script](setup/enroll-fx4k.sh). The script checks the installed CustomGUI files and the feed signature before recording enrollment. No GitHub token is required.
 
 Run `/data/.fx4k-updates/fx4k-update` from the router’s root shell to apply a signed update, or add `--check` to check the published version.
 
