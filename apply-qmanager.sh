@@ -30,7 +30,7 @@ if [ "$current $current_hash" = "$version $digest" ]; then
     exit 0
 fi
 test "$current $current_hash" = "$previous" || fail 'this delta does not apply to the installed release'
-opkg compare-versions "$version" gt "$current" || fail 'refusing a downgrade or mismatched rebuild'
+opkg compare-versions "$version" '>>' "$current" || fail 'refusing a downgrade or mismatched rebuild'
 test -f "$root/config/auth.json" && test ! -L "$root/config/auth.json" || fail 'QManager authentication state is missing'
 auth_before=$(sha256sum "$root/config/auth.json")
 available=$(df -Pk /data | awk 'NR == 2 {print $4}')
