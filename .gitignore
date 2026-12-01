@@ -4,5 +4,6 @@ __pycache__/
 *.token
 *.pem
 enroll*
+!setup/enroll-fx4k.sh
 private*
 feed/*.tar.gz
