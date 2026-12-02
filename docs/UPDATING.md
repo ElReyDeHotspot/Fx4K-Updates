@@ -26,7 +26,13 @@ An enrolled baseline box reports `0.1.35+inseego.19-1` followed by a SHA-256 has
 
 ## 3. Already enrolled, but missing the update button
 
-An enrolled `.19-1` box needs one SSH update to install the new button. No re-enrollment is necessary:
+An enrolled `.19-1` box needs one SSH update to install the new button. No re-enrollment is necessary. First refresh its updater with this checksum-verified, pinned command. It preserves the original client, checks the enrolled key and firmware, and verifies the signed feed before promoting the replacement. Fresh request identifiers prevent GitHub's raw-file cache from mixing an older package index with a newer signature.
+
+```sh
+( umask 077; f=$(mktemp /tmp/fx4k-refresh.XXXXXX) || exit 1; trap 'rm -f "$f"' EXIT; curl -q -fsS --proto '=https' 'https://raw.githubusercontent.com/ElReyDeHotspot/Fx4K-Updates/09e5dc43a0bff290bdad9b4026062d052c234d3e/setup/refresh-updater.sh' -o "$f" && printf '%s  %s\n' '2ed229fc598bf52d9f5456d285ff19a10801a0120991a091e1d90265e8eaa717' "$f" | sha256sum -c - && sh "$f" )
+```
+
+Then install the signed package:
 
 ```sh
 /data/.fx4k-updates/fx4k-update --check
@@ -34,7 +40,7 @@ An enrolled `.19-1` box needs one SSH update to install the new button. No re-en
 cat /data/qmanager-inseego/state/fx4k-release
 ```
 
-The check must print `Feed signature verified`. The install must finish with `CustomGUI ... verified`. The published release for this change is **0.1.35+inseego.20-2**. If it says `.19-1` is already installed, wait briefly and check again: GitHub's raw-file cache may still be serving the earlier feed. Do not manually change the version marker or disable signature verification.
+The check must print `Feed signature verified`. The install must finish with `CustomGUI ... verified`. The current published release is **0.1.35+inseego.20-3**, supporting the `.19-1` baseline and `.20-2`. If an old client still reports `.19-1`, or a feed signature check fails immediately after publication, run the refresh command above before retrying. Do not manually change the version marker or disable signature verification.
 
 Reload CustomGUI in your browser, sign in, and open **System Settings → Software Update**. If the old interface is cached, use **Ctrl+F5**. You should see **CustomGUI updates**, the installed release, and both update buttons.
 
@@ -105,4 +111,4 @@ The update preserves the existing authentication file and runtime configuration 
 
 Package `.20-1` is withdrawn. Its installer called `opkg compare-versions` from inside opkg's own post-install lock. `.20-2` replaces that comparison with a local numeric version check. The `.19-1` release marker remains the supported predecessor.
 
-Run the same two commands from step 3 to fetch `.20-2`; no package-database deletion or re-enrollment is needed. The updater installs the newer package even if `.20-1` was left unpacked. Confirm that the final release marker reports `.20-2` and the verified completion message appears.
+Run the updater-refresh command and the update commands from step 3 to fetch `.20-3`; no package-database deletion or re-enrollment is needed. The updater installs the newer package even if `.20-1` was left unpacked. Confirm that the final release marker reports `.20-3` and the verified completion message appears.

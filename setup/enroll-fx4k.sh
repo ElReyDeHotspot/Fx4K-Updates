@@ -1405,8 +1405,9 @@ cleanup() {
 }
 trap cleanup EXIT
 trap 'exit 1' HUP INT TERM
+nonce="$(date +%s)-$(od -An -N4 -tx4 /dev/urandom | tr -d ' \n')"
 fetch() {
-    curl -q -fsS --proto '=https' --connect-timeout 12 --max-time 180 -o "$tmp/$1" "$feed/$1"
+    curl -q -fsS --proto '=https' --connect-timeout 12 --max-time 180 -o "$tmp/$1" "$feed/$1?fx4k_check=$nonce"
 }
 fetch Packages.gz && fetch Packages.sig || fail 'could not read the public feed'
 gzip -dc "$tmp/Packages.gz" > "$tmp/Packages"

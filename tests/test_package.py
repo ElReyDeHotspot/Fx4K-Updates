@@ -5,12 +5,13 @@ repo=Path(__file__).resolve().parent.parent
 fields=dict(line.split(': ',1) for line in (repo/'feed/Packages').read_text().splitlines() if ': ' in line)
 p=repo/'feed'/fields['Filename'];raw=p.read_bytes()
 assert len(raw)==int(fields['Size']) and hashlib.sha256(raw).hexdigest()==fields['SHA256sum']
-assert fields['Version']=='0.1.35+inseego.20-2' and fields['Architecture']=='aarch64_cortex-a53'
+assert fields['Version']=='0.1.35+inseego.20-3' and fields['Architecture']=='aarch64_cortex-a53'
 with tarfile.open(p) as outer:
  with tarfile.open(fileobj=io.BytesIO(outer.extractfile('./data.tar.gz').read())) as data:
   worker=data.extractfile('./data/.fx4k-updates/apply-qmanager.sh').read().decode()
   delta=data.extractfile('./data/.fx4k-updates/incoming.tar.gz').read()
-  assert "previous='0.1.35+inseego.19-1 7782b06acaf2c7e3ee98f1e2d0090b5da96198ba26e110f2f3df47351f28ab7b'" in worker
+  assert "previous='0.1.35+inseego.19-1 7782b06acaf2c7e3ee98f1e2d0090b5da96198ba26e110f2f3df47351f28ab7b\n0.1.35+inseego.20-2 bf9d9b01e31fcebd6862dc468cb0a6fba543fbf30716bbc12f1375e7e9993113'" in worker
+  assert 'touch "$root/$file"' in worker
   assert "patch_hash='"+hashlib.sha256(delta).hexdigest()+"'" in worker
   assert "'authentication file changed'" in worker and 'rollback' in worker
  with tarfile.open(fileobj=io.BytesIO(delta)) as t:

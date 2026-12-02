@@ -76,6 +76,15 @@ def build(args):
         if version_parts(version.rsplit('-', 1)[0], args.revision) <= version_parts(prev_version, args.previous_revision):
             raise ValueError('An update must be newer than its predecessor')
         previous = f'{prev_version}-{args.previous_revision} {prev_sha}'
+        accepted = [previous]
+        for entry in getattr(args, 'additional_previous', []):
+            match = re.fullmatch(r'(\d+\.\d+\.\d+\+inseego\.\d+)-(\d+) ([0-9a-f]{64})', entry)
+            if not match or version_parts(match[1], int(match[2])) >= version_parts(version.rsplit('-', 1)[0], args.revision):
+                raise ValueError('Additional predecessor must name an older exact version and SHA-256')
+            if entry in accepted:
+                raise ValueError('Duplicate predecessor')
+            accepted.append(entry)
+        previous = '\n'.join(accepted)
         with tarfile.open(args.previous_runtime, 'r:gz') as old:
             previous_hashes = {m.name: digest(old.extractfile(m).read()) for m in old}
         with tarfile.open(args.runtime, 'r:gz') as new:
@@ -140,6 +149,7 @@ if __name__ == '__main__':
     parser.add_argument('--previous-runtime', type=Path)
     parser.add_argument('--previous-manifest', type=Path)
     parser.add_argument('--previous-revision', type=int, default=1)
+    parser.add_argument('--additional-previous', action='append', default=[], help='Additional exact VERSION SHA256 release allowed by this cumulative delta')
     parser.add_argument('--output', type=Path, default=BASE/'feed')
     parser.add_argument('--usign', default='usign')
     parser.add_argument('--secret-key', required=True, type=Path)

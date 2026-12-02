@@ -2,15 +2,15 @@
 
 Signed OpenWrt package feed for enrolled deployments on the Inseego FX4210 with modem firmware 2.27.1 SVN 7.
 
-## Current update: 0.1.35+inseego.20-2
+## Current update: 0.1.35+inseego.20-3
 
 - Adds NR primary and secondary **serving frequencies** to the CA information, separate from neighbor frequencies. The carrier list refreshes during speedtests. Missing secondary band, PCI, bandwidth and signal values remain unknown.
 - Adds **CustomGUI updates** with **Check for updates** and **Update CustomGUI** under **System Settings → Software Update**.
 - Uses the existing signed package feed, authenticated same-origin requests, background installation, predecessor verification and rollback.
 
-This release upgrades the enrolled **0.1.35+inseego.19-1** baseline with runtime hash `7782b06acaf2c7e3ee98f1e2d0090b5da96198ba26e110f2f3df47351f28ab7b`.
+This cumulative release upgrades either the enrolled **0.1.35+inseego.19-1** baseline (runtime hash `7782b06acaf2c7e3ee98f1e2d0090b5da96198ba26e110f2f3df47351f28ab7b`) or **0.1.35+inseego.20-2** (runtime hash `bf9d9b01e31fcebd6862dc468cb0a6fba543fbf30716bbc12f1375e7e9993113`).
 
-**Stale box or missing the button?** Follow the [step-by-step update, enrollment and recovery guide](docs/UPDATING.md). Already enrolled `.19-1` boxes need one SSH command to install this release and its new button:
+**Stale box or missing the button?** Follow the [step-by-step update, enrollment and recovery guide](docs/UPDATING.md), including its checksum-verified updater refresh. Then already enrolled `.19-1` boxes can install this release and its new button with:
 
 ```sh
 /data/.fx4k-updates/fx4k-update

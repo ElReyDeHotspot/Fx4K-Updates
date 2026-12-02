@@ -29,7 +29,7 @@ if [ "$current $current_hash" = "$version $digest" ]; then
     echo "CustomGUI $version is already installed."
     exit 0
 fi
-test "$current $current_hash" = "$previous" || fail 'this delta does not apply to the installed release'
+printf '%s\n' "$previous" | grep -Fxq "$current $current_hash" || fail 'this delta does not apply to the installed release'
 # postinst already runs under opkg's global lock. Even compare-versions attempts
 # to take that lock on this firmware, so compare this feed's strict version
 # format without starting a nested opkg process.
@@ -108,6 +108,10 @@ while IFS= read -r file; do
     test ! -e "$root/$file.fx4k-new" && test ! -L "$root/$file.fx4k-new" || fail 'unexpected temporary path'
     cp -p "$job/new/$file" "$root/$file.fx4k-new"
     mv -f "$root/$file.fx4k-new" "$root/$file"
+    # Reproducible archives use epoch mtimes. Preserve content hashes, but give
+    # changed web files a deployment timestamp so If-Modified-Since cannot
+    # validate a cached predecessor HTML/RSC page after this update.
+    case "$file" in www/*) touch "$root/$file";; esac
 done < "$job/files"
 (cd "$root"; sha256sum -c "$job/files.sha256" > "$job/verify.log")
 test "$auth_before" = "$(sha256sum "$root/config/auth.json")" || fail 'authentication file changed'

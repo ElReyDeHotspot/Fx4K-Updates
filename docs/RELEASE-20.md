@@ -1,4 +1,4 @@
-# CustomGUI 0.1.35+inseego.20-2
+# CustomGUI 0.1.35+inseego.20-3
 
 ## Changes
 
@@ -21,7 +21,7 @@ Against the full `.19` source:
 3. Copy `gui/inseego-carrier-info.tsx` to `components/inseego-carrier-info.tsx`.
 4. Build with the project's existing locked dependencies: `node node_modules/next/dist/bin/next build --webpack`.
 5. Run `build_runtime.py` with the exact `.19` baseline archive/manifest, `--overlay runtime`, the build's `out/` as `--web-root`, and `--fork 0.1.35-inseego.20`.
-6. Run `build_feed.py` for that runtime with the `.19` predecessor and package revision2, signing with the existing feed key outside this repository.
+6. Run `build_feed.py` for that runtime with the `.19` predecessor and package revision3 plus the additional exact `.20-2` predecessor listed in the README, signing with the existing feed key outside this repository.
 
 The predecessor remains `.19-1`; packages are immutable. Increment the runtime or package revision for subsequent publications and list their supported predecessor explicitly.
 
@@ -35,3 +35,9 @@ See [UPDATING.md](UPDATING.md) for operator steps and recovery. Live verificatio
 ## Package revision 2
 
 The first live installation test of revision1 exposed a nested opkg-lock conflict during the predecessor/version guard. Revision2 uses a numeric comparison for this feed's strict version format and performs the same monotonicity check at build time. The original `.20-1` artifact is retained for immutability and is withdrawn from the package index. The signed `.20-2` package upgrades the `.19-1` runtime, including boxes with `.20-1` unpacked after that failed attempt.
+
+## Package revision 3
+
+Changed web files receive their deployment timestamp after promotion. Reproducible archive entries have epoch mtimes, which previously allowed a browser's If-Modified-Since request to reuse a predecessor HTML/RSC page. Content hashes and package signature verification are unchanged. Revision3 uses the same runtime content as revision2, with this corrected installer, and accepts both the original `.19-1` baseline and the exact `.20-2` release. Its payload is cumulative against `.19`, so stale enrolled boxes can upgrade directly.
+
+The refreshed standalone updater in `setup/fx4k-update` uses a fresh request identifier for every feed check. The checksum-pinned `setup/refresh-updater.sh` promotes it only after checking the enrolled key, firmware and current feed signature. The operator guide includes the verified refresh command. Enrollment now embeds the same fresh-request client.
