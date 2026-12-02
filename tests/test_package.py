@@ -5,7 +5,7 @@ repo=Path(__file__).resolve().parent.parent
 fields=dict(line.split(': ',1) for line in (repo/'feed/Packages').read_text().splitlines() if ': ' in line)
 p=repo/'feed'/fields['Filename'];raw=p.read_bytes()
 assert len(raw)==int(fields['Size']) and hashlib.sha256(raw).hexdigest()==fields['SHA256sum']
-assert fields['Version']=='0.1.35+inseego.20-1' and fields['Architecture']=='aarch64_cortex-a53'
+assert fields['Version']=='0.1.35+inseego.20-2' and fields['Architecture']=='aarch64_cortex-a53'
 with tarfile.open(p) as outer:
  with tarfile.open(fileobj=io.BytesIO(outer.extractfile('./data.tar.gz').read())) as data:
   worker=data.extractfile('./data/.fx4k-updates/apply-qmanager.sh').read().decode()

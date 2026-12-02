@@ -30,7 +30,17 @@ if [ "$current $current_hash" = "$version $digest" ]; then
     exit 0
 fi
 test "$current $current_hash" = "$previous" || fail 'this delta does not apply to the installed release'
-opkg compare-versions "$version" '>>' "$current" || fail 'refusing a downgrade or mismatched rebuild'
+# postinst already runs under opkg's global lock. Even compare-versions attempts
+# to take that lock on this firmware, so compare this feed's strict version
+# format without starting a nested opkg process.
+awk -v candidate="$version" -v installed="$current" 'BEGIN {
+    split(candidate,a,/[.+-]/); split(installed,b,/[.+-]/)
+    for(i=1;i<=6;i++) { if(i==4) continue
+        if((a[i]+0)>(b[i]+0)) exit 0
+        if((a[i]+0)<(b[i]+0)) exit 1
+    }
+    exit 1
+}' || fail 'refusing a downgrade or mismatched rebuild'
 test -f "$root/config/auth.json" && test ! -L "$root/config/auth.json" || fail 'CustomGUI authentication state is missing'
 auth_before=$(sha256sum "$root/config/auth.json")
 available=$(df -Pk /data | awk 'NR == 2 {print $4}')

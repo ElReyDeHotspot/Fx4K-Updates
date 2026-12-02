@@ -2,7 +2,7 @@
 
 Signed OpenWrt package feed for enrolled deployments on the Inseego FX4210 with modem firmware 2.27.1 SVN 7.
 
-## Current update: 0.1.35+inseego.20-1
+## Current update: 0.1.35+inseego.20-2
 
 - Adds NR primary and secondary **serving frequencies** to the CA information, separate from neighbor frequencies. The carrier list refreshes during speedtests. Missing secondary band, PCI, bandwidth and signal values remain unknown.
 - Adds **CustomGUI updates** with **Check for updates** and **Update CustomGUI** under **System Settings → Software Update**.

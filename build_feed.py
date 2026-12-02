@@ -68,6 +68,13 @@ def build(args):
     delta = None
     if args.previous_runtime:
         prev_version, prev_sha, _ = validate(args.previous_runtime, args.previous_manifest)
+        def version_parts(text, revision):
+            match = re.fullmatch(r'(\d+)\.(\d+)\.(\d+)\+inseego\.(\d+)', text)
+            if not match:
+                raise ValueError('Unexpected package version format')
+            return tuple(map(int, match.groups())) + (revision,)
+        if version_parts(version.rsplit('-', 1)[0], args.revision) <= version_parts(prev_version, args.previous_revision):
+            raise ValueError('An update must be newer than its predecessor')
         previous = f'{prev_version}-{args.previous_revision} {prev_sha}'
         with tarfile.open(args.previous_runtime, 'r:gz') as old:
             previous_hashes = {m.name: digest(old.extractfile(m).read()) for m in old}

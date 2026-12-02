@@ -34,7 +34,7 @@ An enrolled `.19-1` box needs one SSH update to install the new button. No re-en
 cat /data/qmanager-inseego/state/fx4k-release
 ```
 
-The check must print `Feed signature verified`. The install must finish with `CustomGUI ... verified`. The published release for this change is **0.1.35+inseego.20-1**. If it says `.19-1` is already installed, wait briefly and check again: GitHub's raw-file cache may still be serving the earlier feed. Do not manually change the version marker or disable signature verification.
+The check must print `Feed signature verified`. The install must finish with `CustomGUI ... verified`. The published release for this change is **0.1.35+inseego.20-2**. If it says `.19-1` is already installed, wait briefly and check again: GitHub's raw-file cache may still be serving the earlier feed. Do not manually change the version marker or disable signature verification.
 
 Reload CustomGUI in your browser, sign in, and open **System Settings → Software Update**. If the old interface is cached, use **Ctrl+F5**. You should see **CustomGUI updates**, the installed release, and both update buttons.
 
@@ -100,3 +100,9 @@ CA depends on the network and can change with traffic, RRC state, signal and cel
 6. If the updater reports a signature, checksum, compatibility or health-check failure, retain the log and any `/data/.fx4k-update.*` staging path named in its output for diagnosis.
 
 The update preserves the existing authentication file and runtime configuration directories. Its installer checks the web service and native poller before committing the new release marker.
+
+### If an attempted `.20-1` update failed with an opkg lock error
+
+Package `.20-1` is withdrawn. Its installer called `opkg compare-versions` from inside opkg's own post-install lock. `.20-2` replaces that comparison with a local numeric version check. The `.19-1` release marker remains the supported predecessor.
+
+Run the same two commands from step 3 to fetch `.20-2`; no package-database deletion or re-enrollment is needed. The updater installs the newer package even if `.20-1` was left unpacked. Confirm that the final release marker reports `.20-2` and the verified completion message appears.

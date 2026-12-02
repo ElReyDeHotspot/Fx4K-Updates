@@ -24,7 +24,11 @@ fx4k_status() {
     esac
     published=$(printf '%s' "$state" | jq -r '.published_version//""')
     available=false
-    if [ -n "$published" ] && [ -n "$current" ] && opkg compare-versions "$published" '>>' "$current"; then available=true; fi
+    if [ -n "$published" ] && [ -n "$current" ] &&
+       awk -v candidate="$published" -v installed="$current" 'BEGIN {
+           split(candidate,a,/[.+-]/); split(installed,b,/[.+-]/)
+           for(i=1;i<=6;i++){if(i==4)continue;if((a[i]+0)>(b[i]+0))exit 0;if((a[i]+0)<(b[i]+0))exit 1}exit 1
+       }'; then available=true; fi
     jq -n --arg current "$current" --argjson enrolled "$enrolled" --argjson available "$available" --argjson state "$state" \
       '{success:true,enrolled:$enrolled,current_version:$current,update_available:$available,phase:($state.phase//"idle"),action:($state.action//""),published_version:($state.published_version//""),message:($state.message//""),updated_at:($state.updated_at//null)}'
 }

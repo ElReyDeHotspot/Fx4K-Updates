@@ -1,4 +1,4 @@
-# CustomGUI 0.1.35+inseego.20-1
+# CustomGUI 0.1.35+inseego.20-2
 
 ## Changes
 
@@ -21,7 +21,7 @@ Against the full `.19` source:
 3. Copy `gui/inseego-carrier-info.tsx` to `components/inseego-carrier-info.tsx`.
 4. Build with the project's existing locked dependencies: `node node_modules/next/dist/bin/next build --webpack`.
 5. Run `build_runtime.py` with the exact `.19` baseline archive/manifest, `--overlay runtime`, the build's `out/` as `--web-root`, and `--fork 0.1.35-inseego.20`.
-6. Run `build_feed.py` for that runtime with the `.19` predecessor and revision1, signing with the existing feed key outside this repository.
+6. Run `build_feed.py` for that runtime with the `.19` predecessor and package revision2, signing with the existing feed key outside this repository.
 
 The predecessor remains `.19-1`; packages are immutable. Increment the runtime or package revision for subsequent publications and list their supported predecessor explicitly.
 
@@ -31,3 +31,7 @@ The predecessor remains `.19-1`; packages are immutable. Increment the runtime o
 - [NR CA signal record schema](https://github.com/aospa-op13/proprietary/blob/165e827303fd78898ad287e867c49561e84ed97c/qcril-qmi-services-headers/network_access_service_v01.h#L30702)
 
 See [UPDATING.md](UPDATING.md) for operator steps and recovery. Live verification for this publication is recorded in `verification/release-20.json`.
+
+## Package revision 2
+
+The first live installation test of revision1 exposed a nested opkg-lock conflict during the predecessor/version guard. Revision2 uses a numeric comparison for this feed's strict version format and performs the same monotonicity check at build time. The original `.20-1` artifact is retained for immutability and is withdrawn from the package index. The signed `.20-2` package upgrades the `.19-1` runtime, including boxes with `.20-1` unpacked after that failed attempt.
