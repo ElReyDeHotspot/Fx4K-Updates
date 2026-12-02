@@ -1,0 +1,1 @@
+{"success": true, "message_id": 49, "qmi_result": 0, "qmi_error": 0, "tlvs": [{"type": 2, "data": [0, 0, 0, 0]}, {"type": 1, "data": [1, 12, 3, 1, 142, 166]}, {"type": 17, "data": [1, 12, 3, 1, 142, 166, 7, 0]}, {"type": 18, "data": [1, 12, 17, 0, 0, 0]}]}

@@ -1,0 +1,73 @@
+--- a/lib/radio-info.ts
++++ b/lib/radio-info.ts
+@@ -382,7 +382,7 @@
+     .map((c) => c.bandwidthMhz)
+     .filter((mhz): mhz is number => mhz !== null);
+ 
+-  const totalMhz = breakdownMhz.length
++  const totalMhz = breakdownMhz.length > 0 && breakdownMhz.length === active.length
+     ? breakdownMhz.reduce((sum, mhz) => sum + mhz, 0)
+     : null;
+ 
+--- a/package.json
++++ b/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "qmanager",
+-  "version": "0.1.35-inseego.19",
++  "version": "0.1.35-inseego.20",
+   "private": true,
+   "scripts": {
+     "dev": "bun --bun next dev",
+--- a/components/inseego.tsx
++++ b/components/inseego.tsx
+@@ -15,7 +15,7 @@
+   if (!r.ok || !value.success) throw new Error(value.detail || `Request failed (${r.status})`);
+   return value;
+ }
+-export const INSEEGO_ROUTES = new Set(["/cellular/settings", "/cellular/cell-scanner", "/cellular/cell-scanner/neighbourcell-scanner", "/local-network/traffic-engine", "/monitoring/tailscale", "/dashboard", "/cellular", "/cellular/cell-locking", "/local-network/ttl-settings", "/about-device", "/system-settings", "/system-settings/device-access", "/system-settings/at-terminal", "/support"]);
++export const INSEEGO_ROUTES = new Set(["/cellular/settings", "/cellular/cell-scanner", "/cellular/cell-scanner/neighbourcell-scanner", "/local-network/traffic-engine", "/monitoring/tailscale", "/dashboard", "/cellular", "/cellular/cell-locking", "/local-network/ttl-settings", "/about-device", "/system-settings", "/system-settings/device-access", "/system-settings/at-terminal", "/support", "/system-settings/software-update"]);
+ export function InseegoNotice() {
+   return <div className="mx-4 mb-4 rounded-xl bg-primary/10 p-4 text-sm"><strong>QManager for Inseego Ã‚Â· FX4210</strong><p className="mt-1 text-muted-foreground">Native Inseego status and controls. Stock management remains available on the routerÃ¢â‚¬â„¢s normal web page. See System settings for supported features.</p></div>;
+ }
+@@ -25,7 +25,7 @@
+ export function InseegoInfo() {
+   const [data,setData]=useState<NativeReply>(); const [error,setError]=useState("");
+   useEffect(()=>{request("status").then(setData).catch(e=>setError(e.message));},[]);
+-  return <div className="grid gap-5"><Card><CardHeader><CardTitle>Inseego device</CardTitle><CardDescription>Identity and resource values come from the router. Cached identity values can update after a modem restart.</CardDescription></CardHeader><CardContent><p role="alert">{error}</p><dl className="grid gap-3 sm:grid-cols-2">{Object.entries(data?.status?.device ?? {}).filter(([key])=>["manufacturer","model","firmware","imei","iccid","uptime_seconds","cpu_usage","memory_used_mb","memory_total_mb","qmanager_version"].includes(key)).map(([key,value])=><div key={key}><dt className="text-xs text-muted-foreground">{key === "imei" ? "cached device IMEI" : key.replaceAll("_"," ")}</dt><dd className="break-all font-mono text-sm">{String(value)}</dd></div>)}</dl></CardContent></Card><Card><CardHeader><CardTitle>Supported controls</CardTitle></CardHeader><CardContent className="space-y-3 text-sm"><p>Live identity, carrier, SIM readiness, Qualcomm serving-cell and LTE carrier-aggregation information, full NR channel numbers, radio temperature, CPU, memory, band bubbles, guarded band tests, TTL / HL, Traffic Engine and Tailscale.</p><p>Unported features: {data?.unavailable?.join(", ") || "loadingÃ¢â‚¬Â¦"}.</p><p>NR secondary-carrier detail, per-antenna readings, connection uptime and Internet latency are not reported by this firmware provider. Missing readings remain unknown.</p><p>Native IMEI repair is available in System settings. The Quectel IMEI procedure stays disabled.</p><a className="underline" href="https://github.com/dr-dolomite/QManager" target="_blank" rel="noreferrer">Based on QManager v0.1.35 by DrDolomite</a></CardContent></Card></div>;
++  return <div className="grid gap-5"><Card><CardHeader><CardTitle>Inseego device</CardTitle><CardDescription>Identity and resource values come from the router. Cached identity values can update after a modem restart.</CardDescription></CardHeader><CardContent><p role="alert">{error}</p><dl className="grid gap-3 sm:grid-cols-2">{Object.entries(data?.status?.device ?? {}).filter(([key])=>["manufacturer","model","firmware","imei","iccid","uptime_seconds","cpu_usage","memory_used_mb","memory_total_mb","qmanager_version"].includes(key)).map(([key,value])=><div key={key}><dt className="text-xs text-muted-foreground">{key === "imei" ? "cached device IMEI" : key.replaceAll("_"," ")}</dt><dd className="break-all font-mono text-sm">{String(value)}</dd></div>)}</dl></CardContent></Card><Card><CardHeader><CardTitle>Supported controls</CardTitle></CardHeader><CardContent className="space-y-3 text-sm"><p>Live identity, carrier, SIM readiness, Qualcomm serving-cell and LTE carrier-aggregation information, full NR channel numbers, radio temperature, CPU, memory, band bubbles, guarded band tests, TTL / HL, Traffic Engine and Tailscale.</p><p>Unported features: {data?.unavailable?.join(", ") || "loadingÃ¢â‚¬Â¦"}.</p><p>NR secondary-carrier signal and bandwidth, per-antenna readings, connection uptime and Internet latency are not reported by this firmware provider. Missing readings remain unknown.</p><p>Native IMEI repair is available in System settings. The Quectel IMEI procedure stays disabled.</p><a className="underline" href="https://github.com/dr-dolomite/QManager" target="_blank" rel="noreferrer">Based on QManager v0.1.35 by DrDolomite</a></CardContent></Card></div>;
+ }
+ export function InseegoAccess() {
+   const [host,setHost]=useState("192.168.1.1"); useEffect(()=>setHost(window.location.hostname),[]);
+--- a/components/app-sidebar.tsx
++++ b/components/app-sidebar.tsx
+@@ -296,7 +296,7 @@
+   ] },
+   { groupKey: "monitoring", items: [{t_key:"tailscale",url:"/monitoring/tailscale",icon:"vpn_lock"}] },
+   { groupKey: "system", items: [
+-    {t_key:"system_settings",url:"/system-settings",icon:"settings",items:[{t_key:"device_access",url:"/system-settings/device-access"}]},
++    {t_key:"system_settings",url:"/system-settings",icon:"settings",items:[{t_key:"device_access",url:"/system-settings/device-access"},{t_key:"software_update",url:"/system-settings/software-update"}]},
+     {t_key:"at_terminal",url:"/system-settings/at-terminal",icon:"terminal"},
+   ] },
+   { items: [{t_key:"about_device",url:"/about-device",icon:"router"}], size:"sm" },
+--- a/app/cellular/page.tsx
++++ b/app/cellular/page.tsx
+@@ -1,2 +1,3 @@
+ import { InseegoInfo } from "@/components/inseego";
+-export default InseegoInfo;
++import InseegoCarrierInfo from "@/components/inseego-carrier-info";
++export default function CellularPage() {return <div className="grid gap-5"><InseegoCarrierInfo /><InseegoInfo /></div>;}
+--- a/app/system-settings/software-update/page.tsx
++++ b/app/system-settings/software-update/page.tsx
+@@ -1,7 +1,4 @@
+-import SoftwareUpdateComponent from "@/components/system-settings/software-update/software-update";
+-
+-const SoftwareUpdatePage = () => {
+-  return <SoftwareUpdateComponent />;
+-};
+-
+-export default SoftwareUpdatePage;
++import CustomGuiUpdateCard from "@/components/system-settings/software-update/customgui-update-card";
++export default function SoftwareUpdatePage() {
++  return <div className="grid gap-5"><header><h1 className="text-2xl font-semibold">Software Update</h1><p className="mt-2 text-sm text-muted-foreground">Keep this box up to date with verified CustomGUI releases.</p></header><CustomGuiUpdateCard /></div>;
++}

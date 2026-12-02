@@ -1,0 +1,12 @@
+{
+  "release": "0.1.35+inseego.20-1",
+  "date": "2026-12-02",
+  "platform": "FX4210 2.27.1 SVN 7",
+  "predecessor": "0.1.35+inseego.19-1",
+  "status": "prepared; signed-feed installation test pending publication",
+  "frontend": "Next.js production export and TypeScript checks passed",
+  "nr_parser": "serving/neighbor, primary consistency, idle/inactive, malformed/unsupported data, detailed signal schema and speedtest replay passed",
+  "live_update_bridge": "authentication, same-origin POST, invalid action, signed feed check passed",
+  "browser": "new update buttons visible; check verifies current feed; install disabled when current; no JavaScript errors",
+  "nr_limits": "D2 reports serving frequencies and RRC state; per-carrier MAC activation and unsupported secondary metrics remain unknown"
+}

@@ -1,0 +1,26 @@
+"""Check the published package's index hashes, delta and embedded predecessor."""
+from pathlib import Path
+import hashlib,io,json,tarfile
+repo=Path(__file__).resolve().parent.parent
+fields=dict(line.split(': ',1) for line in (repo/'feed/Packages').read_text().splitlines() if ': ' in line)
+p=repo/'feed'/fields['Filename'];raw=p.read_bytes()
+assert len(raw)==int(fields['Size']) and hashlib.sha256(raw).hexdigest()==fields['SHA256sum']
+assert fields['Version']=='0.1.35+inseego.20-1' and fields['Architecture']=='aarch64_cortex-a53'
+with tarfile.open(p) as outer:
+ with tarfile.open(fileobj=io.BytesIO(outer.extractfile('./data.tar.gz').read())) as data:
+  worker=data.extractfile('./data/.fx4k-updates/apply-qmanager.sh').read().decode()
+  delta=data.extractfile('./data/.fx4k-updates/incoming.tar.gz').read()
+  assert "previous='0.1.35+inseego.19-1 7782b06acaf2c7e3ee98f1e2d0090b5da96198ba26e110f2f3df47351f28ab7b'" in worker
+  assert "patch_hash='"+hashlib.sha256(delta).hexdigest()+"'" in worker
+  assert "'authentication file changed'" in worker and 'rollback' in worker
+ with tarfile.open(fileobj=io.BytesIO(delta)) as t:
+  names=t.getnames()
+  assert all(not n.startswith(('./config/','./state/','./vendor/')) for n in names)
+  needed=['bin/qmi-read','radio.sh','nas-decode.jq','radio-merge.jq','fx4k-update-api.sh','fx4k-update-worker.sh','www/cgi-bin/quecmanager/system/fx4k_update.sh','www/system-settings/software-update/index.html','www/cellular/index.html']
+  assert all('./'+n in names for n in needed)
+  for name in ['bin/qmi-read','radio.sh','nas-decode.jq','radio-merge.jq','qmi-read.json','fx4k-update-api.sh','fx4k-update-worker.sh']:
+   assert t.extractfile('./'+name).read()==(repo/'runtime'/name).read_bytes(),name
+  manifest=json.loads(t.extractfile('./qmi-read.json').read())
+  assert hashlib.sha256(t.extractfile('./bin/qmi-read').read()).hexdigest()==manifest['sha256']
+  assert hashlib.sha256(t.extractfile('./qmi-read.c').read()).hexdigest()==manifest['source_sha256']
+print('PASS: index/package/delta/helper hashes, predecessor, changed sources, UI pages, preservation boundary')

@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "sha256": "cfaacb7eee14f05f6e4ba6de1a6b7590cd3445cfa65cb40d2b440b33db7d5518",
+  "source_sha256": "2a929f9c81a415d7326a56f2ca68973e4a16e5120a0e2ab0fcbd904e00b59f7d",
+  "compiler": "Zig 0.13.0",
+  "target": "aarch64-linux-musl static",
+  "queries": [
+    "rf",
+    "signal",
+    "cell",
+    "ca",
+    "rx-lte",
+    "rx-nr",
+    "arfcn",
+    "nr-ca"
+  ],
+  "timeout_ms": 2000,
+  "protocol_sources": [
+    "https://github.com/linux-mobile-broadband/libqmi/blob/main/data/qmi-service-nas.json",
+    "https://github.com/torvalds/linux/blob/v5.15/include/uapi/linux/qrtr.h"
+  ],
+  "nr_protocol_source": "https://github.com/aospa-op13/proprietary/blob/165e827303fd78898ad287e867c49561e84ed97c/qcril-qmi-services-headers/network_access_service_v01.h",
+  "nr_read_messages": {
+    "arfcn": "0x00D2",
+    "nr-ca": "0x015C"
+  }
+}
