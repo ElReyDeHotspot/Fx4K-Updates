@@ -61,6 +61,8 @@ This delta feed cannot identify an arbitrary older or modified runtime safely. F
 
 If the full bundle is missing, obtain it from the distributor before proceeding. A stock-only box, different model, different modem firmware, or unknown release hash needs the correct full installer; changing the marker does not make it compatible.
 
+The factory **Deploy FX4200.cmd** installer refuses an existing CustomGUI tree. For an older existing installation, obtain the qualified baseline migration/recovery procedure from the distributor; do not use `--finish-existing` to force an unrelated old release, uninstall it blindly, or factory-reset it just to enroll. The automatic path in this guide is qualified for the exact `.19-1` and `.20-2` predecessors listed in the README.
+
 ## 6. Future updates from inside CustomGUI
 
 1. Sign in and open **System Settings → Software Update**.

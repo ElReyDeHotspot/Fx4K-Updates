@@ -2,11 +2,109 @@
   "release": "0.1.35+inseego.20-3",
   "date": "2026-12-02",
   "platform": "FX4210 2.27.1 SVN 7",
-  "predecessor": "0.1.35+inseego.19-1",
-  "status": "prepared; signed-feed installation test pending publication",
-  "frontend": "Next.js production export and TypeScript checks passed",
-  "nr_parser": "serving/neighbor, primary consistency, idle/inactive, malformed/unsupported data, detailed signal schema and speedtest replay passed",
-  "live_update_bridge": "authentication, same-origin POST, invalid action, signed feed check passed",
-  "browser": "new update buttons visible; check verifies current feed; install disabled when current; no JavaScript errors",
-  "nr_limits": "D2 reports serving frequencies and RRC state; per-carrier MAC activation and unsupported secondary metrics remain unknown"
+  "status": "installed and verified on the enrolled test box",
+  "runtime_sha256": "bf9d9b01e31fcebd6862dc468cb0a6fba543fbf30716bbc12f1375e7e9993113",
+  "package_filename": "qmanager-inseego_0.1.35+inseego.20-3_aarch64_cortex-a53.ipk",
+  "package_sha256": "e0ed5921793892e5a8da67c05113def71afa7b41dbe258b1d5ce48b7b68a78ef",
+  "supported_predecessors": [
+    "0.1.35+inseego.19-1",
+    "0.1.35+inseego.20-2"
+  ],
+  "live_installation": {
+    "source": "signed GitHub feed",
+    "trigger": "clicked Update CustomGUI in browser",
+    "result": "opkg install user installed; release marker and digest matched; web and native services running",
+    "observed_path": [
+      "0.1.35+inseego.19-1",
+      "0.1.35+inseego.20-2",
+      "0.1.35+inseego.20-3"
+    ],
+    "initial_button_bootstrap": "the new UI was staged for the first button test; ordinary .19 operators use the documented SSH update once",
+    "authentication_config_hash_unchanged": true
+  },
+  "frontend": {
+    "production_export_and_typescript": "passed",
+    "software_update_navigation": "passed",
+    "check_button_signed_verification": "passed",
+    "install_button_actual_upgrade": "passed",
+    "reload_and_carrier_table": "passed",
+    "javascript_errors": []
+  },
+  "http_checks": {
+    "unauthenticated_rejected": true,
+    "cross_origin_rejected": true,
+    "invalid_action_rejected": true,
+    "concurrent_requests_serialized": true,
+    "web_cache_validation": [
+      {
+        "route": "/cellular/",
+        "status": 200,
+        "last_modified": "Wed, 02 Dec 2026 18:21:38 GMT"
+      },
+      {
+        "route": "/system-settings/software-update/",
+        "status": 200,
+        "last_modified": "Wed, 02 Dec 2026 18:21:48 GMT"
+      }
+    ]
+  },
+  "up_to_date_check": {
+    "success": true,
+    "enrolled": true,
+    "current_version": "0.1.35+inseego.20-3",
+    "update_available": false,
+    "phase": "checked",
+    "action": "check",
+    "published_version": "0.1.35+inseego.20-3",
+    "message": "The update feed signature was verified.",
+    "updated_at": 1796235786
+  },
+  "speedtest": {
+    "radio_runtime_sha256": "bf9d9b01e31fcebd6862dc468cb0a6fba543fbf30716bbc12f1375e7e9993113",
+    "note": "Captured on revision2; revision3 has identical runtime content and changes only the package installer/cache handling.",
+    "samples": 38,
+    "phases": {
+      "starting": 5,
+      "download": 5,
+      "download_complete": 1,
+      "upload": 5,
+      "upload_complete": 1,
+      "complete": 21
+    },
+    "nr_carrier_counts": {
+      "3": 36,
+      "1": 2
+    },
+    "nr_ca_active": {
+      "True": 36,
+      "None": 2
+    },
+    "transient_unknown_samples": 2,
+    "provider_error_samples": 0,
+    "download_mbps": 26.4,
+    "upload_mbps": 3.4
+  },
+  "tests": [
+    "NR serving/neighbor separation",
+    "primary consistency and handover mismatch",
+    "idle/inactive states",
+    "malformed/truncated/duplicate/unsupported replies",
+    "strict optional NR CA signal records",
+    "unknown metrics and aggregate width",
+    "speedtest phase replay",
+    "package/index/delta/helper hashes",
+    "both exact predecessors embedded",
+    "version monotonicity without nested opkg",
+    "live session and same-origin enforcement",
+    "concurrent update requests serialized",
+    "HTTP If-Modified-Since returns200 for changed pages"
+  ],
+  "issues_fixed_during_live_testing": [
+    "BusyBox flock lacks -w: bounded nonblocking retries used",
+    "opkg compare-versions under postinst conflicts with opkg lock: local numeric comparison and build-time check",
+    "raw GitHub caches can mix predecessor index/signature: checksum-verified refresh installs fresh-request client",
+    "epoch archive mtimes can validate stale HTML/RSC: changed web files receive deployment timestamps"
+  ],
+  "withdrawn_package": "0.1.35+inseego.20-1; kept immutable but removed from index",
+  "nr_limits": "D2 reports serving frequencies and RRC state. Per-carrier MAC activation and unsupported secondary band/PCI/bandwidth/signal remain unknown. Inconsistent snapshots remain unknown rather than false."
 }

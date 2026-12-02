@@ -23,7 +23,7 @@ After verified completion, reload CustomGUI and use the buttons for later update
 Paste this line into an existing root SSH session on the FX4210. Enrollment requires CustomGUI 0.1.35-inseego.19 to be installed and initialized, plus network access to GitHub.
 
 ```sh
-( umask 077; f=$(mktemp /tmp/fx4k-enroll.XXXXXX) || exit 1; trap 'rm -f "$f"' EXIT; curl -q -fsS --proto '=https' 'https://raw.githubusercontent.com/ElReyDeHotspot/Fx4K-Updates/0db6dbb4dd7a73b4385ec5d2b753b80666572d4f/setup/enroll-fx4k.sh' -o "$f" && printf '%s  %s\n' 'f6bdee9f12ad7a0877aff8895c696749910f3fb380358f8b2b2e02d850afa167' "$f" | sha256sum -c - && sh "$f" )
+( umask 077; f=$(mktemp /tmp/fx4k-enroll.XXXXXX) || exit 1; trap 'rm -f "$f"' EXIT; curl -q -fsS --proto '=https' 'https://raw.githubusercontent.com/ElReyDeHotspot/Fx4K-Updates/189dda1eaf605236c20a8d08230aa988aa040f3a/setup/enroll-fx4k.sh' -o "$f" && printf '%s  %s\n' '80a657e75f4bf13d7e45bdb9eba6e09557ea5c65374038d9aad3a9ad95c3ff7e' "$f" | sha256sum -c - && sh "$f" )
 ```
 
 The command verifies the checksum of the pinned [enrollment script](setup/enroll-fx4k.sh). The script checks the installed CustomGUI files and the feed signature before recording enrollment. No GitHub token is required.
