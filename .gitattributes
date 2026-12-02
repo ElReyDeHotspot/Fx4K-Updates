@@ -7,4 +7,5 @@
 *.ndjson text eol=lf
 *.md text eol=lf
 gui/*.patch text eol=lf -whitespace
+setup/fx4k-update text eol=lf
 feed/* binary
