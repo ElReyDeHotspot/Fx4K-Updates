@@ -3,6 +3,8 @@
 set -eu
 PATH=/opt/nvtl/bin:/usr/sbin:/usr/bin:/sbin:/bin
 export PATH
+LD_LIBRARY_PATH=/opt/nvtl/lib:/opt/nvtl/data/branding/lib
+export LD_LIBRARY_PATH
 umask 077
 dir=/data/.fx4k-updates
 root=/data/qmanager-inseego
