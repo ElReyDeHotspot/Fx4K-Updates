@@ -1,0 +1,71 @@
+#!/bin/sh
+set -eu
+PATH=/opt/nvtl/bin:/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+umask 077
+dir=/data/.fx4k-updates
+feed=https://raw.githubusercontent.com/ElReyDeHotspot/Fx4K-Updates/main/feed
+
+fail() { echo "Fx4K Updates: $*" >&2; exit 1; }
+[ "$(id -u)" = 0 ] || fail 'run from the router’s root shell'
+test ! -L "$dir" && test -d "$dir" || fail 'enroll this box first'
+for bin in curl usign opkg gzip flock; do command -v "$bin" >/dev/null || fail "$bin is missing"; done
+exec 9>"$dir/client.lock"
+flock -n 9 || fail 'an update check is already running'
+
+mode=${1:---upgrade}
+case "$mode" in
+    --check|--upgrade) ;;
+    *) fail 'use --check or --upgrade' ;;
+esac
+test -f "$dir/feed.pub" && test ! -L "$dir/feed.pub" || fail 'feed key is missing'
+
+tmp=$(mktemp -d "$dir/check.XXXXXXXX")
+cleanup() {
+    case "$tmp" in "$dir"/check.*) rm -rf "$tmp" ;; esac
+}
+trap cleanup EXIT
+trap 'exit 1' HUP INT TERM
+nonce="$(date +%s)-$(od -An -N4 -tx4 /dev/urandom | tr -d ' \n')"
+fetch() {
+    curl -q -fsS --proto '=https' --connect-timeout 12 --max-time 180 -o "$tmp/$1" "$feed/$1?fx4k_check=$nonce"
+}
+fetch Packages.gz && fetch Packages.sig || fail 'could not read the public feed'
+gzip -dc "$tmp/Packages.gz" > "$tmp/Packages"
+usign -V -p "$dir/feed.pub" -m "$tmp/Packages" -x "$tmp/Packages.sig" || fail 'the feed signature did not verify'
+test "$(grep -cx 'Package: qmanager-inseego' "$tmp/Packages")" = 1 || fail 'unexpected package index'
+test "$(grep -cx 'Architecture: aarch64_cortex-a53' "$tmp/Packages")" = 1 || fail 'unexpected architecture'
+name=$(sed -n 's/^Filename: //p' "$tmp/Packages")
+case "$name" in
+    qmanager-inseego_[0-9]*_aarch64_cortex-a53.ipk) ;;
+    *) fail 'unexpected package filename' ;;
+esac
+case "$name" in *[!A-Za-z0-9_.+-]*) fail 'invalid package filename' ;; esac
+hash=$(sed -n 's/^SHA256sum: //p' "$tmp/Packages")
+case "$hash" in *[!0-9a-f]*) fail 'invalid checksum' ;; esac
+test "${#hash}" = 64 || fail 'missing package checksum'
+version=$(sed -n 's/^Version: //p' "$tmp/Packages")
+if [ "$mode" = --check ]; then
+    echo "Feed signature verified. Published package: $version."
+    exit 0
+fi
+fetch "$name" || fail 'could not download the signed package'
+printf '%s  %s\n' "$hash" "$tmp/$name" | sha256sum -c - >/dev/null || fail 'package checksum did not verify'
+# The local mirror is ephemeral. Only the intended package is eligible for upgrade.
+mkdir "$tmp/lists"
+printf '%s\n' 'dest root /' 'arch all 1' 'arch aarch64_cortex-a53 10' 'option check_signature' \
+    "option tmp_dir $tmp" "lists_dir ext $tmp/lists" "src/gz fx4k_updates file://$tmp" > "$tmp/opkg.conf"
+feed_opkg() { OPKG_CONF_DIR="$tmp" opkg -f "$tmp/opkg.conf" "$@"; }
+feed_opkg update || fail 'opkg rejected the local feed'
+receipt=$(feed_opkg status qmanager-inseego)
+if printf '%s\n' "$receipt" | grep -q 'Status: .* installed$'; then
+    feed_opkg upgrade qmanager-inseego
+elif printf '%s\n' "$receipt" | grep -Fxq "Version: $version" &&
+    printf '%s\n' "$receipt" | grep -q 'Status: .* unpacked$'; then
+    feed_opkg configure qmanager-inseego
+else
+    feed_opkg install qmanager-inseego
+fi
+read -r current _ < /data/qmanager-inseego/state/fx4k-release || fail 'CustomGUI release could not be verified'
+test "$current" = "$version" || fail 'the signed release did not become active'
+echo "CustomGUI $current verified."
