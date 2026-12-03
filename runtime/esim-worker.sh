@@ -3,13 +3,23 @@
 . "$QM_ROOT/esim-native.sh"
 . "$QM_ROOT/esim-apn.sh"
 action=${1:-}
-case "$action" in info|status|power|power_off|unlock|download|enable|apn|proxy_check|guide_start|guide_reboot|guide_use_existing|guide_finish|guide_cancel) ;; *) exit 2;; esac
+case "$action" in info|status|power|power_off|return_physical|unlock|download|enable|apn|proxy_check|guide_start|guide_reboot|guide_use_existing|guide_finish|guide_cancel) ;; *) exit 2;; esac
 exec 9>"$QM_RUN/esim-job.lock"
 n=0
 until flock -n 9; do n=$((n+1)); [ "$n" -lt 30 ] || exit 1; sleep 0.1; done
 message='The eSIM operation failed. Check eUICC power, unlock state and your connection, then refresh profiles.'
 cleanup() { rm -f "$esim_payload" "$QM_RUN/esim-output" "$esim_info.new"; unset lpa payload; }
-failed() { trap - EXIT HUP INT TERM; cleanup; esim_write failed "$action" "$message"; exit 1; }
+failed() {
+    trap - EXIT HUP INT TERM
+    for stopped_pid in "${esim_watchdog_pid:-}" "${esim_running_pid:-}"; do
+        [ -z "$stopped_pid" ] || { kill "$stopped_pid" 2>/dev/null; wait "$stopped_pid" 2>/dev/null; }
+    done
+    if [ "${physical_pending_restore:-false}" = true ]; then
+        if physical_restore; then message='Physical return was interrupted. The previous route was restored.'
+        else message='Physical return was interrupted; restoration is unconfirmed. Check SIM status.';fi
+    fi
+    cleanup; esim_write failed "$action" "$message"; exit 1
+}
 trap failed EXIT
 trap 'exit 1' HUP INT TERM
 # Same order as the updater: prevent deployment and SIM/network writes mid-operation.
@@ -61,11 +71,11 @@ info)
     esim_read_info || exit 1
     message='Profiles refreshed.';;
 power_off)
-    message='The eSIM power-off request failed. Refresh SIM status before retrying.'
-    nwcli qmi_idl uim_enable_esim 0 >/dev/null 2>&1 || exit 1
-    rm -f "$esim_info" "$QM_RUN/esim-modem.json"
-    esim_guide_write idle || exit 1
-    message='eSIM power-off request accepted. Both physical SIM slots remain available; select Slot1 or Slot2. Installed eSIM profiles are retained.';;
+    message='Power off eSIM has been replaced by Return to Physical. Refresh QManager and choose Slot1 or Slot2.';exit 1;;
+return_physical)
+    . "$QM_ROOT/physical-return.sh"
+    target_slot=$(printf '%s' "$payload" | jq -er '.slot|select(.==1 or .==2)') || { message='Choose physical Slot1 or Slot2.';exit 1; }
+    physical_return "$target_slot" || exit 1;;
 power)
     rm -f "$esim_info"
     nwcli qmi_idl uim_enable_esim 0 >/dev/null 2>&1 || exit 1

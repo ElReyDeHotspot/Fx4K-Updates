@@ -63,11 +63,15 @@ export function InseegoSim() {
   const [target, setTarget] = useState<number | null>(null);
   const pending = useRef<{ slot: number; started: number } | null>(null);
   const reading = useRef(false);
+  const transitionStarted = useRef<number | null>(null);
+  const [transitionSlow,setTransitionSlow] = useState(false);
   const refresh = useCallback(async () => {
     if (reading.current) return;
     reading.current = true;
     try {
       const value: SimStatus = await request(); setData(value); setError("");
+      if(value.switching){if(transitionStarted.current==null)transitionStarted.current=performance.now();setTransitionSlow(performance.now()-transitionStarted.current>45000);}
+      else {transitionStarted.current=null;setTransitionSlow(false);}
       const job = pending.current;
       if (job && value.active_slot === job.slot && value.switch_status === 3 && value.slots.some(slot => slot.slot === job.slot && slot.active)) {
         pending.current = null; setTarget(null); toast.success(`SIM ${job.slot} is active.`);
@@ -110,15 +114,20 @@ export function InseegoSim() {
     catch (cause) { const message = (cause as Error).message; setError(message); toast.error(message); }
     finally { setBusy(false); }
   }
-  async function powerOffEsim() {
+  async function returnToPhysical(slot: number) {
     setConfirmPowerOff(false);
-    setPowerJob({phase:"running",message:"Requesting eSIM power off…"});
+    setPowerJob({phase:"running",message:"Returning to physical SIM…"});
     try {
+      if (data && data.selection_mode!=="manual") {
+        const manualState:SimStatus=await request({action:"mode",mode:"manual"});
+        if(manualState.selection_mode!=="manual")throw new Error("Manual SIM selection could not be confirmed.");
+        setData(manualState);
+      }
       const response = await authFetch("/cgi-bin/quecmanager/cellular/inseego_esim.sh", {
-        method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"power_off",confirmed:true}),
+        method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"return_physical",slot,confirmed:true}),
       });
       const value = await response.json();
-      if (!response.ok || !value.success) throw new Error(value.detail || "Could not power off eSIM.");
+      if (!response.ok || !value.success) throw new Error(value.detail || "Could not return to the physical SIM.");
       setPowerJob(value.job);
     } catch (cause) { setPowerJob({phase:"failed",message:(cause as Error).message}); }
   }
@@ -129,7 +138,7 @@ export function InseegoSim() {
       try {
         const response = await authFetch("/cgi-bin/quecmanager/cellular/inseego_esim.sh",{cache:"no-store"});
         const value = await response.json();
-        if (!response.ok || !value.success) throw new Error(value.detail || "Could not read eSIM power status. Refresh before retrying.");
+        if (!response.ok || !value.success) throw new Error(value.detail || "Could not read physical SIM recovery status. Refresh before retrying.");
         if (live) { setPowerJob(value.job); if(value.job.phase !== "running") void refresh(); }
       } catch (cause) { if (live) setPowerJob({phase:"failed",message:(cause as Error).message}); }
     },1500);
@@ -141,7 +150,7 @@ export function InseegoSim() {
   return <div className="@container/main flex flex-col gap-5 p-2">
     <CellularPageHeader title="SIM Selection" description="Select a SIM slot or set up an eSIM." actions={<Button variant="tonal-neutral" onClick={() => { void refresh(); void readPolicy(); }}><MaterialSymbol name="refresh" size={18}/>Refresh</Button>}/>
     {error && <p role="alert" className="rounded-xl bg-destructive/10 p-4 text-sm text-destructive">{error}{data ? " Last available status is shown." : ""}</p>}
-    {(target != null || data?.switching) && <p role="status" className="flex items-center gap-3 rounded-xl bg-primary/10 p-4 text-sm"><MaterialSymbol name="refresh" size={18} className="animate-spin"/>{target ? `Switching to SIM ${target}…` : "The router is switching SIMs…"} Cellular data will reconnect after the change.</p>}
+    {(target != null || data?.switching) && <p role="status" className="flex items-center gap-3 rounded-xl bg-primary/10 p-4 text-sm"><MaterialSymbol name="refresh" size={18} className="animate-spin"/>{transitionSlow ? "SIM status has not settled. Use Return to Physical to recover a physical slot, or refresh to recheck." : target ? `Switching to SIM ${target}…` : "The modem is changing SIM routing. Waiting for a confirmed slot."}</p>}
     {!data && !error && <div role="status" className="grid gap-5 @3xl/main:grid-cols-2">{[1,2].map(slot => <div key={slot} className="h-64 animate-pulse rounded-2xl bg-muted"/>)}<span className="sr-only">Reading SIM settings…</span></div>}
     <Card className="border-primary/15">
       <CardHeader><div className="flex flex-wrap items-center justify-between gap-3">
@@ -154,13 +163,12 @@ export function InseegoSim() {
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {[1,2].map(number => {
             const slot = data?.slots.find(item => item.slot === number);
-            const selectable = slot?.selectable ?? slot?.ready ?? false;
             const status = !data ? "Reading SIM…" : slot?.active
               ? slot.connected ? "Active · connected" : slot.ready ? "Active · reconnecting" : "Active · initializing"
               : !slot?.present ? "No SIM detected" : slot.ready ? "Ready" : "Select to initialize";
             return <div key={number} className="space-y-3 rounded-xl border p-4">
               <Button className="h-12 w-full" variant={slot?.active ? "tonal-neutral" : "default"}
-                disabled={blocked || !!slot?.active || !selectable} aria-describedby={`slot-${number}-status`}
+                disabled={blocked || !!slot?.active} aria-describedby={`slot-${number}-status`}
                 onClick={() => void handleSelectSim(number)}>
                 <MaterialSymbol name={slot?.active ? "check" : "swap_horiz"} size={18}/>
                 Select Slot{number}
@@ -182,10 +190,10 @@ export function InseegoSim() {
             <p className="text-sm text-muted-foreground">Download and manage profiles, APN and roaming.</p>
           </div>
           <div className="space-y-3 rounded-xl border p-4">
-            <Button className="h-12 w-full" variant="tonal-neutral" disabled={blocked} onClick={() => setConfirmPowerOff(true)}>
-              Power off eSIM
+            <Button className="h-12 w-full" variant="tonal-neutral" disabled={busy || target!=null || powerJob?.phase==="running"} onClick={() => setConfirmPowerOff(true)}>
+              Return to Physical
             </Button>
-            <p className="text-sm text-muted-foreground">Return Slot2 to the physical SIM. Both physical slots remain selectable.</p>
+            <p className="text-sm text-muted-foreground">Choose physical Slot 1 or Slot 2 and verify SIM readiness. Neither slot is locked.</p>
           </div>
         </div>
         <p className="text-xs text-muted-foreground">Selecting a slot uses manual SIM selection and briefly interrupts cellular data. Opening Setup eSIM does not switch slots.</p>
@@ -193,9 +201,9 @@ export function InseegoSim() {
       </CardContent>
     </Card>
     <AlertDialog open={confirmPowerOff} onOpenChange={setConfirmPowerOff}>
-      <AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Power off eSIM?</AlertDialogTitle>
-        <AlertDialogDescription>This returns Slot2 to physical SIM access. An active eSIM connection will disconnect. Neither physical slot is locked, your installed profiles are retained, and the active slot is not changed.</AlertDialogDescription>
-      </AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => void powerOffEsim()}>Power off eSIM</AlertDialogAction></AlertDialogFooter></AlertDialogContent>
+      <AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Return to Physical</AlertDialogTitle>
+        <AlertDialogDescription>Choose the physical SIM to use. The router will reinitialize SIM routing and verify that card. Cellular data may disconnect. Neither slot is locked and installed eSIM profiles are retained.</AlertDialogDescription>
+      </AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => void returnToPhysical(1)}>Slot 1</AlertDialogAction><AlertDialogAction onClick={() => void returnToPhysical(2)}>Slot 2</AlertDialogAction></AlertDialogFooter></AlertDialogContent>
     </AlertDialog>
     {showEsim && <section id="esim-setup" className="space-y-3 scroll-mt-5" aria-label="eSIM setup">
       <div className="flex items-center justify-between gap-3"><h2 className="text-lg font-semibold">Setup eSIM</h2><Button variant="ghost" onClick={() => setShowEsim(false)}>Close setup</Button></div>

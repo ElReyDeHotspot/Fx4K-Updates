@@ -1,4 +1,4 @@
-/* Read-only NAS/QRTR transport. Only the public query IDs listed below exist.
+/* Read-only NAS/UIM QRTR transport. Only the public query IDs listed below exist.
  * Protocol: Linux qrtr.h and libqmi data/qmi-service-nas.json.
  * No register/indication request, arbitrary message, setter or NV operation.
  */
@@ -35,6 +35,8 @@ int main(int argc,char **argv) {
     else if (!strcmp(argv[1],"rx-lte")) {id=0x5a;radio=8;}
     else if (!strcmp(argv[1],"nr-ca")) id=0x15c;
     else if (!strcmp(argv[1],"arfcn")) id=0xd2;
+    else if (!strcmp(argv[1],"uim-slots")) id=0x47;
+    else if (!strcmp(argv[1],"uim-mapping")) id=0x63;
     else if (!strcmp(argv[1],"rx-nr")) {id=0x5a;radio=12;}
     else return fail("query is not in the read-only allowlist");
     struct qrtr_address target={.family=AF_QIPCRTR};

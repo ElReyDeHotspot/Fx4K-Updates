@@ -30,10 +30,12 @@ esim_status() {
 esim_run() {
     local seconds pid watchdog rc
     seconds=$1; shift
-    "$@" > "$QM_RUN/esim-output" 2>/dev/null & pid=$!
+    "$@" > "$QM_RUN/esim-output" 2>/dev/null & pid=$!; esim_running_pid=$pid
     ( sleep "$seconds"; kill "$pid" 2>/dev/null; sleep 2; kill -9 "$pid" 2>/dev/null ) 7>&- 8>&- 9>&- >/dev/null 2>&1 & watchdog=$!
-    wait "$pid"; rc=$?
+    esim_watchdog_pid=$watchdog
+    wait "$pid"; rc=$?; esim_running_pid=''
     kill "$watchdog" 2>/dev/null; wait "$watchdog" 2>/dev/null
+    esim_watchdog_pid=''
     return "$rc"
 }
 esim_read_info() {

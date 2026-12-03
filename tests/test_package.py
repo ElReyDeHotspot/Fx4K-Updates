@@ -5,12 +5,12 @@ repo=Path(__file__).resolve().parent.parent
 fields=dict(line.split(': ',1) for line in (repo/'feed/Packages').read_text().splitlines() if ': ' in line)
 p=repo/'feed'/fields['Filename'];raw=p.read_bytes()
 assert len(raw)==int(fields['Size']) and hashlib.sha256(raw).hexdigest()==fields['SHA256sum']
-assert fields['Version']=='0.1.35+inseego.24-1' and fields['Architecture']=='aarch64_cortex-a53'
+assert fields['Version']=='0.1.35+inseego.25-1' and fields['Architecture']=='aarch64_cortex-a53'
 with tarfile.open(p) as outer:
  with tarfile.open(fileobj=io.BytesIO(outer.extractfile('./data.tar.gz').read())) as data:
   worker=data.extractfile('./data/.fx4k-updates/apply-qmanager.sh').read().decode()
   delta=data.extractfile('./data/.fx4k-updates/incoming.tar.gz').read()
-  assert "previous='0.1.35+inseego.19-1 7782b06acaf2c7e3ee98f1e2d0090b5da96198ba26e110f2f3df47351f28ab7b\n0.1.35+inseego.20-2 bf9d9b01e31fcebd6862dc468cb0a6fba543fbf30716bbc12f1375e7e9993113\n0.1.35+inseego.20-3 bf9d9b01e31fcebd6862dc468cb0a6fba543fbf30716bbc12f1375e7e9993113\n0.1.35+inseego.21-1 e7ab7189af174811d5154c3eb11549db9249b4350e26d5dfc737c2136c20fd8a\n0.1.35+inseego.22-1 614257b3a65ac266fbd7e9c64ba3978ca43477a24d9d72423c3621e45e63e98d\n0.1.35+inseego.23-2 b608e1a84274ef3e215cb7844a54e7ec08c9a64de0a8d168d2364e95ac4653b8'" in worker
+  assert "previous='0.1.35+inseego.19-1 7782b06acaf2c7e3ee98f1e2d0090b5da96198ba26e110f2f3df47351f28ab7b\n0.1.35+inseego.20-2 bf9d9b01e31fcebd6862dc468cb0a6fba543fbf30716bbc12f1375e7e9993113\n0.1.35+inseego.20-3 bf9d9b01e31fcebd6862dc468cb0a6fba543fbf30716bbc12f1375e7e9993113\n0.1.35+inseego.21-1 e7ab7189af174811d5154c3eb11549db9249b4350e26d5dfc737c2136c20fd8a\n0.1.35+inseego.22-1 614257b3a65ac266fbd7e9c64ba3978ca43477a24d9d72423c3621e45e63e98d\n0.1.35+inseego.23-2 b608e1a84274ef3e215cb7844a54e7ec08c9a64de0a8d168d2364e95ac4653b8\n0.1.35+inseego.24-1 4d05bc9298d6711ce4e56beae163415984ebfaf08075194cf39c7680a5b1f789'" in worker
   assert 'touch "$root/$file"' in worker
   assert "patch_hash='"+hashlib.sha256(delta).hexdigest()+"'" in worker
   assert "'authentication file changed'" in worker and 'rollback' in worker
@@ -28,7 +28,7 @@ with tarfile.open(p) as outer:
   assert hashlib.sha256(t.extractfile('./bin/nr-bwp-watch').read()).hexdigest()==observer['sha256']
   assert hashlib.sha256(t.extractfile('./nr-bwp-watch.c').read()).hexdigest()==observer['source_sha256']
   assert t.getmember('./bin/nr-bwp-watch').mode & 0o111
-  for name in ['nr-bwp-merge.jq','sim-native.sh','nr-bwp-watch.c']:
+  for name in ['nr-bwp-merge.jq','sim-native.sh','nr-bwp-watch.c','physical-return.sh','sim-readback.sh','sim-api.sh','uim-slots-decode.jq']:
    assert t.extractfile('./'+name).read()==(repo/'runtime'/name).read_bytes(),name
   agent=t.getmember('./bin/modem-agent')
   assert agent.mode & 0o111
@@ -40,7 +40,7 @@ with tarfile.open(p) as outer:
   chunks=[n for n in names if n.startswith('./www/_next/static/chunks/app/cellular/settings/page-') and n.endswith('.js')]
   assert any(n.removeprefix('./www/').encode() in html and b'eSIM management' in t.extractfile(n).read() and b'Activation code' in t.extractfile(n).read() for n in chunks)
   assert any(all(text in t.extractfile(n).read() for text in [b'Guided full setup',b'APN and roaming',b'Workstation USB proxy',b'eUICC information',b'Active SIM identity',b'Advanced diagnostics']) for n in chunks)
-  assert any(all(text in t.extractfile(n).read() for text in [b'Select Slot',b'Setup eSIM',b'Power off eSIM',b'Advanced SIM settings']) for n in chunks)
+  assert any(all(text in t.extractfile(n).read() for text in [b'Select Slot',b'Setup eSIM',b'Return to Physical',b'Advanced SIM settings']) for n in chunks)
   kit=t.extractfile('./www/tools/esim-workstation-proxy.zip').read()
   assert kit==(repo/'runtime/www/tools/esim-workstation-proxy.zip').read_bytes()
 print('PASS: index/package/delta/helper hashes, predecessor, changed sources, UI pages, preservation boundary')

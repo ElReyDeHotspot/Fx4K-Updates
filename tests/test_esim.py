@@ -131,17 +131,21 @@ get_info|get_service_info|get_signal) echo 'Fixture status: [available]';;
         self.assertEqual(result.returncode,0,result.stderr)
         self.assertIsNone(json.loads((self.root/'run/esim-modem.json').read_text())['radio'])
 
-    def test_power_off_requires_confirmation_and_retains_slot_selection(self):
-        self.assertFalse(self.api({'action': 'power_off'})['success'])
-        self.assertTrue(self.api({'action': 'power_off', 'confirmed': True})['success'])
-        (self.root / 'run/esim-info.json').write_text('{"profiles":[]}')
-        result, state = self.run_worker('power_off')
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(state['phase'], 'complete')
-        self.assertEqual((self.root / 'run/power-calls').read_text().strip(), 'qmi_idl uim_enable_esim 0')
-        self.assertFalse((self.root / 'run/esim-info.json').exists())
-        self.assertFalse((self.root / 'run/ubus-calls').exists())
-        self.assertFalse((self.root / 'run/calls').exists())
+    def test_old_power_off_is_blocked_and_physical_target_requires_confirmation(self):
+        self.assertFalse(self.api({'action':'power_off','confirmed':True})['success'])
+        self.assertFalse(self.api({'action':'return_physical','slot':1})['success'])
+        for slot in [0,3,'1',None]:
+            self.assertFalse(self.api({'action':'return_physical','slot':slot,'confirmed':True})['success'])
+        self.assertTrue(self.api({'action':'return_physical','slot':2,'confirmed':True})['success'])
+        self.assertFalse((self.root/'run/power-calls').exists())
+
+    def test_queued_legacy_power_off_worker_cannot_write_gpio(self):
+        (self.root/'run/esim-request.json').write_text('{"action":"power_off","confirmed":true}')
+        result,state=self.run_worker('power_off')
+        self.assertNotEqual(result.returncode,0)
+        self.assertEqual(state['phase'],'failed')
+        self.assertIn('Return to Physical',state['message'])
+        self.assertFalse((self.root/'run/power-calls').exists())
 
     def test_download_secret_is_cleaned_and_not_in_status(self):
         code = 'LPA:1$smdp.example$private-activation-code'

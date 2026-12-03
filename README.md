@@ -2,7 +2,16 @@
 
 Signed OpenWrt package feed for enrolled deployments on the Inseego FX4210 with modem firmware 2.27.1 SVN 7.
 
-## Current update: 0.1.35+inseego.24-1
+## Current update: 0.1.35+inseego.25-1
+
+- Replaces **Power off eSIM** with **Return to Physical → Slot 1 | Slot 2**.
+- Verifies physical mapping and SIM readiness, with timeout and previous-route restoration.
+- Reconciles stale SIM-manager switching state using coherent native modem readback.
+- Keeps recovery available while the old switching flag is stuck; neither physical slot is locked.
+
+See [physical SIM recovery notes and validation](docs/RELEASE-25.md). Install through **System Settings → Software Update → Update CustomGUI**.
+
+## Previous update: 0.1.35+inseego.24-1
 
 - Replaces eSIM JSON and command dumps with labeled EID, eUICC readiness, profile ICCIDs, active SIM identity, network and signal fields.
 - Separates physical-SIM identity from eSIM profile identity and marks old snapshots.

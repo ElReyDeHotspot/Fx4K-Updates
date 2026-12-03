@@ -9,13 +9,15 @@ case "${REQUEST_METHOD:-}" in
 GET) esim_status;;
 POST)
     cgi_read_post
-    action=$(printf '%s' "$POST_DATA" | jq -er '.action|select(.=="info" or .=="status" or .=="power" or .=="power_off" or .=="unlock" or .=="download" or .=="enable" or .=="apn" or .=="proxy_check" or .=="guide_start" or .=="guide_reboot" or .=="guide_use_existing" or .=="guide_finish" or .=="guide_cancel")') || reject 'Choose a supported eSIM action.'
+    action=$(printf '%s' "$POST_DATA" | jq -er '.action|select(.=="info" or .=="status" or .=="power" or .=="return_physical" or .=="unlock" or .=="download" or .=="enable" or .=="apn" or .=="proxy_check" or .=="guide_start" or .=="guide_reboot" or .=="guide_use_existing" or .=="guide_finish" or .=="guide_cancel")') || reject 'Choose a supported eSIM action. Power off eSIM has been replaced by Return to Physical.'
     native_identity_guard || reject 'eSIM control supports FX4210 firmware 2.27.1 SVN 7.'
     [ -x "$esim_agent" ] || reject 'modem-agent is missing. Install the next signed CustomGUI update.'
     if [ "$action" != info ] && [ "$action" != status ] && [ "$action" != proxy_check ]; then
         printf '%s' "$POST_DATA" | jq -e '.confirmed==true' >/dev/null || reject 'Confirm this change before continuing.'
     fi
     case "$action" in
+    return_physical)
+        printf '%s' "$POST_DATA" | jq -e '.slot==1 or .slot==2' >/dev/null || reject 'Choose physical Slot1 or Slot2.';;
     download)
         proxy=$(printf '%s' "$POST_DATA" | jq -er '.download_route // "direct" | select(.=="direct" or .=="workstation")') || reject 'Choose router Internet or the workstation USB proxy.'
         # jq on the device has no regex support. Check length/type here, syntax in shell.

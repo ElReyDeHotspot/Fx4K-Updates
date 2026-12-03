@@ -1,5 +1,6 @@
 #!/bin/sh
 # Use the same SIM-manager methods as the stock Inseego interface.
+[ ! -f "${QM_ROOT:-/data/qmanager-inseego}/sim-readback.sh" ] || . "${QM_ROOT:-/data/qmanager-inseego}/sim-readback.sh"
 sim_rpc() { ubus -t 10 call "$1" "$2" "$3"; }
 sim_native_policy() {
     local slots slot imsi method raw
@@ -19,7 +20,7 @@ sim_native_policy() {
     done | jq -Rn '{success:true,slots:(reduce inputs as $line ({};($line|split("\t")) as $p|.[$p[0]][$p[1]]=($p[2]|tonumber))|to_entries|map(.value+{slot:(.key|tonumber)}))}'
 }
 sim_native_status() {
-    local slots active priority mode switching boot config
+    local slots active priority mode switching boot config value actual
     slots=$(sim_rpc sysinterface.sim.slot get_all_slots_info '{}') || return 1
     active=$(sim_rpc sysinterface.sim get_active_slot '{}') || return 1
     priority=$(sim_rpc sysinterface.sim get_priority_sim '{}') || return 1
@@ -27,7 +28,7 @@ sim_native_status() {
     switching=$(sim_rpc sysinterface.sim get_switch_status '{}') || return 1
     boot=$(sim_rpc insg_bootOne getAutoSelectSimFlag '{}') || boot='{}'
     config=$(sim_rpc insg_bootOne getAutoSelectSimConfig '{}') || config='{}'
-    jq -cen --argjson slots "$slots" --argjson active "$active" --argjson priority "$priority" --argjson mode "$mode" --argjson switching "$switching" --argjson boot "$boot" --argjson config "$config" --argjson now "$(date +%s)" '
+    value=$(jq -cen --argjson slots "$slots" --argjson active "$active" --argjson priority "$priority" --argjson mode "$mode" --argjson switching "$switching" --argjson boot "$boot" --argjson config "$config" --argjson now "$(date +%s)" '
       select(($slots.slots_info|type)=="array" and ($mode.mode==0 or $mode.mode==1) and ($active.slot==0 or $active.slot==1 or $active.slot==2) and ($switching.sim_switch_status|type)=="number") |
       {success:true,read_at:$now,active_slot:(if $active.slot==0 then null else $active.slot end),auto_switch:($mode.mode==1),
        boot_auto_select:(if $boot.statusCode==201 and ($boot.autoSelectSimFlag==0 or $boot.autoSelectSimFlag==1) then $boot.autoSelectSimFlag==1 else null end),
@@ -38,7 +39,18 @@ sim_native_status() {
        slots:[$slots.slots_info[]|select(.slot==1 or .slot==2)|{slot,present:(.card_state==2),selectable:(.card_state==2),ready:(.card_state==2 and .sim_state==7),
          active:(.slot==$active.slot and .sim_status==1),preferred:(.imsi!="" and .imsi!=null and .imsi==$priority.imsi),
          carrier:(.oper_name//""|rtrimstr(" ")),connected:(.conn_status==2),
-         iccid_suffix:(if (.iccid|type)=="string" and (.iccid|length)>=4 then .iccid[-4:] else null end)}]|sort_by(.slot)}'
+         iccid_suffix:(if (.iccid|type)=="string" and (.iccid|length)>=4 then .iccid[-4:] else null end)}]|sort_by(.slot)}') || return 1
+    if printf '%s' "$value" | jq -e '.switching or .active_slot==null' >/dev/null && command -v sim_modem_readback >/dev/null; then
+        if actual=$(sim_modem_readback); then
+            printf '%s' "$value" | jq --argjson actual "$actual" '
+              .active_slot=$actual.active_slot | .switching=false | .switch_status=3 |
+              .state_source="modem-readback" | .readback_reconciled=true |
+              .slots |= map(. as $old | ([$actual.slots[]|select(.slot==$old.slot)][0]) as $live |
+                if $live!=null then .+$live+{selectable:$live.present,carrier:"",iccid_suffix:null} else . end)'
+            return
+        fi
+    fi
+    printf '%s\n' "$value"
 }
 sim_native_error() { jq -cn --arg code "$1" --arg message "$2" '{success:false,error:$code,detail:$message}'; }
 sim_native_switch() {

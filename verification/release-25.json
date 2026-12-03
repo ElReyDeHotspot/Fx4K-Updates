@@ -1,0 +1,47 @@
+{
+  "release": "0.1.35+inseego.25-1",
+  "date": "2026-12-02",
+  "platform": "FX4210 2.27.1 SVN 7",
+  "runtime_sha256": "f67b03bcc5ae602a732e8cd5ae3ec950e535d46cc880e30d842e31bad78c3ed5",
+  "package_filename": "qmanager-inseego_0.1.35+inseego.25-1_aarch64_cortex-a53.ipk",
+  "package_sha256": "1c6b86321f864c2112f721f06ae2a4025e01b6a69a433138aa38cc4ee72bced4",
+  "checks": {
+    "typescript": "passed",
+    "production_export": "passed",
+    "esim_tests": 17,
+    "physical_return_tests": 8,
+    "uim_schema_tests": 5,
+    "stale_cache_tests": 2,
+    "sim_selection_tests": 9,
+    "prior_nr_and_version_regressions": "passed",
+    "shell_syntax": "passed all runtime shell files",
+    "presentation_regressions": "passed",
+    "browser": "passed replacement button, both physical targets, cancellation, target-bearing request, recovery enabled during cached switching state and mobile overflow",
+    "signed_package": "passed index, signatures, package/delta hashes, source equality and all exact predecessors"
+  },
+  "hardware": {
+    "read_only_uim": "GET_SLOTS_STATUS0x47 supported. GET_MAPPING0x63 returnsQMI3; unique active physical-slot status supplies verified mapping.",
+    "slot1_noop": "Actual production helper verified already-physical Slot1 without a routing write.",
+    "slot2_absent": "Actual helper rejected absent physical Slot2 without changing Slot1.",
+    "reinitialization": "Corrected physical Slot1 power-down/mapping/power-up order completed and verified in10seconds. Native and web state subsequently ready/connected/completed.",
+    "full_esim_gpio_transition": "Validated in static firmware analysis and isolated mocks; not repeated with a downloaded eSIM profile.",
+    "adb_interruption": "Observed during earlier investigation. Restart type/cause unconfirmed; user reported it was not a full reboot. No retained panic report or matching QManager reboot entry established that cause."
+  },
+  "behavior": [
+    "Explicit Return to Physical target1or2; no permanent slot lock.",
+    "No success before physical mapping and ready/active card agree.",
+    "Legacy power_off rejected before GPIO writes.",
+    "Failure/interruption attempts previous-route restoration.",
+    "Empty target in physical mode leaves current slot unchanged."
+  ],
+  "deployment": "Published for self-update. Connected production runtime was not patched or upgraded during validation.",
+  "supported_predecessors": [
+    "0.1.35+inseego.19-1",
+    "0.1.35+inseego.20-2",
+    "0.1.35+inseego.20-3",
+    "0.1.35+inseego.21-1",
+    "0.1.35+inseego.22-1",
+    "0.1.35+inseego.23-2",
+    "0.1.35+inseego.24-1"
+  ]
+}

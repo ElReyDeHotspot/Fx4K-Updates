@@ -1,7 +1,7 @@
 {
-  "version": 2,
-  "sha256": "cfaacb7eee14f05f6e4ba6de1a6b7590cd3445cfa65cb40d2b440b33db7d5518",
-  "source_sha256": "2a929f9c81a415d7326a56f2ca68973e4a16e5120a0e2ab0fcbd904e00b59f7d",
+  "version": 3,
+  "sha256": "d2e5a3656d1ea4c87d66f42b4d98c3f6d76d454e4387787e66545196f41a4545",
+  "source_sha256": "5dc51318a9b448e716fb7f05782f224c5b8c1c1bb4ed6a6269a23433a759e9ee",
   "compiler": "Zig 0.13.0",
   "target": "aarch64-linux-musl static",
   "queries": [
@@ -12,7 +12,9 @@
     "rx-lte",
     "rx-nr",
     "arfcn",
-    "nr-ca"
+    "nr-ca",
+    "uim-slots",
+    "uim-mapping"
   ],
   "timeout_ms": 2000,
   "protocol_sources": [
@@ -23,5 +25,6 @@
   "nr_read_messages": {
     "arfcn": "0x00D2",
     "nr-ca": "0x015C"
-  }
+  },
+  "uim_protocol_source": "https://github.com/aospa-op13/proprietary/blob/165e827303fd78898ad287e867c49561e84ed97c/qcril-qmi-services-headers/user_identity_module_v01.h"
 }
