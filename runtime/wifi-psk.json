@@ -1,11 +1,12 @@
 {
-  "sha256": "eb7387637e96932ba476868958cc2bcb463dffb6c915207075a6dbf9376468e0",
-  "source_sha256": "83e3b5ef26fdf46e858d5495fd3bfd55cbc32b5b8b1818b6ab2d95c06e8a39c3",
+  "sha256": "0520a28dd872809342fca010a6bf7299a9df54ac645eabd983553a795fd0c594",
+  "source_sha256": "717b7d8b0ab63b1733fdea52028451de45eb3408fb4e28bab6626c5f7f756013",
   "target": "aarch64-linux-musl",
   "requires": [
     "firmware libcrypto.so.3",
     "tinyproxy",
     "mount namespaces"
   ],
-  "purpose": "WPA2 key derivation and isolated DNS for loopback Wi-Fi CONNECT proxy"
+  "purpose": "WPA2 key derivation and isolated DNS for loopback Wi-Fi CONNECT proxy",
+  "resolver_isolation": "Private read-only tmpfs over the validated resolver directory; survives host atomic file replacement"
 }

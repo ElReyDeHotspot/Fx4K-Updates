@@ -27,3 +27,5 @@ The installed UI completed T-Mobile eSIM → physical Slot1 → T-Mobile eSIM. B
 **Wi-Fi Internet was interrupted during switching: 19 of 43 HTTPS probes failed.** The final Wi-Fi HTTPS check returned 200. This release has not demonstrated uninterrupted Wi-Fi Internet through SIM transitions. The cause remains under investigation; this follow-up publishes test evidence and does not contain a runtime fix. The earlier standalone cellular-data-off test passed, but it did not exercise the full physical/eSIM switching sequence.
 
 See the [sanitized SIM switching test report](../verification/release-29-sim-roundtrip.json), including relative sample times and outcomes. Final state: T-Mobile eSIM active on Slot2, cellular IPv4/IPv6 working, Wi-Fi WAN connected and passing HTTPS.
+
+The DNS interruption described above is fixed in [0.1.35+inseego.30-2](RELEASE-30.md), with 87/87 successful HTTPS probes in the installed full SIM-switching test.

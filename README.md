@@ -2,14 +2,22 @@
 
 Signed OpenWrt package feed for enrolled deployments on the Inseego FX4210 with modem firmware 2.27.1 SVN 7.
 
-## Current update: 0.1.35+inseego.29-2
+## Current update: 0.1.35+inseego.30-2
+
+- Fixes the Wi-Fi eSIM download proxy losing its upstream DNS during SIM changes.
+- Isolates the resolver directory so firmware atomic file replacement cannot redirect Wi-Fi DNS queries to a cellular DNS server.
+- Activates an updated proxy helper automatically during installation, while retaining the saved Wi-Fi connection.
+
+See [resolver fix and connected-device validation](docs/RELEASE-30.md). Install through **System Settings > Software Update > Update CustomGUI**.
+
+## Previous update: 0.1.35+inseego.29-2
 
 - Adds **Local Network > Wi-Fi WAN**: scan, join a 5 GHz WPA2 upstream network, verify Internet and restore previous WAN priorities on disconnect.
 - Adds **Wi-Fi WAN** to the eSIM download routes, with an isolated resolver and a loopback HTTPS tunnel bound to Wi-Fi.
 - Keeps the router's access points running; the 5 GHz AP follows the upstream channel. IPv4 prefers Wi-Fi; the existing IPv6 WAN policy is retained.
 - Saves the derived WPA2 key privately for reconnecting after startup. API responses contain no password or key.
 
-**Known limitation:** Wi-Fi remains associated during physical/eSIM switching, but Internet continuity is not yet reliable: 19 of 43 HTTPS probes failed in the full switching test. See the [test evidence](verification/release-29-sim-roundtrip.json).
+**Limitation in .29, fixed in .30:** Wi-Fi remains associated during physical/eSIM switching, but Internet continuity is not yet reliable: 19 of 43 HTTPS probes failed in the full switching test. See the [test evidence](verification/release-29-sim-roundtrip.json).
 
 See [Wi-Fi WAN setup and validation](docs/RELEASE-29.md). Install through **System Settings > Software Update > Update CustomGUI**.
 

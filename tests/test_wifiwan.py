@@ -6,6 +6,7 @@ class WifiWan(unittest.TestCase):
  def setUp(self):
   self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.root=Path(self.tmp.name)
   for d in ['config','state','run','bin']:(self.root/d).mkdir()
+  (self.root/'bin/wifi-psk').write_text('public test helper')
   self.env=dict(os.environ,QM_ROOT=str(self.root),QM_RUN=str(self.root/'run'))
  def shell(self,body):
   return subprocess.run(['bash','-c',f'. "{R}/wifiwan-native.sh"\n'+body],env=self.env,text=True,capture_output=True,check=True).stdout
@@ -36,6 +37,14 @@ cat "$QM_RUN/calls"
  def test_restore_rejects_foreign_keys(self):
   (self.root/'state/wifi-wan-backup.json').write_text('{"wireless.profile1.key":"do-not-touch"}')
   self.assertEqual(self.shell('ww_restore && echo bad || echo blocked').strip(),'blocked')
+ def test_proxy_is_replaced_after_helper_changes(self):
+  (self.root/'run/wifi-wan-proxy-helper-sha256').write_text('old-helper-hash\n')
+  self.assertEqual(self.shell('ww_proxy_current && echo bad || echo changed').strip(),'changed')
+  out=self.shell('''sha256sum "$QM_ROOT/bin/wifi-psk" | awk '{print $1}' > "$QM_RUN/wifi-wan-proxy-helper-sha256"
+ubus(){ echo '{"qmi-wifiwan-proxy":{"instances":{"proxy":{"running":true}}}}'; }
+ww_proxy_current && echo current
+''');self.assertEqual(out.strip(),'current')
+  self.assertEqual(self.shell('ubus(){ echo "{}"; };ww_proxy_current && echo bad || echo missing').strip(),'missing')
  def test_cellular_probe_source_rule_cleanup(self):
   for interrupted in [False,True]:
    log=self.root/'run/probe-rules';log.unlink(missing_ok=True)

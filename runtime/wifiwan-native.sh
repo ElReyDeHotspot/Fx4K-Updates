@@ -77,7 +77,14 @@ ww_route_clear() {
     fi
     rm -f "$QM_RUN/wifi-wan-route-ip" "$QM_RUN/wifi-wan-route-dns"
 }
-ww_proxy_stop() { ubus call service delete '{"name":"qmi-wifiwan-proxy"}' >/dev/null 2>&1 || true; }
+ww_proxy_current() {
+    local expected actual
+    expected=$(sha256sum "$QM_ROOT/bin/wifi-psk" 2>/dev/null | awk '{print $1}')
+    actual=$(cat "$QM_RUN/wifi-wan-proxy-helper-sha256" 2>/dev/null) || return 1
+    [ -n "$expected" ] && [ "$expected" = "$actual" ] || return 1
+    ubus call service list '{"name":"qmi-wifiwan-proxy"}' 2>/dev/null | jq -e '.["qmi-wifiwan-proxy"].instances.proxy.running==true' >/dev/null
+}
+ww_proxy_stop() { rm -f "$QM_RUN/wifi-wan-proxy-helper-sha256";ubus call service delete '{"name":"qmi-wifiwan-proxy"}' >/dev/null 2>&1 || true; }
 ww_routes_refresh() {
     local address prefix gateway network table
     address=$1;prefix=$2;gateway=$3
@@ -117,7 +124,7 @@ ww_route_proxy() {
     old=$(cat "$QM_RUN/wifi-wan-route-ip" 2>/dev/null) || old=''
     network=$(ipcalc.sh "$address/$prefix" | sed -n 's/^NETWORK=//p')
     case "$network" in ''|*[!0-9.]*) return 1;; esac
-    if [ "$(cat "$QM_RUN/wifi-wan-route-dns" 2>/dev/null)" = "$servers" ] && [ "$old" = "$address" ] && ubus call service list '{"name":"qmi-wifiwan-proxy"}' | jq -e '.["qmi-wifiwan-proxy"].instances.proxy.running==true' >/dev/null; then
+    if [ "$(cat "$QM_RUN/wifi-wan-route-dns" 2>/dev/null)" = "$servers" ] && [ "$old" = "$address" ] && ww_proxy_current; then
         # Native DHCP/WAN hotplug can rebuild routing after the address event.
         ww_routes_refresh "$address" "$prefix" "$gateway"
         return
@@ -157,7 +164,8 @@ PidFile "$QM_RUN/wifi-wan-proxy.pid"
 EOF
     chmod 600 "$QM_RUN/wifi-wan-proxy.conf"
     spec=$(jq -cn --arg helper "$QM_ROOT/bin/wifi-psk" --arg resolv "$QM_RUN/wifi-wan-resolv.conf" --arg config "$QM_RUN/wifi-wan-proxy.conf" '{name:"qmi-wifiwan-proxy",instances:{proxy:{command:[$helper,"--proxy",$resolv,$config],respawn:{threshold:3600,timeout:5,retry:3},stdout:false,stderr:false}}}') || return 1
-    ubus call service set "$spec" >/dev/null
+    ubus call service set "$spec" >/dev/null || return 1
+    sha256sum "$QM_ROOT/bin/wifi-psk" | awk '{print $1}' > "$QM_RUN/wifi-wan-proxy-helper-sha256"
 }
 ww_overlap() {
     # Compare connected prefixes without eval or regular-expression extensions in jq.

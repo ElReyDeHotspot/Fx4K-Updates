@@ -39,6 +39,16 @@ start|bind)
             net_spawn qmi-traffic-resume "$command"
         fi
     fi
+    # An update binds the web service without replaying boot actions. Replace
+    # a running Wi-Fi proxy only when its helper changed (or it is absent).
+    if [ "$1" = bind ] && [ -f "$QM_ROOT/config/wifi-wan.json" ] && jq -e '.enabled==true' "$QM_ROOT/config/wifi-wan.json" >/dev/null;then
+        . "$QM_ROOT/network.sh"
+        . "$QM_ROOT/wifiwan-native.sh"
+        if ! ww_proxy_current;then
+            command=$(jq -cn --arg root "$QM_ROOT" '["/bin/sh",$root+"/wifiwan-worker.sh","resume"]')
+            net_spawn qmi-wifiwan "$command" || true
+        fi
+    fi
     ;;
 stop) ubus call service delete '{"name":"qmanager-inseego"}';;
 *) echo 'Usage: service.sh start|bind|stop'; exit 2;;
