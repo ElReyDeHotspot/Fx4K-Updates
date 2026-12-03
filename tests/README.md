@@ -7,3 +7,5 @@ The same test now covers APN mode/read-back, roaming/data requests, Simbase Roam
 Run `python3 tests/test_nr_ca.py` on a system with jq. This replays sanitized NAS responses from speedtest phases and checks serving/neighbor separation, idle and handover behavior, malformed/unsupported data, strict NR CA signal records and absent metrics. It needs no modem or credentials.
 
 The live update bridge was separately checked for session enforcement, same-origin POST enforcement, invalid-action rejection, signed-feed verification, duplicate-operation serialization, and completion across a web-service restart. See verification/release-20.json for the publication's actual result.
+
+Firmware OTA URL control: `ESIM_CGI_BASE=/path/to/baseline/lib/cgi_base.sh python3 tests/test_firmware_ota.py` runs 16 isolated tests with fake mounts and vendor IPC. It verifies both carrier and fallback configurations, exact restoration, polling readback, boot mounting without IPC, busy-state refusal, unknown overrides, recovery, and CGI authorization. It never contacts an OTA server.

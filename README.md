@@ -2,7 +2,16 @@
 
 Signed OpenWrt package feed for enrolled deployments on the Inseego FX4210 with modem firmware 2.27.1 SVN 7.
 
-## Current update: 0.1.35+inseego.30-2
+## Current update: 0.1.35+inseego.31-3
+
+- Adds **System Settings > Firmware OTA**, with ON/OFF and verified configuration status.
+- OFF redirects the default and carrier-specific firmware URLs to a closed local endpoint and disables automatic polling.
+- ON restores the exact original addresses and saved polling setting.
+- Retains native updater services and watchdog settings. Signed QManager updates remain available.
+
+See [firmware OTA control and connected-device validation](docs/RELEASE-31.md). Install through **System Settings > Software Update > Update CustomGUI**.
+
+## Previous update: 0.1.35+inseego.30-2
 
 - Fixes the Wi-Fi eSIM download proxy losing its upstream DNS during SIM changes.
 - Isolates the resolver directory so firmware atomic file replacement cannot redirect Wi-Fi DNS queries to a cellular DNS server.
