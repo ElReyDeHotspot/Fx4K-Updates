@@ -32,5 +32,24 @@
   "new_live_profile_download": false,
   "live_cold_boot_tested": false,
   "apn_roaming_mobile_data_choices": "Retained; not changed by Use eSIM",
-  "remaining_validation": "Cold/unpowered readiness and combined new-download orchestration are isolated-test coverage; no additional live carrier profile download was attempted."
+  "remaining_validation": "Cold/unpowered readiness and combined new-download orchestration are isolated-test coverage; no additional live carrier profile download was attempted.",
+  "installed_live_verification": {
+    "version": "0.1.35+inseego.28-2",
+    "signed_update_result": "complete",
+    "runtime_sha256": "1a7a14ef8c1731c2d8228bdd12e7fde12bfb126c7894b89934622293952c3a23",
+    "installed_workflow_result": "complete",
+    "profile_id": 2,
+    "provider": "T-Mobile",
+    "profile_state": "enabled",
+    "slot": 2,
+    "ipv4": "passed",
+    "ipv6": "passed",
+    "ipv4_interface": "rmnet_data1",
+    "ipv6_interface": "rmnet_data1",
+    "ipv4_snapshot_populated": true,
+    "ipv6_snapshot_populated": true,
+    "health": "QMI-INSEEGO-1",
+    "reboot_performed": false,
+    "new_profile_download_performed": false
+  }
 }
