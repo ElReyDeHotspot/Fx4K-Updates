@@ -1,0 +1,17 @@
+# Wi-Fi WAN for eSIM setup — 0.1.35+inseego.29-2
+
+Open **Local Network > Wi-Fi WAN**, scan or enter an upstream 5 GHz WPA2 network, enter its password and confirm connection. Wait for Internet verification. Open **Cellular > Settings > Setup eSIM**; Wi-Fi WAN is selected automatically when ready. Enter the carrier activation code and download normally.
+
+The download uses a loopback CONNECT proxy bound to the Wi-Fi IPv4 address. Its resolver runs in a private mount namespace with upstream DHCP DNS; host DNS and modem-agent certificate handling are retained. The controller repairs owned routes after native WAN hotplug, and blocks source-route fallback. It waits for Wi-Fi recovery after SIM preparation before sending the activation code.
+
+Wi-Fi is preferred for IPv4, including LAN traffic through the existing WAN firewall zone and mwan3 policy. IPv6 keeps the existing WAN policy and may still use cellular. Both router APs remain available; the 5 GHz AP shares its radio/channel with the upstream connection. Initial support is scoped to the tested FX4210 firmware 2.27.1 SVN 7, 5 GHz WPA2 networks and non-overlapping upstream/LAN subnets. Enterprise authentication, captive portals and WPA3-only networks are not supported.
+
+**Disconnect Wi-Fi WAN** restores the saved WAN settings and priorities. The derived WPA2 key is root-private and can be reused without retyping the password; it is never returned by the API. The form clears the entered password after acceptance. Startup resumes enabled connections without using the firmware's generic Wi-Fi reload.
+
+## Validation
+
+On the connected FX4210, the upstream station associated, acquired DHCP and carried validated HTTPS to two sites while cellular data was disabled and cellular IPv4 default routes were absent. The T-Mobile SM-DP+ server was reached through the Wi-Fi tunnel and presented its GSMA RSP certificate. Both local APs remained active. Cellular data was restored after the test.
+
+The T-Mobile profile was already installed. No second profile download or carrier activation transaction was performed; generic HTTPS validation does not validate the SM-DP+ server's private GSMA certificate chain. The bundled modem-agent keeps its existing eSIM TLS behavior.
+
+Automated validation covers eSIM route selection/readiness, secret redaction, route ownership, fail-closed routing, private DNS configuration, source-route cleanup and existing SIM/CA regression checks. The frontend is built as a static export and exercised with browser fixtures and the installed UI.

@@ -2,7 +2,16 @@
 
 Signed OpenWrt package feed for enrolled deployments on the Inseego FX4210 with modem firmware 2.27.1 SVN 7.
 
-## Current update: 0.1.35+inseego.28-2
+## Current update: 0.1.35+inseego.29-2
+
+- Adds **Local Network > Wi-Fi WAN**: scan, join a 5 GHz WPA2 upstream network, verify Internet and restore previous WAN priorities on disconnect.
+- Adds **Wi-Fi WAN** to the eSIM download routes, with an isolated resolver and a loopback HTTPS tunnel bound to Wi-Fi.
+- Keeps the router's access points running; the 5 GHz AP follows the upstream channel. IPv4 prefers Wi-Fi; the existing IPv6 WAN policy is retained.
+- Saves the derived WPA2 key privately for reconnecting after startup. API responses contain no password or key.
+
+See [Wi-Fi WAN setup and validation](docs/RELEASE-29.md). Install through **System Settings > Software Update > Update CustomGUI**.
+
+## Previous update: 0.1.35+inseego.28-2
 
 - **Use eSIM** now prepares the eUICC, selects Slot2, enables the chosen profile if needed and verifies cellular Internet in one confirmed action.
 - **Download and use eSIM** handles a newly installed profile automatically, with a download-only option.

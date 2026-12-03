@@ -10,13 +10,15 @@ esim_write() {
         '{phase:$phase,action:$action,message:$message,updated_at:$at}' > "$esim_state.new" && mv "$esim_state.new" "$esim_state"
 }
 esim_status() {
-    local state info available guide apn modem service
+    local state info available guide apn modem service wifi_ready
     state=$(cat "$esim_state" 2>/dev/null) || state='{}'
     info=$(cat "$esim_info" 2>/dev/null) || info=null
     guide=$(esim_guide_read) || guide='{"step":"idle"}'
     apn=$(cat "$QM_RUN/esim-apn.json" 2>/dev/null) || apn=null
     modem=$(cat "$QM_RUN/esim-modem.json" 2>/dev/null) || modem=null
     service=$(cat "$QM_RUN/esim-service.json" 2>/dev/null) || service=null
+    wifi_ready=false
+    if [ -f "$QM_ROOT/wifiwan-native.sh" ];then . "$QM_ROOT/wifiwan-native.sh";ww_ready && wifi_ready=true;fi
     available=false; [ ! -x "$esim_agent" ] || available=true
     case "$(printf '%s' "$state" | jq -r '.phase//""')" in running)
         if [ "$(( $(date +%s) - $(printf '%s' "$state" | jq -r '.updated_at//0') ))" -gt 15 ] &&
@@ -24,8 +26,8 @@ esim_status() {
             state=$(printf '%s' "$state" | jq '.+{phase:"failed",message:"The eSIM operation was interrupted. Refresh profiles before retrying."}')
         fi;;
     esac
-    jq -n --argjson state "$state" --argjson info "$info" --argjson available "$available" --argjson guide "$guide" --argjson apn "$apn" --argjson modem "$modem" --argjson service "$service" \
-        '{success:true,agent_available:$available,job:$state,info:$info,guide:$guide,apn:$apn,modem:$modem,service:$service}'
+    jq -n --argjson state "$state" --argjson info "$info" --argjson available "$available" --argjson guide "$guide" --argjson apn "$apn" --argjson modem "$modem" --argjson service "$service" --argjson wifi "$wifi_ready" \
+        '{success:true,agent_available:$available,job:$state,info:$info,guide:$guide,apn:$apn,modem:$modem,service:$service,wifi_wan_ready:$wifi}'
 }
 # BusyBox on this firmware does not supply timeout.
 esim_run() {

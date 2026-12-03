@@ -20,7 +20,8 @@ POST)
         printf '%s' "$POST_DATA" | jq -e '.slot==1 or .slot==2' >/dev/null || reject 'Choose physical Slot1 or Slot2.';;
     download)
         printf '%s' "$POST_DATA" | jq -e '(.use_after_download? == null) or ((.use_after_download|type)=="boolean")' >/dev/null || reject 'Choose whether to use the profile after download.'
-        proxy=$(printf '%s' "$POST_DATA" | jq -er '.download_route // "direct" | select(.=="direct" or .=="workstation")') || reject 'Choose router Internet or the workstation USB proxy.'
+        proxy=$(printf '%s' "$POST_DATA" | jq -er '.download_route // "direct" | select(.=="direct" or .=="workstation" or .=="wifi")') || reject 'Choose router Internet, Wi-Fi WAN, or the workstation USB proxy.'
+        if [ "$proxy" = wifi ];then . "$QM_ROOT/wifiwan-native.sh";ww_ready || reject 'Connect and verify Wi-Fi WAN before starting this download.';fi
         # jq on the device has no regex support. Check length/type here, syntax in shell.
         lpa=$(printf '%s' "$POST_DATA" | jq -er '.lpa|select(type=="string" and length>0 and length<=256 and (explode|all(.>=33 and .<=126)))') || reject 'Enter an LPA activation code without spaces or control characters.'
         case "$lpa" in

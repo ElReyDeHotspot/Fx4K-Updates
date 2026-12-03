@@ -56,17 +56,24 @@ esim_service_receipt() {
     jq -n --argjson id "$1" --arg v4 "$2" --arg v6 "$3" --arg i4 "$4" --arg i6 "$5" --argjson at "$(date +%s)" \
         '{profile_id:$id,slot:2,checked_at:$at,ipv4:$v4,ipv6:$v6,ipv4_interface:$i4,ipv6_interface:$i6,internet_verified:($v4=="passed" or $v6=="passed")}' > "$QM_RUN/esim-service.json.new" && mv "$QM_RUN/esim-service.json.new" "$QM_RUN/esim-service.json"
 }
-esim_check_family() {
-    local family iface code
+esim_check_family() (
+    local family iface code source table pinned=false result=failed
     family=$1; iface=$2
     [ -n "$iface" ] && [ -n "$(esim_interface_addresses "$family" "$iface")" ] || { printf unavailable; return; }
     esim_progress "Checking IPv$family Internet over cellular." >&2
+    source=$(esim_interface_addresses "$family" "$iface" | head -n 1 | cut -d/ -f1)
+    table=$(ip "-$family" route show table all | awk -v dev="$iface" '$1=="default"{d="";t="";for(i=1;i<NF;i++){if($i=="dev")d=$(i+1);if($i=="table")t=$(i+1)}if(d==dev && t~/^[0-9]+$/){print t;exit}}')
+    case "$source:$table" in *[!0-9a-fA-F.:]*|:*) ;; *)
+        if [ -n "$table" ] && ip "-$family" rule add priority 99 from "$source" lookup "$table" 2>/dev/null;then pinned=true;trap 'ip "-$family" rule del priority 99 from "$source" lookup "$table" 2>/dev/null || true' EXIT;trap 'exit 1' HUP INT TERM;fi;;
+    esac
     if esim_run 15 curl -q "-$family" --proto '=https' --interface "$iface" --noproxy '*' -fsS -o /dev/null --connect-timeout 5 --max-time 12 -w '%{http_code}' https://example.com/; then
         code=$(cat "$QM_RUN/esim-output")
-        case "$code" in 2??|3??) printf passed; return;; esac
+        case "$code" in 2??|3??) result=passed;; esac
     fi
-    printf failed
-}
+    [ "$pinned" != true ] || ip "-$family" rule del priority 99 from "$source" lookup "$table" 2>/dev/null
+    trap - EXIT HUP INT TERM
+    printf '%s' "$result"
+)
 esim_verify_service() {
     local target n i4 i6 v4 v6 expected actual identity_ready
     target=$1; i4=''; i6=''

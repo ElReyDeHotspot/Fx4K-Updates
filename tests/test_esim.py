@@ -382,6 +382,17 @@ esac
         self.assertFalse((self.root/'run/guard-values').exists())
         self.assertFalse(self.api(dict(action='apn',confirmed=True,apn_mode='custom',apn='carrier.example',roaming=True,mobile_data=True,simbase_roam_guard=True))['success'])
 
+    def test_wifi_download_route_and_readiness(self):
+        (self.root/'wifiwan-native.sh').write_text('ww_ready(){ [ "${WIFI_NOT_READY:-0}" = 0 ]; }\n')
+        result,state=self.submit('download',lpa='LPA:1$server$',download_route='wifi')
+        self.assertEqual(result.returncode,0,state)
+        self.assertEqual((self.root/'run/agent-proxy').read_text(),'http://127.0.0.1:8889')
+        self.api(dict(action='download',confirmed=True,lpa='LPA:1$server$',download_route='wifi'))
+        result,state=self.run_worker('download',WIFI_NOT_READY='1')
+        self.assertNotEqual(result.returncode,0)
+        self.assertIn('not ready',state['message'])
+        self.assertFalse((self.root/'run/esim-request.json').exists())
+
     def test_proxy_route_and_proxy_check(self):
         self.assertFalse(self.api(dict(action='download',confirmed=True,lpa='LPA:1$server$token',download_route='http://evil'))['success'])
         result,state=self.submit('download',lpa='LPA:1$server$token',download_route='workstation')

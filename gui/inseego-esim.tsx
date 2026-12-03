@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 type Action = "info" | "status" | "power" | "unlock" | "download" | "enable" | "use" | "apn" | "proxy_check" | "guide_start" | "guide_reboot" | "guide_use_existing" | "guide_finish" | "guide_cancel";
 import { euiccSummary, modemSummary, profilesIn, profileState, type InfoRow } from "@/lib/inseego-esim-info";
-type Reply = { success: boolean; detail?: string; agent_available: boolean; info: unknown; guide?: { step: string }; apn?: unknown; modem?: unknown; service?: {profile_id:number;checked_at:number;ipv4:string;ipv6:string;internet_verified:boolean}; job: { phase?: string; action?: string; message?: string; updated_at?:number } };
+type Reply = { success: boolean; detail?: string; agent_available: boolean; wifi_wan_ready?:boolean; info: unknown; guide?: { step: string }; apn?: unknown; modem?: unknown; service?: {profile_id:number;checked_at:number;ipv4:string;ipv6:string;internet_verified:boolean}; job: { phase?: string; action?: string; message?: string; updated_at?:number } };
 const endpoint = "/cgi-bin/quecmanager/cellular/inseego_esim.sh";
 
 function InfoGrid({ rows }: { rows: InfoRow[] }) {
@@ -26,6 +26,7 @@ export default function InseegoEsim({ activeSlot, onOperationComplete }: {active
   const normalizedLpa = normalizeActivationCode(lpa);
   const [useAfterDownload, setUseAfterDownload] = useState(true);
   const [route, setRoute] = useState("direct");
+  const routeChosen = useRef(false);
   const [apnMode, setApnMode] = useState("auto");
   const [apn, setApn] = useState("");
   const [roaming, setRoaming] = useState(false);
@@ -57,6 +58,7 @@ export default function InseegoEsim({ activeSlot, onOperationComplete }: {active
     finish: "Step 7: Finish setup after reviewing the connection result. Use Check connection beside your profile to test again.",
     complete: "Setup complete. Refresh modem status to review cellular attachment, signal and addresses.",
   };
+  useEffect(()=>{if(data?.wifi_wan_ready && !routeChosen.current)setRoute("wifi");},[data?.wifi_wan_ready]);
   const refresh = useCallback(async () => {
     const response = await authFetch(endpoint, { cache: "no-store" });
     const next: Reply = await response.json();
@@ -99,7 +101,7 @@ export default function InseegoEsim({ activeSlot, onOperationComplete }: {active
     : pending?.action === "power"
     ? "Prepare the eUICC and select Slot2 in manual SIM mode? An already-ready card is retained. Cellular data may disconnect."
     : pending?.action === "download"
-    ? `Download this profile through ${route === "workstation" ? "the workstation USB proxy" : "the router’s Internet connection"}? The activation code may be single use. ${useAfterDownload ? "QManager will prepare eSIM if needed, download the profile, select Slot2 in manual mode, enable it and check cellular Internet. Saved APN and roaming settings are retained. If switching removes your router Internet connection, use the workstation USB proxy." : "The profile will be downloaded without enabling it."}`
+    ? `Download this profile through ${route === "workstation" ? "the workstation USB proxy" : route === "wifi" ? "Wi-Fi WAN" : "the router’s Internet connection"}? The activation code may be single use. ${useAfterDownload ? "QManager will prepare eSIM if needed, download the profile, select Slot2 in manual mode, enable it and check cellular Internet. Saved APN and roaming settings are retained. If switching removes your router Internet connection, use the workstation USB proxy." : "The profile will be downloaded without enabling it."}`
     : `Enable profile ${pending?.profile}? This replaces the currently enabled eSIM profile and may disconnect cellular data. To return to a factory profile, select it from the reported profile list.`;
   return <Card className="border-primary/15" id="esim">
     <CardHeader><CardTitle>eSIM management</CardTitle><CardDescription>Manage the slot 2 eUICC from QManager. Use a local connection while changing profiles.</CardDescription></CardHeader>
@@ -124,10 +126,11 @@ export default function InseegoEsim({ activeSlot, onOperationComplete }: {active
       </section>
       <details className="rounded-xl border p-4" open={!profiles.length || guideStep==="download" || undefined}><summary className="cursor-pointer font-semibold">Add eSIM</summary><section aria-labelledby="esim-download-title" className="space-y-3 border-t pt-5">
         <h3 id="esim-download-title" className="font-semibold">Download route</h3>
-        <Select value={route} onValueChange={setRoute} disabled={formBlocked}><SelectTrigger aria-label="eSIM download route" className="w-full"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="direct">Router Internet</SelectItem><SelectItem value="workstation">Workstation USB proxy</SelectItem></SelectContent></Select>
+        <Select value={route} onValueChange={value=>{routeChosen.current=true;setRoute(value);}} disabled={formBlocked}><SelectTrigger aria-label="eSIM download route" className="w-full"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="direct">Router Internet</SelectItem><SelectItem value="wifi">Wi-Fi WAN</SelectItem><SelectItem value="workstation">Workstation USB proxy</SelectItem></SelectContent></Select>
+        {route === "wifi" && <p className="text-sm">{data?.wifi_wan_ready ? "Wi-Fi WAN is ready. The download stays on Wi-Fi while cellular switches." : "Connect Wi-Fi WAN and test its Internet connection before downloading."} <a className="underline" href="/local-network/wifi-wan/">Manage Wi-Fi WAN</a></p>}
         {route === "workstation" && <div className="space-y-3 rounded-xl bg-muted/40 p-4 text-sm"><p>Connect the router over USB ADB to a computer with Internet. Download and extract the helper, then run <code>Start-eSIM-Proxy.cmd</code> on Windows. Keep it open through the download. The helper starts a loopback proxy and sets ADB reverse forwarding; this page cannot launch a Windows program.</p><div className="flex flex-wrap gap-3"><a className="underline" href="/tools/esim-workstation-proxy.zip" download>Download workstation proxy kit</a><Button variant="outline" disabled={blocked} onClick={() => void act("proxy_check")}>Check proxy</Button></div></div>}
         <label htmlFor="esim-lpa" className="text-sm font-medium">Activation code</label><Input id="esim-lpa" type="password" autoComplete="off" spellCheck={false} placeholder="SM-DP+ address or LPA:1$address$matching-ID" value={lpa} disabled={formBlocked} onChange={event => setLpa(event.target.value)} />
-        <p className="text-sm text-muted-foreground">Enter the carrier SM-DP+ address or full LPA code. Address-only downloads use a blank matching ID and require a pending profile assigned to this eUICC EID. For T-Mobile, use cust-005-v4-prod-atl2.gdsb.net when that is the address provided by your carrier QR code.</p><p className="text-sm text-muted-foreground">Codes are cleared after the request is accepted and are not saved in guide progress or job history.</p><label className="flex items-center gap-3 text-sm"><input type="checkbox" checked={useAfterDownload} disabled={formBlocked} onChange={event=>setUseAfterDownload(event.target.checked)} />Use this eSIM after download</label><Button disabled={blocked || normalizedLpa === null} onClick={() => setPending({ action: "download", guided: guideStep === "download" })}>{useAfterDownload ? "Download and use eSIM" : "Download eSIM"}</Button>
+        <p className="text-sm text-muted-foreground">Enter the carrier SM-DP+ address or full LPA code. Address-only downloads use a blank matching ID and require a pending profile assigned to this eUICC EID. For T-Mobile, use cust-005-v4-prod-atl2.gdsb.net when that is the address provided by your carrier QR code.</p><p className="text-sm text-muted-foreground">Codes are cleared after the request is accepted and are not saved in guide progress or job history.</p><label className="flex items-center gap-3 text-sm"><input type="checkbox" checked={useAfterDownload} disabled={formBlocked} onChange={event=>setUseAfterDownload(event.target.checked)} />Use this eSIM after download</label><Button disabled={blocked || normalizedLpa === null || (route === "wifi" && !data?.wifi_wan_ready)} onClick={() => setPending({ action: "download", guided: guideStep === "download" })}>{useAfterDownload ? "Download and use eSIM" : "Download eSIM"}</Button>
       </section></details>
       <details className="rounded-xl border p-4"><summary className="cursor-pointer font-semibold">Connection details</summary>      <section aria-labelledby="active-sim-information-title" className="space-y-4 border-t pt-5">
         <div className="flex flex-wrap items-center justify-between gap-3"><h3 id="active-sim-information-title" className="font-semibold">Active SIM identity</h3><Button variant="outline" disabled={blocked} onClick={() => void act("status")}>Refresh modem status</Button></div>

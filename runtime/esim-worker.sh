@@ -99,14 +99,22 @@ unlock)
 download)
     lpa=$(printf '%s' "$payload" | jq -er '.lpa') || exit 1
     use_after=$(printf '%s' "$payload" | jq -r '.use_after_download==true')
+    download_route=$(printf '%s' "$payload" | jq -r '.download_route//"direct"')
+    if [ "$download_route" = wifi ];then . "$QM_ROOT/wifiwan-native.sh";ww_ready || { message='Wi-Fi WAN is not ready. Reconnect and test it before downloading.';exit 1; };fi
     if [ "$use_after" = true ]; then
         esim_read_info || esim_prepare || exit 1
         before_ids=$(jq -c '[.profiles[]?.profile_id]' "$esim_info") || exit 1
     fi
     rm -f "$esim_info"
-    unset HTTP_PROXY HTTPS_PROXY http_proxy https_proxy
+    unset HTTP_PROXY HTTPS_PROXY http_proxy https_proxy ALL_PROXY all_proxy
     if [ "$(printf '%s' "$payload" | jq -r '.download_route // "direct"')" = workstation ]; then
         export HTTPS_PROXY=http://127.0.0.1:8888 HTTP_PROXY=http://127.0.0.1:8888 https_proxy=http://127.0.0.1:8888 http_proxy=http://127.0.0.1:8888
+        unset NO_PROXY no_proxy
+    fi
+    if [ "$download_route" = wifi ];then
+        n=0
+        until ww_ready;do n=$((n+1));[ "$n" -lt 15 ] || { message='Wi-Fi WAN has not recovered after SIM preparation. Reconnect and test it before retrying.';exit 1; };esim_write running download 'Waiting for Wi-Fi WAN after SIM preparation.';sleep 1;done
+        export HTTPS_PROXY=http://127.0.0.1:8889 HTTP_PROXY=http://127.0.0.1:8889 https_proxy=http://127.0.0.1:8889 http_proxy=http://127.0.0.1:8889
         unset NO_PROXY no_proxy
     fi
     esim_run 240 "$esim_agent" --esim-download "$lpa" || exit 1
