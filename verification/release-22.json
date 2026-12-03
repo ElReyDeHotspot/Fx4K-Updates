@@ -1,0 +1,33 @@
+{
+  "release": "0.1.35+inseego.22-1",
+  "date": "2026-12-02",
+  "platform": "FX4210 2.27.1 SVN 7",
+  "status": "Built, signed, tested with fake modem and local browser fixture; hardware verification pending",
+  "runtime_sha256": "614257b3a65ac266fbd7e9c64ba3978ca43477a24d9d72423c3621e45e63e98d",
+  "package_filename": "qmanager-inseego_0.1.35+inseego.22-1_aarch64_cortex-a53.ipk",
+  "package_sha256": "ce0757ebfc6e586327de5374461b8ece2891049377503d61514d38461820c635",
+  "workstation_kit_sha256": "f1f138460e5325814e5a694f65ee6dc4cc66f42ecd7fc25721afc6f155f7943f",
+  "supported_predecessors": [
+    "0.1.35+inseego.19-1",
+    "0.1.35+inseego.20-2",
+    "0.1.35+inseego.20-3",
+    "0.1.35+inseego.21-1"
+  ],
+  "checks": {
+    "frontend_production_build": "Passed, including TypeScript and static export",
+    "esim_tests": "14 passed, covering existing eSIM operations, auth/origin/confirmation, APN/roaming read-back and failure, explicit Simbase guard, proxy route/check/failure, guided order, boot-ID resume, secret cleanup and active-slot verification",
+    "workstation_proxy_tests": "3 passed: method/port/credential rejection, opaque CONNECT tunnel using local socket pairs, and downloadable-kit/source parity",
+    "existing_regressions": "NR fixtures, strict version guard and signed package/delta/payload/predecessor checks passed",
+    "feed_signature": "Verified with the existing feed public key",
+    "package_payload": "Agent hash/executable permissions, all eSIM shell helpers, new UI strings in the linked page chunk and workstation ZIP verified",
+    "browser": "Chrome fixture full guide: unlock confirmation, reboot pause/confirmation, power, workstation route/proxy check, download confirmation and secret clearing, selected profile activation, custom APN/roaming confirmation and guide completion verified"
+  },
+  "not_performed": [
+    "Live hardware checks: no device was listed by ADB",
+    "Real APN/roaming or RoamGuard writes, eUICC power, modem reboot or SIM switch",
+    "Real carrier profile download or activation",
+    "Windows launcher execution with physical USB ADB forwarding",
+    "Full signed-update installation on hardware"
+  ],
+  "runtime_installation_performed": false
+}

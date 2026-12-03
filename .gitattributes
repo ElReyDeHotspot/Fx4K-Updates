@@ -9,3 +9,5 @@
 gui/*.patch text eol=lf -whitespace
 setup/fx4k-update text eol=lf
 feed/* binary
+workstation/*.cmd text eol=crlf
+runtime/www/tools/*.zip binary

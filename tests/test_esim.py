@@ -15,12 +15,17 @@ class EsimBridge(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
-        for name in ['bin', 'lib', 'run']:
+        for name in ['bin', 'lib', 'run', 'state']:
             (self.root / name).mkdir()
-        for name in ['esim-native.sh', 'esim-api.sh', 'esim-worker.sh']:
+        for name in ['esim-native.sh', 'esim-api.sh', 'esim-worker.sh', 'esim-apn.sh', 'esim-guide.sh']:
             text = (BASE / 'runtime' / name).read_text().replace(
                 '. /data/qmanager-inseego/native.sh', f'. "{self.root}/native.sh"')
+            if name == 'esim-guide.sh':
+                text = text.replace('/proc/sys/kernel/random/boot_id', str(self.root / 'run/boot-id'))
+            if name == 'esim-worker.sh':
+                text = text.replace('sleep 4', ':').replace('sleep 8', ':').replace('sleep 2\n', ':\n')
             (self.root / name).write_text(text)
+        (self.root / 'run/boot-id').write_text('test-boot-1\n')
         (self.root / 'native.sh').write_text(
             f'QM_ROOT="{self.root}"\nQM_RUN="$QM_ROOT/run"\n'
             'PATH="$QM_ROOT/bin:$PATH"\nexport QM_ROOT\numask 077\n'
@@ -37,6 +42,7 @@ class EsimBridge(unittest.TestCase):
         (self.root / 'network.sh').write_text('net_spawn() { return 0; }\n')
         self.write_exe('modem-agent', '''#!/bin/sh
 echo "$1" >> "$QM_ROOT/run/calls"
+printf '%s' "${HTTPS_PROXY:-direct}" > "$QM_ROOT/run/agent-proxy"
 [ "${AGENT_FAIL:-0}" = 0 ] || exit 1
 case "$1" in
 --esim-info) echo '{"eid":"test-eid","isdr_direct_ready":true,"profiles":[{"profile_id":1,"name":"Factory","state":"enabled"},{"profile_id":2,"name":"Test","state":"disabled"}]}' ;;
@@ -46,6 +52,32 @@ case "$1" in
 *) exit 2;;
 esac
 ''')
+        self.write_exe('ubus', '''#!/usr/bin/env python3
+import json,os,sys
+from pathlib import Path
+r=Path(os.environ['QM_ROOT'])/'run'; _,obj,method,raw=sys.argv[1:]
+with (r/'ubus-calls').open('a') as f:f.write(json.dumps([obj,method,json.loads(raw)])+'\\n')
+if os.environ.get('UBUS_FAIL')==method:sys.exit(1)
+if method.startswith('set_'):(r/(obj+'.'+method)).write_text(raw)
+if method=='get_apn_feature_enabled':
+ value=json.loads((r/'sysinterface.modem.set_apn_feature_enabled').read_text())
+ if os.environ.get('READBACK_FAIL')=='1':value['custom_apn']=99
+ print(json.dumps(value))
+elif method=='get_profile':print((r/'sysinterface.modem.set_profile').read_text())
+else: print('{}')
+''')
+        self.write_exe('modem2_cli', '''#!/bin/sh
+case "$1" in
+get_roam_guard_settings) printf 'International_roam_enabled:[%s]\\n' "$(cat "$QM_ROOT/run/guard" 2>/dev/null || echo 0)";;
+set_roam_guard_settings) cat > "$QM_ROOT/run/guard-values"; echo 1 > "$QM_ROOT/run/guard";;
+sim_mgr_get_active_slot) printf 'Active Slot: [%s]\\n' "${ACTIVE_SLOT:-2}";;
+get_info|get_service_info|get_signal) echo 'Fixture status: [available]';;
+*) exit 2;; esac
+''')
+        self.write_exe('nwcli', '#!/bin/sh\necho "$*" >> "$QM_ROOT/run/power-calls"\n')
+        self.write_exe('uci', '#!/bin/sh\necho "$*" >> "$QM_ROOT/run/uci-calls"\n')
+        self.write_exe('curl', '#!/bin/sh\nprintf "%s\\n" "$@" > "$QM_ROOT/run/curl-args"\n[ "${PROXY_FAIL:-0}" = 0 ]\n')
+        self.write_exe('reboot', '#!/bin/sh\necho requested > "$QM_ROOT/run/reboot-requested"\n')
 
     def write_exe(self, name, content):
         p = self.root / 'bin' / name
@@ -58,13 +90,13 @@ esac
                    CONTENT_LENGTH=str(len(body)), HTTP_HOST='router', HTTP_ORIGIN='http://router')
         env.update(extra)
         result = subprocess.run(['sh', str(self.root / 'esim-api.sh')], input=body,
-                                text=True, capture_output=True, env=env, timeout=10)
+                                text=True, capture_output=True, env=env, timeout=15)
         self.assertEqual(result.returncode, 0, result.stderr)
         return json.loads(result.stdout.split('\n\n', 1)[1])
 
     def run_worker(self, action, **extra):
         result = subprocess.run(['sh', str(self.root / 'esim-worker.sh'), action],
-            env=dict(os.environ, **extra), text=True, capture_output=True, timeout=10)
+            env=dict(os.environ, **extra), text=True, capture_output=True, timeout=15)
         return result, json.loads((self.root / 'run/esim-status.json').read_text())
 
     def test_auth_origin_confirmation_and_actions(self):
@@ -133,6 +165,105 @@ esac
         self.assertEqual(hashlib.sha256(agent.read_bytes()).hexdigest(), '831e0123f6e43feaaa36bd176a80c448eae5b5b9fd68fe0e36e73f7839edf38b')
         self.assertEqual(agent.read_bytes()[:6], b'\x7fELF\x02\x01')
         self.assertEqual(int.from_bytes(agent.read_bytes()[18:20], 'little'), 183)
+
+    def submit(self, action, **fields):
+        reply = self.api(dict(action=action, confirmed=True, **fields))
+        self.assertTrue(reply['success'], reply)
+        return self.run_worker(action)
+
+    def test_apn_validation_and_readback(self):
+        for value in ['bad;reboot', 'x\n', '', '.apn', 'a..b', 'a'*101]:
+            self.assertFalse(self.api(dict(action='apn', confirmed=True, apn_mode='custom', apn=value, roaming=True, mobile_data=True))['success'])
+        result, state = self.submit('apn', apn_mode='custom', apn='carrier.example', roaming=True, mobile_data=True)
+        self.assertEqual(result.returncode, 0, state)
+        saved = json.loads((self.root/'run/esim-apn.json').read_text())
+        self.assertEqual(saved['apn'], 'carrier.example')
+        calls = [json.loads(line) for line in (self.root/'run/ubus-calls').read_text().splitlines()]
+        self.assertIn(['sysinterface.modem.roaming','set_enabled',{'enabled':1}], calls)
+        self.assertIn(['sysinterface.modem.cellulardata','set_enabled',{'enabled':1}], calls)
+        self.assertTrue(saved['apn_readback_verified'])
+        self.assertFalse((self.root/'run/guard-values').exists())
+
+    def test_apn_failure_does_not_advance_guide(self):
+        (self.root/'state/esim-guide.json').write_text('{"step":"apn","boot_id":"test-boot-1"}')
+        self.api(dict(action='apn', confirmed=True, guided=True, apn_mode='custom', apn='carrier.example', roaming=False, mobile_data=False))
+        result,state=self.run_worker('apn',READBACK_FAIL='1')
+        self.assertNotEqual(result.returncode,0)
+        self.assertIn('Some settings may have been applied',state['message'])
+        self.assertEqual(self.api()['guide']['step'],'apn')
+        self.assertFalse((self.root/'run/esim-apn.json').exists())
+
+    def test_simbase_guard_is_explicit_and_auto_preserves_profile(self):
+        result,state=self.submit('apn',apn_mode='simbase',roaming=True,mobile_data=True,simbase_roam_guard=True)
+        self.assertEqual(result.returncode,0,state)
+        self.assertEqual((self.root/'run/guard-values').read_text(),'1\n0\n0\n0\n1\n0\n0\n0\n')
+        (self.root/'run/ubus-calls').write_text('')
+        result,state=self.submit('apn',apn_mode='auto',roaming=False,mobile_data=False)
+        self.assertEqual(result.returncode,0,state)
+        self.assertNotIn('set_profile',(self.root/'run/ubus-calls').read_text())
+        self.assertFalse(self.api(dict(action='apn',confirmed=True,apn_mode='auto',roaming=True,mobile_data=True,simbase_roam_guard=True))['success'])
+
+    def test_proxy_route_and_proxy_check(self):
+        self.assertFalse(self.api(dict(action='download',confirmed=True,lpa='LPA:1$server$token',download_route='http://evil'))['success'])
+        result,state=self.submit('download',lpa='LPA:1$server$token',download_route='workstation')
+        self.assertEqual(result.returncode,0,state)
+        self.assertEqual((self.root/'run/agent-proxy').read_text(),'http://127.0.0.1:8888')
+        result,state=self.submit('download',lpa='LPA:1$server$token',download_route='direct')
+        self.assertEqual(result.returncode,0,state)
+        self.assertEqual((self.root/'run/agent-proxy').read_text(),'direct')
+        result,state=self.submit('proxy_check')
+        self.assertEqual(result.returncode,0,state)
+        self.assertIn('http://127.0.0.1:8888',(self.root/'run/curl-args').read_text())
+
+    def test_guided_flow_resumes_only_after_reboot(self):
+        self.assertEqual(self.submit('guide_start')[0].returncode,0)
+        self.assertEqual(self.api()['guide']['step'],'unlock')
+        result,state=self.submit('unlock',guided=True)
+        self.assertEqual(result.returncode,0,state)
+        self.assertEqual(self.api()['guide']['step'],'reboot')
+        result,state=self.submit('power',guided=True)
+        self.assertNotEqual(result.returncode,0)
+        self.assertFalse((self.root/'run/power-calls').exists())
+        self.assertEqual(self.submit('guide_reboot',guided=True)[0].returncode,0)
+        self.assertTrue((self.root/'run/reboot-requested').exists())
+        self.assertEqual(self.api()['guide']['step'],'reboot')
+        (self.root/'run/boot-id').write_text('test-boot-2\n')
+        self.assertEqual(self.api()['guide']['step'],'power')
+        for action,fields in [('power',{}),('guide_use_existing',{}),('enable',{'profile_id':2}),('apn',{'apn_mode':'auto','roaming':True,'mobile_data':True})]:
+            result,state=self.submit(action,guided=True,**fields)
+            self.assertEqual(result.returncode,0,state)
+        self.assertEqual(self.api()['guide']['step'],'finish')
+        self.api(dict(action='guide_finish',guided=True,confirmed=True))
+        result,state=self.run_worker('guide_finish',ACTIVE_SLOT='1')
+        self.assertNotEqual(result.returncode,0)
+        self.assertEqual(self.api()['guide']['step'],'finish')
+        result,state=self.submit('guide_finish',guided=True)
+        self.assertEqual(result.returncode,0,state)
+        self.assertEqual(self.api()['guide']['step'],'complete')
+
+    def test_proxy_failure_and_roaming_failure(self):
+        self.api(dict(action='proxy_check'))
+        result,state=self.run_worker('proxy_check',PROXY_FAIL='1')
+        self.assertNotEqual(result.returncode,0)
+        self.assertEqual(state['phase'],'failed')
+        self.api(dict(action='apn',confirmed=True,apn_mode='auto',roaming=False,mobile_data=False))
+        result,state=self.run_worker('apn',UBUS_FAIL='set_enabled')
+        self.assertNotEqual(result.returncode,0)
+        self.assertEqual(state['phase'],'failed')
+
+    def test_guide_does_not_store_secrets_or_skip_steps(self):
+        self.submit('guide_start')
+        result,state=self.submit('enable',profile_id=2,guided=True)
+        self.assertNotEqual(result.returncode,0)
+        self.assertFalse((self.root/'run/calls').exists())
+        self.submit('guide_cancel')
+        self.assertEqual(self.api()['guide']['step'],'idle')
+        (self.root/'state/esim-guide.json').write_text('{"step":"download","boot_id":"test-boot-1"}')
+        result,state=self.submit('download',guided=True,lpa='LPA:1$server$private-code')
+        self.assertEqual(result.returncode,0,state)
+        self.assertEqual(self.api()['guide']['step'],'enable')
+        self.assertNotIn('private-code',(self.root/'state/esim-guide.json').read_text())
+        self.assertFalse((self.root/'run/esim-request.json').exists())
 
 
 if __name__ == '__main__':

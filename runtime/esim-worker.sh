@@ -1,8 +1,9 @@
 #!/bin/sh
 . /data/qmanager-inseego/native.sh
 . "$QM_ROOT/esim-native.sh"
+. "$QM_ROOT/esim-apn.sh"
 action=${1:-}
-case "$action" in info|power|unlock|download|enable) ;; *) exit 2;; esac
+case "$action" in info|status|power|unlock|download|enable|apn|proxy_check|guide_start|guide_reboot|guide_use_existing|guide_finish|guide_cancel) ;; *) exit 2;; esac
 exec 9>"$QM_RUN/esim-job.lock"
 n=0
 until flock -n 9; do n=$((n+1)); [ "$n" -lt 30 ] || exit 1; sleep 0.1; done
@@ -19,7 +20,42 @@ native_identity_guard || { message='eSIM control is qualified only for FX4210 fi
 esim_write running "$action" 'Working. Cellular data may briefly disconnect.' || exit 1
 payload=$(cat "$esim_payload") || exit 1
 rm -f "$esim_payload"
+guided=false
+if printf '%s' "$payload" | jq -e '.guided==true' >/dev/null; then
+    guided=true
+    esim_guide_check "$action" || { message='This action does not match the current setup step. Resume the guide from the step shown.'; exit 1; }
+fi
+reboot_needed=false
 case "$action" in
+guide_reboot)
+    esim_guide_check guide_reboot || { message='A reboot is not pending in guided setup.'; exit 1; }
+    message='Reboot requested. Reconnect and open SIM selection to resume at eUICC power.';;
+guide_start)
+    esim_guide_write unlock || exit 1
+    message='Guided setup started. Verify or unlock eSIM access first.';;
+guide_cancel)
+    esim_guide_write idle || exit 1
+    message='Guided setup closed. Completed modem changes were retained.';;
+guide_use_existing)
+    esim_read_info || exit 1
+    jq -e '[..|objects|.profile_id? // empty]|length>0' "$esim_info" >/dev/null || { message='No installed profile was reported. Download a profile before continuing.'; exit 1; }
+    message='Choose an installed profile to enable.';;
+guide_finish|status)
+    esim_modem_snapshot || exit 1
+    if [ "$action" = guide_finish ]; then
+        jq -e '.active_slot==2' "$QM_RUN/esim-modem.json" >/dev/null || { message='Select SIM 2 using the SIM controls above, wait for it to become active, then finish setup.'; exit 1; }
+        message='Guided setup complete. SIM 2 is active; review modem status for cellular attachment.'
+    else
+        message='Modem status refreshed.'
+    fi;;
+apn)
+    message='APN setup did not complete. Some settings may have been applied. Review APN, roaming and mobile data before retrying; the guide has not advanced.'
+    esim_apply_apn || exit 1
+    message='APN read-back verified. Roaming and mobile-data requests were accepted; review modem status after reconnection.';;
+proxy_check)
+    message='Workstation proxy is unavailable. Start the downloaded Windows helper with USB ADB connected, then retry.'
+    esim_run 20 curl -q -sS -o /dev/null --proto '=https' --connect-timeout 5 --max-time 15 --noproxy '' --proxy http://127.0.0.1:8888 https://example.com/ || exit 1
+    message='The workstation USB proxy reached the Internet over TLS. Keep the helper open during the download.';;
 info)
     message='The eUICC is not ready. If needed, unlock once, reboot using System settings, then power on the eUICC and refresh.'
     esim_read_info || exit 1
@@ -41,13 +77,17 @@ unlock)
     if jq -e '.already_unlocked == true' "$QM_RUN/esim-output" >/dev/null; then
         message='eSIM access was already unlocked. Power on the eUICC, then refresh profiles.'
     else
+        reboot_needed=true
         message='eSIM access unlocked. Reboot once using System settings, then power on the eUICC.'
     fi;;
 download)
     lpa=$(printf '%s' "$payload" | jq -er '.lpa') || exit 1
     rm -f "$esim_info"
-    # No workstation proxy is assumed: download through the router Internet connection.
     unset HTTP_PROXY HTTPS_PROXY http_proxy https_proxy
+    if [ "$(printf '%s' "$payload" | jq -r '.download_route // "direct"')" = workstation ]; then
+        export HTTPS_PROXY=http://127.0.0.1:8888 HTTP_PROXY=http://127.0.0.1:8888 https_proxy=http://127.0.0.1:8888 http_proxy=http://127.0.0.1:8888
+        unset NO_PROXY no_proxy
+    fi
     esim_run 240 "$esim_agent" --esim-download "$lpa" || exit 1
     esim_result_ok || exit 1
     unset lpa payload
@@ -64,6 +104,23 @@ enable)
     message='Profile enabled. Allow cellular data to reconnect. Select SIM 2 above if it is not the active slot.'
     esim_read_info || message='Enable command completed. Refresh profiles to confirm the active profile after reconnection.';;
 esac
+if [ "$guided" = true ]; then
+    case "$action" in
+    unlock) if [ "$reboot_needed" = true ]; then step=reboot; else step=power; fi;;
+    power) step=download;;
+    download|guide_use_existing) step=enable;;
+    enable) step=apn;;
+    apn) step=finish;;
+    guide_finish) step=complete;;
+    *) step=;;
+    esac
+    [ -z "$step" ] || esim_guide_write "$step" || exit 1
+fi
 cleanup
 esim_write complete "$action" "$message" || exit 1
 trap - EXIT HUP INT TERM
+if [ "$action" = guide_reboot ]; then
+    sleep 2
+    sync
+    reboot
+fi
