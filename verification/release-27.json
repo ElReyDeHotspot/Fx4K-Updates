@@ -21,7 +21,39 @@
     "package integrity, predecessor and source equality checks"
   ],
   "qr_decode": "Supplied QR decoded locally as LPA:1$cust-005-v4-prod-atl2.gdsb.net$",
-  "live_profile_download_performed": false,
-  "live_device_changes_performed": false,
-  "remaining_validation": "Actual T-Mobile server and eUICC profile download acceptance requires user-initiated live download."
+  "live_profile_download_performed": true,
+  "live_device_changes_performed": true,
+  "remaining_validation": "Downloaded profile remains disabled. Profile enabling and cellular registration/data were not part of this test.",
+  "live_verification": {
+    "tested_at": "2026-12-03T00:57:31-05:00",
+    "device": "Connected FX4210, firmware 2.27.1 SVN 7",
+    "version_before": "0.1.35+inseego.25-1",
+    "version_after": "0.1.35+inseego.27-1",
+    "signed_feed_verified": true,
+    "runtime_sha256": "dade3f17e2c72455bba62d24fb7b1538e5cc7e1f1603f6a21d2b55887b3ced65",
+    "installed_agent_sha256": "eb7635b0b7eb2a80fddcc68c4a67e2ff919f41c3619c9d00f339000104b51387",
+    "expected_eid_matched": true,
+    "route": "workstation HTTPS CONNECT proxy over USB ADB reverse; TLS not intercepted",
+    "activation": "LPA:1$cust-005-v4-prod-atl2.gdsb.net$",
+    "download_exit_code": 0,
+    "download_status": "complete",
+    "download_percent": 100,
+    "load_bound_profile_package_succeeded": true,
+    "profile_count_before": 1,
+    "profile_count_after": 2,
+    "downloaded_profile": {
+      "profile_id": 2,
+      "provider": "T-Mobile",
+      "name": "CONVSIM5G_Adaptive",
+      "iccid_suffix": "1301",
+      "state": "disabled",
+      "active": false
+    },
+    "active_profile_id_after": 1,
+    "sim_slot_after": 2,
+    "profile_enable_performed": false,
+    "apn_change_performed": false,
+    "reboot_performed": false,
+    "cellular_data_registration_tested": false
+  }
 }

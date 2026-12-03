@@ -6,7 +6,7 @@ Signed OpenWrt package feed for enrolled deployments on the Inseego FX4210 with 
 
 - Fixes the bundled modem-agent parser to allow a blank MatchingID for EID-based carrier downloads.
 - Accepts the SM-DP+ hostname, short QR format or complete LPA code, preserving an empty ID exactly.
-- Includes a reproducible hash-guarded binary patch and ARM emulation regression checks. Actual carrier download remains unverified.
+- Includes a reproducible hash-guarded binary patch and ARM emulation regression checks. Live T-Mobile download verified on the connected FX4210; the downloaded profile remains disabled.
 
 See [address-only activation release notes and validation](docs/RELEASE-27.md). Install through **System Settings > Software Update > Update CustomGUI**.
 
