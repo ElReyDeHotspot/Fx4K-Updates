@@ -38,14 +38,14 @@ esim_run() {
 }
 esim_read_info() {
     esim_run 25 "$esim_agent" --esim-info || return 1
-    jq -e 'select(type=="object" and (.error? == null) and (.success? != false))' "$QM_RUN/esim-output" > "$esim_info.new" || return 1
+    jq -e --argjson now "$(date +%s)" 'select(type=="object" and (.error? == null) and (.success? != false)) + {read_at:$now}' "$QM_RUN/esim-output" > "$esim_info.new" || return 1
     mv "$esim_info.new" "$esim_info"
 }
 esim_result_ok() {
     jq -e 'type=="object" and (.error? == null) and (.success? != false)' "$QM_RUN/esim-output" >/dev/null
 }
 esim_modem_snapshot() {
-    local slot identity service signal ipv4 ipv6
+    local slot identity service signal ipv4 ipv6 radio now
     esim_run 15 modem2_cli sim_mgr_get_active_slot || return 1
     slot=$(sed -n 's/^Active Slot: *\[\([0-9]*\)\].*/\1/p' "$QM_RUN/esim-output")
     case "$slot" in 1|2) ;; *) slot=null;; esac
@@ -54,6 +54,8 @@ esim_modem_snapshot() {
     if esim_run 15 modem2_cli get_signal; then signal=$(cat "$QM_RUN/esim-output"); else signal='Unavailable'; fi
     ipv4=$(ip -4 addr show rmnet_data0 2>/dev/null | sed -n 's/.*inet /inet /p')
     ipv6=$(ip -6 addr show rmnet_data0 2>/dev/null | sed -n 's/.*inet6 /inet6 /p')
-    jq -n --argjson slot "$slot" --arg identity "$identity" --arg service "$service" --arg signal "$signal" --arg ipv4 "$ipv4" --arg ipv6 "$ipv6" \
-        '{active_slot:$slot,identity:$identity,service:$service,signal:$signal,ipv4:$ipv4,ipv6:$ipv6}' > "$QM_RUN/esim-modem.json.new" && mv "$QM_RUN/esim-modem.json.new" "$QM_RUN/esim-modem.json"
+    now=$(date +%s)
+    radio=$(jq -ce --argjson now "$now" 'select(.timestamp!=null and .timestamp<=$now and $now-.timestamp<=15 and .platform.qmi_available==true)|{type:.network.type,nr:(.nr|{band,arfcn,pci,bandwidth,rsrp,rsrq,sinr}),lte:(.lte|{band,earfcn,pci,bandwidth,rsrp,rsrq,sinr})}' "$QM_RUN/status.json" 2>/dev/null) || radio=null
+    jq -n --argjson slot "$slot" --arg identity "$identity" --arg service "$service" --arg signal "$signal" --arg ipv4 "$ipv4" --arg ipv6 "$ipv6" --argjson radio "$radio" --argjson now "$now" \
+        '{active_slot:$slot,identity:$identity,service:$service,signal:$signal,ipv4:$ipv4,ipv6:$ipv6,radio:$radio,read_at:$now}' > "$QM_RUN/esim-modem.json.new" && mv "$QM_RUN/esim-modem.json.new" "$QM_RUN/esim-modem.json"
 }

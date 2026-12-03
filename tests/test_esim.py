@@ -5,6 +5,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import time
 import unittest
 
 BASE = Path(__file__).resolve().parents[1]
@@ -112,6 +113,23 @@ get_info|get_service_info|get_signal) echo 'Fixture status: [available]';;
             self.assertFalse(self.api({'action': 'download', 'confirmed': True, 'lpa': code})['success'], repr(code))
         for profile in [-1, 0, 1.5, '2;reboot', 65536]:
             self.assertFalse(self.api({'action': 'enable', 'confirmed': True, 'profile_id': profile})['success'])
+
+    def test_snapshot_uses_fresh_validated_radio_and_marks_read_time(self):
+        provider = {'timestamp':int(time.time()),'platform':{'qmi_available':True},
+            'network':{'type':'5G-SA'},'nr':{'arfcn':389070,'pci':855,'band':'N25','bandwidth':20},'lte':{}}
+        (self.root/'run/status.json').write_text(json.dumps(provider))
+        self.api({'action':'status'})
+        result, state = self.run_worker('status')
+        self.assertEqual(result.returncode,0,result.stderr)
+        snapshot=json.loads((self.root/'run/esim-modem.json').read_text())
+        self.assertEqual(snapshot['radio']['nr']['arfcn'],389070)
+        self.assertIsInstance(snapshot['read_at'],int)
+        provider['timestamp']-=60
+        (self.root/'run/status.json').write_text(json.dumps(provider))
+        self.api({'action':'status'})
+        result,state=self.run_worker('status')
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertIsNone(json.loads((self.root/'run/esim-modem.json').read_text())['radio'])
 
     def test_power_off_requires_confirmation_and_retains_slot_selection(self):
         self.assertFalse(self.api({'action': 'power_off'})['success'])

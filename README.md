@@ -2,7 +2,15 @@
 
 Signed OpenWrt package feed for enrolled deployments on the Inseego FX4210 with modem firmware 2.27.1 SVN 7.
 
-## Current update: 0.1.35+inseego.23-2
+## Current update: 0.1.35+inseego.24-1
+
+- Replaces eSIM JSON and command dumps with labeled EID, eUICC readiness, profile ICCIDs, active SIM identity, network and signal fields.
+- Separates physical-SIM identity from eSIM profile identity and marks old snapshots.
+- Adds clear operation progress, completion and failure messages. Raw data stays under Advanced diagnostics.
+
+See [readable eSIM release notes](docs/RELEASE-24.md). Install through **System Settings → Software Update → Update CustomGUI**.
+
+## Previous update: 0.1.35+inseego.23-2
 
 - Simplifies SIM Selection to **Select Slot1**, **Select Slot2**, **Setup eSIM**, and **Power off eSIM**. Both physical slots remain available.
 - Fixes selection of detected, uninitialized SIMs.
