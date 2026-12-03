@@ -1,8 +1,10 @@
 {
   "name": "modem-agent",
   "architecture": "aarch64",
-  "sha256": "831e0123f6e43feaaa36bd176a80c448eae5b5b9fd68fe0e36e73f7839edf38b",
+  "sha256": "eb7635b0b7eb2a80fddcc68c4a67e2ff919f41c3619c9d00f339000104b51387",
   "size": 8913056,
   "source": "Owner-supplied FX4210 onboarding binary; included at the repository owner's request.",
-  "usage": "Invoked only for explicit eSIM actions. No daemon or onboarding service is started."
+  "usage": "Invoked only for explicit eSIM actions. No daemon or onboarding service is started.",
+  "compatibility_patch": "Accept empty MatchingID in ParseActivationCode for EID-based carrier downloads.",
+  "patch_manifest": "modem-agent-patch.json"
 }

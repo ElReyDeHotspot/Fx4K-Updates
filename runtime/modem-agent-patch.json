@@ -1,0 +1,10 @@
+{
+  "original_sha256": "831e0123f6e43feaaa36bd176a80c448eae5b5b9fd68fe0e36e73f7839edf38b",
+  "patched_sha256": "eb7635b0b7eb2a80fddcc68c4a67e2ff919f41c3619c9d00f339000104b51387",
+  "file_offset": "0x2b7d00",
+  "virtual_address": "0x2c7d00",
+  "before_hex": "e60300b5",
+  "after_hex": "1f000014",
+  "meaning": "Replace CBNZ x6,0x2c7d7c with B 0x2c7d7c after version, field-count and hostname guards. Empty MatchingID remains empty through existing DER encoding.",
+  "source_available": false
+}

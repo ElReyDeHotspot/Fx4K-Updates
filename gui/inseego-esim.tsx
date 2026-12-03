@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { normalizeActivationCode } from "@/lib/esim-activation-code";
 import { authFetch } from "@/lib/auth-fetch";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -22,6 +23,7 @@ export default function InseegoEsim({ activeSlot }: {activeSlot?:number|null} = 
   const [data, setData] = useState<Reply>();
   const [error, setError] = useState("");
   const [lpa, setLpa] = useState("");
+  const normalizedLpa = normalizeActivationCode(lpa);
   const [route, setRoute] = useState("direct");
   const [apnMode, setApnMode] = useState("auto");
   const [apn, setApn] = useState("");
@@ -71,7 +73,7 @@ export default function InseegoEsim({ activeSlot }: {activeSlot?:number|null} = 
     try {
       const response = await authFetch(endpoint, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action, confirmed: true, guided, ...(action === "download" ? { lpa, download_route: route } : {}), ...(action === "enable" ? { profile_id: profile } : {}), ...(action === "apn" ? { apn_mode: apnMode, apn, roaming, mobile_data: mobileData } : {}) }),
+        body: JSON.stringify({ action, confirmed: true, guided, ...(action === "download" ? { lpa: normalizedLpa, download_route: route } : {}), ...(action === "enable" ? { profile_id: profile } : {}), ...(action === "apn" ? { apn_mode: apnMode, apn, roaming, mobile_data: mobileData } : {}) }),
       });
       const next: Reply = await response.json();
       if (!response.ok || !next.success) throw new Error(next.detail || "Could not start the eSIM operation.");
@@ -146,8 +148,8 @@ export default function InseegoEsim({ activeSlot }: {activeSlot?:number|null} = 
         <h3 id="esim-download-title" className="font-semibold">Download route</h3>
         <Select value={route} onValueChange={setRoute} disabled={formBlocked}><SelectTrigger aria-label="eSIM download route" className="w-full"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="direct">Router Internet</SelectItem><SelectItem value="workstation">Workstation USB proxy</SelectItem></SelectContent></Select>
         {route === "workstation" && <div className="space-y-3 rounded-xl bg-muted/40 p-4 text-sm"><p>Connect the router over USB ADB to a computer with Internet. Download and extract the helper, then run <code>Start-eSIM-Proxy.cmd</code> on Windows. Keep it open through the download. The helper starts a loopback proxy and sets ADB reverse forwarding; this page cannot launch a Windows program.</p><div className="flex flex-wrap gap-3"><a className="underline" href="/tools/esim-workstation-proxy.zip" download>Download workstation proxy kit</a><Button variant="outline" disabled={blocked} onClick={() => void act("proxy_check")}>Check proxy</Button></div></div>}
-        <label htmlFor="esim-lpa" className="text-sm font-medium">Activation code</label><Input id="esim-lpa" type="password" autoComplete="off" spellCheck={false} placeholder="LPA:1$smdp-address$activation-code" value={lpa} disabled={formBlocked} onChange={event => setLpa(event.target.value)} />
-        <p className="text-sm text-muted-foreground">Use the full carrier-issued LPA code. This modem-agent requires a matching ID after the final $. Address-only or EID-based downloads with a blank matching ID are not supported by this agent yet.</p><p className="text-sm text-muted-foreground">Codes are cleared after the request is accepted and are not saved in guide progress or job history.</p><Button disabled={blocked || !/^LPA:1\$[^\s$]+\$\S+$/.test(lpa)} onClick={() => setPending({ action: "download", guided: guideStep === "download" })}>Download eSIM</Button>
+        <label htmlFor="esim-lpa" className="text-sm font-medium">Activation code</label><Input id="esim-lpa" type="password" autoComplete="off" spellCheck={false} placeholder="SM-DP+ address or LPA:1$address$matching-ID" value={lpa} disabled={formBlocked} onChange={event => setLpa(event.target.value)} />
+        <p className="text-sm text-muted-foreground">Enter the carrier SM-DP+ address or full LPA code. Address-only downloads use a blank matching ID and require a pending profile assigned to this eUICC EID. For T-Mobile, use cust-005-v4-prod-atl2.gdsb.net when that is the address provided by your carrier QR code.</p><p className="text-sm text-muted-foreground">Codes are cleared after the request is accepted and are not saved in guide progress or job history.</p><Button disabled={blocked || normalizedLpa === null} onClick={() => setPending({ action: "download", guided: guideStep === "download" })}>Download eSIM</Button>
       </section>
       <section aria-labelledby="esim-apn-title" id="esim-apn" className="space-y-4 border-t pt-5">
         <h3 id="esim-apn-title" className="font-semibold">APN and roaming</h3>

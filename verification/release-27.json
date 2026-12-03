@@ -1,0 +1,27 @@
+{
+  "version": "0.1.35+inseego.27-1",
+  "runtime_sha256": "dade3f17e2c72455bba62d24fb7b1538e5cc7e1f1603f6a21d2b55887b3ced65",
+  "ipk_sha256": "ec3dd2cbd110c0693df3cbbc87114512399440d1ecc23e97c6448415c84e7e9d",
+  "agent_sha256": "eb7635b0b7eb2a80fddcc68c4a67e2ff919f41c3619c9d00f339000104b51387",
+  "agent_change": "Four-byte compatibility patch; exact artifact verified; source not available.",
+  "checks_passed": [
+    "original and patched actual ARM parser: 8 cases each under qemu before main.main",
+    "actual native DER encoder: empty MatchingID encoded as 8000",
+    "reproducible patch and rejection of unknown input SHA256",
+    "18 eSIM tests including exact normalized arguments and both download routes",
+    "8 physical-return tests",
+    "5 UIM-slot tests",
+    "2 SIM-readback tests",
+    "9 SIM-selection tests",
+    "NR CA and version guard tests",
+    "runtime shell syntax",
+    "production Next.js build and TypeScript",
+    "browser: hostname/short/full QR normalization, confirmation, cleared input, malformed address rejection and mobile layout",
+    "signed feed build verification",
+    "package integrity, predecessor and source equality checks"
+  ],
+  "qr_decode": "Supplied QR decoded locally as LPA:1$cust-005-v4-prod-atl2.gdsb.net$",
+  "live_profile_download_performed": false,
+  "live_device_changes_performed": false,
+  "remaining_validation": "Actual T-Mobile server and eUICC profile download acceptance requires user-initiated live download."
+}

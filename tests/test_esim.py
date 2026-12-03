@@ -48,7 +48,7 @@ printf '%s' "${HTTPS_PROXY:-direct}" > "$QM_ROOT/run/agent-proxy"
 case "$1" in
 --esim-info) echo '{"eid":"test-eid","isdr_direct_ready":true,"profiles":[{"profile_id":1,"name":"Factory","state":"enabled"},{"profile_id":2,"name":"Test","state":"disabled"}]}' ;;
 --esim-enable) echo '{"success":true}' ;;
---esim-download) echo '{"success":true}' ;;
+--esim-download) printf '%s' "$2" > "$QM_ROOT/run/agent-lpa"; echo '{"success":true}' ;;
 --esim-unlock) echo '{"read_back_hex":"00","already_unlocked":false}' ;;
 *) exit 2;;
 esac
@@ -109,10 +109,22 @@ get_info|get_service_info|get_signal) echo 'Fixture status: [available]';;
         self.assertFalse((self.root / 'run/calls').exists())
 
     def test_lpa_and_profile_validation(self):
-        for code in ['', 'wrong', 'LPA:1$$token', 'LPA:1$server$', 'LPA:1$server/path$token', 'LPA:1$server$token\n']:
+        for code in ['', 'wrong', 'LPA:1$$token', 'LPA:1$server', 'LPA:1$server/path$token', 'LPA:1$server$token\n']:
             self.assertFalse(self.api({'action': 'download', 'confirmed': True, 'lpa': code})['success'], repr(code))
         for profile in [-1, 0, 1.5, '2;reboot', 65536]:
             self.assertFalse(self.api({'action': 'enable', 'confirmed': True, 'profile_id': profile})['success'])
+
+    def test_address_only_and_full_lpa_pass_exact_matching_id(self):
+        host='cust-005-v4-prod-atl2.gdsb.net'
+        for route in ['direct','workstation']:
+            for code,expected in [(host,f'LPA:1${host}$'),(f'1${host}$',f'LPA:1${host}$'),(f'LPA:1${host}$',f'LPA:1${host}$'),(f'LPA:1${host}$test-token',f'LPA:1${host}$test-token')]:
+                result,state=self.submit('download',lpa=code,download_route=route)
+                self.assertEqual(result.returncode,0,state)
+                self.assertEqual((self.root/'run/agent-lpa').read_text(),expected)
+                self.assertFalse((self.root/'run/esim-request.json').exists())
+                self.assertNotIn(expected,json.dumps(state))
+        for code in ['http://example.com','example..com','LPA:2$example.com$','1$$','LPA:1$example.com$'+('x'*256)]:
+            self.assertFalse(self.api(dict(action='download',confirmed=True,lpa=code))['success'],code)
 
     def test_snapshot_uses_fresh_validated_radio_and_marks_read_time(self):
         provider = {'timestamp':int(time.time()),'platform':{'qmi_available':True},
@@ -196,7 +208,7 @@ get_info|get_service_info|get_signal) echo 'Fixture status: [available]';;
     def test_bundled_agent(self):
         import hashlib
         agent = BASE / 'runtime/bin/modem-agent'
-        self.assertEqual(hashlib.sha256(agent.read_bytes()).hexdigest(), '831e0123f6e43feaaa36bd176a80c448eae5b5b9fd68fe0e36e73f7839edf38b')
+        self.assertEqual(hashlib.sha256(agent.read_bytes()).hexdigest(), 'eb7635b0b7eb2a80fddcc68c4a67e2ff919f41c3619c9d00f339000104b51387')
         self.assertEqual(agent.read_bytes()[:6], b'\x7fELF\x02\x01')
         self.assertEqual(int.from_bytes(agent.read_bytes()[18:20], 'little'), 183)
 

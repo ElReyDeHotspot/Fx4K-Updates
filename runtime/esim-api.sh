@@ -21,12 +21,19 @@ POST)
     download)
         proxy=$(printf '%s' "$POST_DATA" | jq -er '.download_route // "direct" | select(.=="direct" or .=="workstation")') || reject 'Choose router Internet or the workstation USB proxy.'
         # jq on the device has no regex support. Check length/type here, syntax in shell.
-        lpa=$(printf '%s' "$POST_DATA" | jq -er '.lpa|select(type=="string" and length>0 and length<=1024 and (explode|all(.>=33 and .<=126)))') || reject 'Enter an LPA activation code without spaces or control characters.'
-        case "$lpa" in LPA:1\$*\$*) ;; *) reject 'Use LPA:1$smdp-address$activation-code.';; esac
+        lpa=$(printf '%s' "$POST_DATA" | jq -er '.lpa|select(type=="string" and length>0 and length<=256 and (explode|all(.>=33 and .<=126)))') || reject 'Enter an LPA activation code without spaces or control characters.'
+        case "$lpa" in
+        1\$*) lpa="LPA:$lpa";;
+        *\$*) ;;
+        *.*) lpa="LPA:1\$$lpa\$";;
+        esac
+        [ "${#lpa}" -le 256 ] || reject 'Activation codes must be at most 256 characters.'
+        case "$lpa" in LPA:1\$*\$*) ;; *) reject 'Use an SM-DP+ hostname or LPA:1$address$matching-ID (the ID may be blank).';; esac
         case "$lpa" in *[![:graph:]]*) reject 'Activation codes cannot contain spaces or control characters.';; esac
         parts=${lpa#LPA:1\$}; host=${parts%%\$*}; token=${parts#*\$}
-        [ -n "$host" ] && [ -n "$token" ] || reject 'This modem-agent requires an SM-DP+ address and a nonempty matching ID. Address-only downloads are not supported yet.'
-        case "$host" in *[!A-Za-z0-9.-]*|.*|*..*|*.) reject 'Enter a valid SM-DP+ hostname.';; esac;;
+        [ -n "$host" ] || reject 'The SM-DP+ address is required.'
+        case "$host" in *[!A-Za-z0-9.-]*|.*|*..*|*.) reject 'Enter a valid SM-DP+ hostname.';; esac
+        POST_DATA=$(printf '%s' "$POST_DATA" | jq -c --arg lpa "$lpa" '.lpa=$lpa') || reject 'Could not normalize the activation code.';;
     enable)
         profile=$(printf '%s' "$POST_DATA" | jq -er '.profile_id|select(type=="number" and .==floor and .>=1 and .<=65535)') || reject 'Select a valid profile.';;
     apn)
