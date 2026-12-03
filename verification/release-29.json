@@ -56,5 +56,11 @@
     "active_esim_profile": 2
   },
   "new_carrier_download_performed": false,
-  "ttl_hl_rules": "QMINSG4/6 unchanged; IPv6 ICMPv6 and HL255 exclusions retained"
+  "ttl_hl_rules": "QMINSG4/6 unchanged; IPv6 ICMPv6 and HL255 exclusions retained",
+  "subsequent_sim_roundtrip": {
+    "report": "release-29-sim-roundtrip.json",
+    "sim_switching": "passed after reconnection retries",
+    "wifi_association": "maintained",
+    "wifi_internet_continuity": "failed: 19 of 43 HTTPS probes failed"
+  }
 }

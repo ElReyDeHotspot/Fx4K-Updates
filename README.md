@@ -9,6 +9,8 @@ Signed OpenWrt package feed for enrolled deployments on the Inseego FX4210 with 
 - Keeps the router's access points running; the 5 GHz AP follows the upstream channel. IPv4 prefers Wi-Fi; the existing IPv6 WAN policy is retained.
 - Saves the derived WPA2 key privately for reconnecting after startup. API responses contain no password or key.
 
+**Known limitation:** Wi-Fi remains associated during physical/eSIM switching, but Internet continuity is not yet reliable: 19 of 43 HTTPS probes failed in the full switching test. See the [test evidence](verification/release-29-sim-roundtrip.json).
+
 See [Wi-Fi WAN setup and validation](docs/RELEASE-29.md). Install through **System Settings > Software Update > Update CustomGUI**.
 
 ## Previous update: 0.1.35+inseego.28-2

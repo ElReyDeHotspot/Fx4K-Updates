@@ -19,3 +19,11 @@ Automated validation covers eSIM route selection/readiness, secret redaction, ro
 The published signed update was installed through the enrolled update client. The installed UI passed scanning, confirmed connection, Internet testing, disconnect with WAN-priority restoration, saved-key reconnection and automatic Wi-Fi eSIM-route selection. The startup resume worker was restarted and verified without rebooting the router. The installed runtime repeated the cellular-off HTTPS test successfully. Cellular IPv4 passed after registration settled and a retry; IPv6 passed. Final state: T-Mobile eSIM on Slot2, mobile data enabled, Wi-Fi WAN connected. Existing TTL/HL chain rules and IPv6 ICMPv6/HL255 exclusions were retained.
 
 See [machine-readable verification](../verification/release-29.json). No private Wi-Fi key or carrier activation code is included in the release artifacts.
+
+## Follow-up: SIM switching with Wi-Fi WAN enabled
+
+The installed UI completed T-Mobile eSIM → physical Slot1 → T-Mobile eSIM. Both SIMs passed IPv4 and IPv6 Internet checks after cellular registration and retrying connection checks. Wi-Fi association stayed active, the upstream address stayed the same, and interface uptime continued increasing.
+
+**Wi-Fi Internet was interrupted during switching: 19 of 43 HTTPS probes failed.** The final Wi-Fi HTTPS check returned 200. This release has not demonstrated uninterrupted Wi-Fi Internet through SIM transitions. The cause remains under investigation; this follow-up publishes test evidence and does not contain a runtime fix. The earlier standalone cellular-data-off test passed, but it did not exercise the full physical/eSIM switching sequence.
+
+See the [sanitized SIM switching test report](../verification/release-29-sim-roundtrip.json), including relative sample times and outcomes. Final state: T-Mobile eSIM active on Slot2, cellular IPv4/IPv6 working, Wi-Fi WAN connected and passing HTTPS.
