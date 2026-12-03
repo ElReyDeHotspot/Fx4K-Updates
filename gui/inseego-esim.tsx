@@ -27,7 +27,6 @@ export default function InseegoEsim({ activeSlot }: {activeSlot?:number|null} = 
   const [apn, setApn] = useState("");
   const [roaming, setRoaming] = useState(false);
   const [mobileData, setMobileData] = useState(true);
-  const [roamGuard, setRoamGuard] = useState(false);
   const [pending, setPending] = useState<{ action: Action; profile?: number; guided?: boolean } | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const inFlight = useRef(false);
@@ -72,7 +71,7 @@ export default function InseegoEsim({ activeSlot }: {activeSlot?:number|null} = 
     try {
       const response = await authFetch(endpoint, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action, confirmed: true, guided, ...(action === "download" ? { lpa, download_route: route } : {}), ...(action === "enable" ? { profile_id: profile } : {}), ...(action === "apn" ? { apn_mode: apnMode, apn, roaming, mobile_data: mobileData, simbase_roam_guard: apnMode === "simbase" && roamGuard } : {}) }),
+        body: JSON.stringify({ action, confirmed: true, guided, ...(action === "download" ? { lpa, download_route: route } : {}), ...(action === "enable" ? { profile_id: profile } : {}), ...(action === "apn" ? { apn_mode: apnMode, apn, roaming, mobile_data: mobileData } : {}) }),
       });
       const next: Reply = await response.json();
       if (!response.ok || !next.success) throw new Error(next.detail || "Could not start the eSIM operation.");
@@ -83,7 +82,7 @@ export default function InseegoEsim({ activeSlot }: {activeSlot?:number|null} = 
   const description = pending?.action === "guide_reboot"
     ? "Reboot the router now? Cellular data and this page will disconnect. The guide will resume after you reconnect and sign in."
     : pending?.action === "apn"
-    ? `Apply ${apnMode === "auto" ? "automatic APN" : apnMode === "simbase" ? "Simbase APN (simbase.us)" : `custom APN (${apn})`}, roaming ${roaming ? "on" : "off"}, and mobile data ${mobileData ? "on" : "off"}? This updates profile 1 for custom/Simbase APNs and may interrupt data. ${apnMode === "simbase" && roamGuard ? "The Simbase RoamGuard preset also replaces the modem’s eight roaming-guard settings." : "RoamGuard settings are retained."}`
+    ? `Apply ${apnMode === "auto" ? "automatic APN" : `custom APN (${apn})`}, roaming ${roaming ? "on" : "off"}, and mobile data ${mobileData ? "on" : "off"}? This updates profile 1 for custom APNs and may interrupt data. RoamGuard settings are retained.`
     : pending?.action === "unlock"
     ? "Unlock writes the modem’s eSIM access setting once. A newly unlocked modem needs a reboot before eSIM access works. This button does not reboot it."
     : pending?.action === "power"
@@ -148,16 +147,15 @@ export default function InseegoEsim({ activeSlot }: {activeSlot?:number|null} = 
         <Select value={route} onValueChange={setRoute} disabled={formBlocked}><SelectTrigger aria-label="eSIM download route" className="w-full"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="direct">Router Internet</SelectItem><SelectItem value="workstation">Workstation USB proxy</SelectItem></SelectContent></Select>
         {route === "workstation" && <div className="space-y-3 rounded-xl bg-muted/40 p-4 text-sm"><p>Connect the router over USB ADB to a computer with Internet. Download and extract the helper, then run <code>Start-eSIM-Proxy.cmd</code> on Windows. Keep it open through the download. The helper starts a loopback proxy and sets ADB reverse forwarding; this page cannot launch a Windows program.</p><div className="flex flex-wrap gap-3"><a className="underline" href="/tools/esim-workstation-proxy.zip" download>Download workstation proxy kit</a><Button variant="outline" disabled={blocked} onClick={() => void act("proxy_check")}>Check proxy</Button></div></div>}
         <label htmlFor="esim-lpa" className="text-sm font-medium">Activation code</label><Input id="esim-lpa" type="password" autoComplete="off" spellCheck={false} placeholder="LPA:1$smdp-address$activation-code" value={lpa} disabled={formBlocked} onChange={event => setLpa(event.target.value)} />
-        <p className="text-sm text-muted-foreground">Codes are cleared after the request is accepted and are not saved in guide progress or job history.</p><Button disabled={blocked || !/^LPA:1\$[^\s$]+\$\S+$/.test(lpa)} onClick={() => setPending({ action: "download", guided: guideStep === "download" })}>Download eSIM</Button>
+        <p className="text-sm text-muted-foreground">Use the full carrier-issued LPA code. This modem-agent requires a matching ID after the final $. Address-only or EID-based downloads with a blank matching ID are not supported by this agent yet.</p><p className="text-sm text-muted-foreground">Codes are cleared after the request is accepted and are not saved in guide progress or job history.</p><Button disabled={blocked || !/^LPA:1\$[^\s$]+\$\S+$/.test(lpa)} onClick={() => setPending({ action: "download", guided: guideStep === "download" })}>Download eSIM</Button>
       </section>
       <section aria-labelledby="esim-apn-title" id="esim-apn" className="space-y-4 border-t pt-5">
         <h3 id="esim-apn-title" className="font-semibold">APN and roaming</h3>
-        <Select value={apnMode} onValueChange={setApnMode} disabled={formBlocked}><SelectTrigger aria-label="APN mode" className="w-full"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="auto">Automatic APN</SelectItem><SelectItem value="simbase">Simbase (simbase.us)</SelectItem><SelectItem value="custom">Custom APN</SelectItem></SelectContent></Select>
+        <Select value={apnMode} onValueChange={setApnMode} disabled={formBlocked}><SelectTrigger aria-label="APN mode" className="w-full"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="auto">Automatic APN</SelectItem><SelectItem value="custom">Custom APN</SelectItem></SelectContent></Select>
         {apnMode === "custom" && <div className="space-y-2"><label htmlFor="esim-apn-value" className="text-sm">Carrier APN</label><Input id="esim-apn-value" value={apn} maxLength={100} autoComplete="off" disabled={formBlocked} onChange={event => setApn(event.target.value)} /></div>}
-        <label className="flex items-center gap-3 text-sm"><input type="checkbox" checked={roaming} disabled={formBlocked} onChange={event => { setRoaming(event.target.checked); if (!event.target.checked) setRoamGuard(false); }} />Enable data roaming</label>
+        <label className="flex items-center gap-3 text-sm"><input type="checkbox" checked={roaming} disabled={formBlocked} onChange={event => { setRoaming(event.target.checked); }} />Enable data roaming</label>
         <label className="flex items-center gap-3 text-sm"><input type="checkbox" checked={mobileData} disabled={formBlocked} onChange={event => setMobileData(event.target.checked)} />Enable mobile data</label>
-        {apnMode === "simbase" && <label className="flex items-start gap-3 text-sm"><input className="mt-1" type="checkbox" checked={roamGuard} disabled={formBlocked || !roaming} onChange={event => setRoamGuard(event.target.checked)} /><span>Apply the eSIM app’s Simbase RoamGuard preset. This enables international roaming and replaces all eight roaming-guard settings.</span></label>}
-        <p className="text-sm text-muted-foreground">Custom and Simbase APNs replace profile 1 with an IPv4/IPv6 profile and no APN username/password. Automatic APN retains the saved profile. Use the carrier’s requirements; roaming can incur charges. These are draft choices, not a live reading.</p>
+        <p className="text-sm text-muted-foreground">Custom APNs replace profile 1 with an IPv4/IPv6 profile and no APN username/password. Automatic APN retains the saved profile. Use the carrier’s requirements; roaming can incur charges. These are draft choices, not a live reading.</p>
         <Button disabled={blocked || (apnMode === "custom" && !/^[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*$/.test(apn))} onClick={() => setPending({ action: "apn", guided: guideStep === "apn" })}>Apply APN and roaming</Button>
         {apnSnapshot && <div className="space-y-3"><h4 className="text-sm font-semibold">Last successful APN application</h4><InfoGrid rows={[
           {label:"APN mode",value:apnSnapshot.mode||"Not reported"},{label:"APN",value:apnSnapshot.apn||"Automatic / retained"},

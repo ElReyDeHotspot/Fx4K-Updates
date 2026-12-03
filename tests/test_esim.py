@@ -227,15 +227,15 @@ get_info|get_service_info|get_signal) echo 'Fixture status: [available]';;
         self.assertEqual(self.api()['guide']['step'],'apn')
         self.assertFalse((self.root/'run/esim-apn.json').exists())
 
-    def test_simbase_guard_is_explicit_and_auto_preserves_profile(self):
-        result,state=self.submit('apn',apn_mode='simbase',roaming=True,mobile_data=True,simbase_roam_guard=True)
-        self.assertEqual(result.returncode,0,state)
-        self.assertEqual((self.root/'run/guard-values').read_text(),'1\n0\n0\n0\n1\n0\n0\n0\n')
-        (self.root/'run/ubus-calls').write_text('')
+    def test_removed_preset_and_auto_preserves_profile(self):
+        removed=self.api(dict(action='apn',confirmed=True,apn_mode='simbase',roaming=True,mobile_data=True))
+        self.assertFalse(removed['success'])
+        self.assertFalse((self.root/'run/guard-values').exists())
         result,state=self.submit('apn',apn_mode='auto',roaming=False,mobile_data=False)
         self.assertEqual(result.returncode,0,state)
         self.assertNotIn('set_profile',(self.root/'run/ubus-calls').read_text())
-        self.assertFalse(self.api(dict(action='apn',confirmed=True,apn_mode='auto',roaming=True,mobile_data=True,simbase_roam_guard=True))['success'])
+        self.assertFalse((self.root/'run/guard-values').exists())
+        self.assertFalse(self.api(dict(action='apn',confirmed=True,apn_mode='custom',apn='carrier.example',roaming=True,mobile_data=True,simbase_roam_guard=True))['success'])
 
     def test_proxy_route_and_proxy_check(self):
         self.assertFalse(self.api(dict(action='download',confirmed=True,lpa='LPA:1$server$token',download_route='http://evil'))['success'])

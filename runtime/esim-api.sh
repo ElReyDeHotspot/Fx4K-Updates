@@ -25,19 +25,19 @@ POST)
         case "$lpa" in LPA:1\$*\$*) ;; *) reject 'Use LPA:1$smdp-address$activation-code.';; esac
         case "$lpa" in *[![:graph:]]*) reject 'Activation codes cannot contain spaces or control characters.';; esac
         parts=${lpa#LPA:1\$}; host=${parts%%\$*}; token=${parts#*\$}
-        [ -n "$host" ] && [ -n "$token" ] || reject 'The SM-DP+ address and activation code are required.'
+        [ -n "$host" ] && [ -n "$token" ] || reject 'This modem-agent requires an SM-DP+ address and a nonempty matching ID. Address-only downloads are not supported yet.'
         case "$host" in *[!A-Za-z0-9.-]*|.*|*..*|*.) reject 'Enter a valid SM-DP+ hostname.';; esac;;
     enable)
         profile=$(printf '%s' "$POST_DATA" | jq -er '.profile_id|select(type=="number" and .==floor and .>=1 and .<=65535)') || reject 'Select a valid profile.';;
     apn)
-        mode=$(printf '%s' "$POST_DATA" | jq -er '.apn_mode|select(.=="auto" or .=="simbase" or .=="custom")') || reject 'Choose automatic, Simbase or custom APN.'
+        mode=$(printf '%s' "$POST_DATA" | jq -er '.apn_mode|select(.=="auto" or .=="custom")') || reject 'Choose automatic or custom APN.'
         printf '%s' "$POST_DATA" | jq -e '(.roaming|type)=="boolean" and (.mobile_data|type)=="boolean" and ((.simbase_roam_guard // false)|type)=="boolean"' >/dev/null || reject 'Choose roaming and mobile-data settings.'
         if [ "$mode" = custom ]; then
             apn=$(printf '%s' "$POST_DATA" | jq -er '.apn|select(type=="string" and length>0 and length<=100 and (explode|all(.>=33 and .<=126)))') || reject 'Enter an APN without spaces or control characters (up to 100 characters).'
             case "$apn" in *[!A-Za-z0-9.-]*|.*|*..*|*.) reject 'Use letters, digits, dots and hyphens in the APN.';; esac
         fi
         if printf '%s' "$POST_DATA" | jq -e '.simbase_roam_guard==true' >/dev/null; then
-            [ "$mode" = simbase ] && printf '%s' "$POST_DATA" | jq -e '.roaming==true' >/dev/null || reject 'The Simbase RoamGuard preset requires Simbase APN and roaming enabled.'
+            reject 'Preset roaming-guard changes have been removed. Choose automatic or custom APN.'
         fi;;
     esac
     exec 8>"$QM_RUN/esim-start.lock"; flock -n 8 || reject 'Another eSIM request is starting.'
