@@ -49,4 +49,3 @@ esim_check_family 4 rmnet_data1;true
    subprocess.run(['bash','-c',script],env=self.env,text=True,capture_output=True,check=True)
    rules=log.read_text();self.assertIn('rule add priority 99 from 192.0.0.2 lookup 3',rules);self.assertIn('rule del priority 99 from 192.0.0.2 lookup 3',rules)
 if __name__=='__main__':unittest.main()
-

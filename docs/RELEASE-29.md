@@ -15,3 +15,7 @@ On the connected FX4210, the upstream station associated, acquired DHCP and carr
 The T-Mobile profile was already installed. No second profile download or carrier activation transaction was performed; generic HTTPS validation does not validate the SM-DP+ server's private GSMA certificate chain. The bundled modem-agent keeps its existing eSIM TLS behavior.
 
 Automated validation covers eSIM route selection/readiness, secret redaction, route ownership, fail-closed routing, private DNS configuration, source-route cleanup and existing SIM/CA regression checks. The frontend is built as a static export and exercised with browser fixtures and the installed UI.
+
+The published signed update was installed through the enrolled update client. The installed UI passed scanning, confirmed connection, Internet testing, disconnect with WAN-priority restoration, saved-key reconnection and automatic Wi-Fi eSIM-route selection. The startup resume worker was restarted and verified without rebooting the router. The installed runtime repeated the cellular-off HTTPS test successfully. Cellular IPv4 passed after registration settled and a retry; IPv6 passed. Final state: T-Mobile eSIM on Slot2, mobile data enabled, Wi-Fi WAN connected. Existing TTL/HL chain rules and IPv6 ICMPv6/HL255 exclusions were retained.
+
+See [machine-readable verification](../verification/release-29.json). No private Wi-Fi key or carrier activation code is included in the release artifacts.
