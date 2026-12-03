@@ -1,0 +1,28 @@
+{
+  "release": "0.1.35+inseego.21-1",
+  "date": "2026-12-02",
+  "platform": "FX4210 2.27.1 SVN 7",
+  "status": "Built, signed and tested; not installed on the connected unenrolled unit",
+  "runtime_sha256": "e7ab7189af174811d5154c3eb11549db9249b4350e26d5dfc737c2136c20fd8a",
+  "package_filename": "qmanager-inseego_0.1.35+inseego.21-1_aarch64_cortex-a53.ipk",
+  "package_sha256": "1a05dcd3128f5295f439a9151e7113e2ac4b59e78772a614dd21790ac72f8e85",
+  "supported_predecessors": [
+    "0.1.35+inseego.19-1",
+    "0.1.35+inseego.20-2",
+    "0.1.35+inseego.20-3"
+  ],
+  "checks": {
+    "frontend_production_build": "passed, including TypeScript and static export",
+    "esim_fake_modem_tests": "7 passed: auth, same-origin, confirmation, hardware guard, input validation, activation-code cleanup, duplicate requests, network locking, fresh profile check, success/failure states",
+    "existing_regressions": "NR fixtures, version guard, feed/package/delta/predecessor/hash checks passed",
+    "feed_signature": "verified with existing public key",
+    "binary": "AArch64 ELF, SHA-256 and executable permissions verified in signed package",
+    "browser": "Chrome local fixture: profiles, confirmation, disabled controls during jobs, completed job and activation-code clearing verified",
+    "device_read_only_smoke": "Supported identity, BusyBox syntax, jq status, executable agent and eUICC-not-ready handling passed"
+  },
+  "not_performed": [
+    "Full signed update installation on the connected unit (no enrollment marker)",
+    "Real eSIM unlock, eUICC power cycle, profile download or activation"
+  ],
+  "runtime_installation_performed": false
+}

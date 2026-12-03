@@ -1,0 +1,7 @@
+--- a/app/cellular/settings/page.tsx
++++ b/app/cellular/settings/page.tsx
+@@ -1,2 +1,3 @@
+ import { InseegoSim } from "@/components/inseego-sim";
+-export default InseegoSim;
++import InseegoEsim from "@/components/inseego-esim";
++export default function SimSettings() { return <div className="grid gap-5"><InseegoSim /><InseegoEsim /></div>; }

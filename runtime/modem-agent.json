@@ -1,0 +1,8 @@
+{
+  "name": "modem-agent",
+  "architecture": "aarch64",
+  "sha256": "831e0123f6e43feaaa36bd176a80c448eae5b5b9fd68fe0e36e73f7839edf38b",
+  "size": 8913056,
+  "source": "Owner-supplied FX4210 onboarding binary; included at the repository owner's request.",
+  "usage": "Invoked only for explicit eSIM actions. No daemon or onboarding service is started."
+}

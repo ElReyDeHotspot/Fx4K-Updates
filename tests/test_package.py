@@ -5,12 +5,12 @@ repo=Path(__file__).resolve().parent.parent
 fields=dict(line.split(': ',1) for line in (repo/'feed/Packages').read_text().splitlines() if ': ' in line)
 p=repo/'feed'/fields['Filename'];raw=p.read_bytes()
 assert len(raw)==int(fields['Size']) and hashlib.sha256(raw).hexdigest()==fields['SHA256sum']
-assert fields['Version']=='0.1.35+inseego.20-3' and fields['Architecture']=='aarch64_cortex-a53'
+assert fields['Version']=='0.1.35+inseego.21-1' and fields['Architecture']=='aarch64_cortex-a53'
 with tarfile.open(p) as outer:
  with tarfile.open(fileobj=io.BytesIO(outer.extractfile('./data.tar.gz').read())) as data:
   worker=data.extractfile('./data/.fx4k-updates/apply-qmanager.sh').read().decode()
   delta=data.extractfile('./data/.fx4k-updates/incoming.tar.gz').read()
-  assert "previous='0.1.35+inseego.19-1 7782b06acaf2c7e3ee98f1e2d0090b5da96198ba26e110f2f3df47351f28ab7b\n0.1.35+inseego.20-2 bf9d9b01e31fcebd6862dc468cb0a6fba543fbf30716bbc12f1375e7e9993113'" in worker
+  assert "previous='0.1.35+inseego.19-1 7782b06acaf2c7e3ee98f1e2d0090b5da96198ba26e110f2f3df47351f28ab7b\n0.1.35+inseego.20-2 bf9d9b01e31fcebd6862dc468cb0a6fba543fbf30716bbc12f1375e7e9993113\n0.1.35+inseego.20-3 bf9d9b01e31fcebd6862dc468cb0a6fba543fbf30716bbc12f1375e7e9993113'" in worker
   assert 'touch "$root/$file"' in worker
   assert "patch_hash='"+hashlib.sha256(delta).hexdigest()+"'" in worker
   assert "'authentication file changed'" in worker and 'rollback' in worker
@@ -24,4 +24,13 @@ with tarfile.open(p) as outer:
   manifest=json.loads(t.extractfile('./qmi-read.json').read())
   assert hashlib.sha256(t.extractfile('./bin/qmi-read').read()).hexdigest()==manifest['sha256']
   assert hashlib.sha256(t.extractfile('./qmi-read.c').read()).hexdigest()==manifest['source_sha256']
+  agent=t.getmember('./bin/modem-agent')
+  assert agent.mode & 0o111
+  assert hashlib.sha256(t.extractfile(agent).read()).hexdigest()=='831e0123f6e43feaaa36bd176a80c448eae5b5b9fd68fe0e36e73f7839edf38b'
+  for name in ['esim-api.sh','esim-native.sh','esim-worker.sh','www/cgi-bin/quecmanager/cellular/inseego_esim.sh']:
+   assert t.extractfile('./'+name).read()==(repo/'runtime'/name).read_bytes(),name
+   assert t.getmember('./'+name).mode & 0o111
+  html=t.extractfile('./www/cellular/settings/index.html').read()
+  chunks=[n for n in names if n.startswith('./www/_next/static/chunks/app/cellular/settings/page-') and n.endswith('.js')]
+  assert any(n.removeprefix('./www/').encode() in html and b'eSIM management' in t.extractfile(n).read() and b'Activation code' in t.extractfile(n).read() for n in chunks)
 print('PASS: index/package/delta/helper hashes, predecessor, changed sources, UI pages, preservation boundary')
