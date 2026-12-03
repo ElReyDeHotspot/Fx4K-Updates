@@ -32,7 +32,7 @@
   "new_live_profile_download": false,
   "live_cold_boot_tested": false,
   "apn_roaming_mobile_data_choices": "Retained; not changed by Use eSIM",
-  "remaining_validation": "Cold/unpowered readiness and combined new-download orchestration are isolated-test coverage; no additional live carrier profile download was attempted.",
+  "remaining_validation": "Combined new-download orchestration remains isolated-test coverage; no additional live carrier profile download was attempted. Powered-off preparation and physical Slot1/eSIM return were verified through the installed web UI, with startup settling and a connection-check retry.",
   "installed_live_verification": {
     "version": "0.1.35+inseego.28-2",
     "signed_update_result": "complete",
@@ -51,5 +51,51 @@
     "health": "QMI-INSEEGO-1",
     "reboot_performed": false,
     "new_profile_download_performed": false
+  },
+  "live_powered_off_card_tested": true,
+  "live_web_ui_roundtrip": {
+    "version": "0.1.35+inseego.28-2",
+    "interface": "actual installed web UI over USB",
+    "steps": [
+      {
+        "step": "roundtrip-esim-start",
+        "profile_id": 2,
+        "iccid_suffix": "1301",
+        "active_slot": 2,
+        "ipv4": "passed",
+        "ipv6": "passed",
+        "interface": "rmnet_data0"
+      },
+      {
+        "step": "roundtrip-physical-slot1",
+        "active_slot": 1,
+        "iccid_suffix": "0349",
+        "ready": true,
+        "connected": true,
+        "ipv4": "passed",
+        "ipv6": "passed"
+      },
+      {
+        "step": "roundtrip-esim-final",
+        "profile_id": 2,
+        "iccid_suffix": "1301",
+        "active_slot": 2,
+        "ipv4": "passed",
+        "ipv6": "passed",
+        "interface": "rmnet_data0"
+      }
+    ],
+    "started": "2026-12-03T12:07:28.001Z",
+    "observations": [
+      "Cold eUICC startup initially provided IPv6 before IPv4; both became available after attachment settled.",
+      "Physical Slot1 initially had IPv4 while IPv6 reconnected; both later passed HTTPS.",
+      "Returning from physical requires Prepare eSIM / refresh profiles, then Use eSIM, because Return to Physical powers off the eUICC and removes its live profile cache.",
+      "Final eSIM check initially had IPv4 passed and IPv6 failed; one Check connection retry after 8 seconds passed both families."
+    ],
+    "result": "passed",
+    "finished": "2026-12-03T12:08:44.960Z",
+    "password_changed": false,
+    "temporary_test_session_revoked": true,
+    "reboot_performed": false
   }
 }
