@@ -9,7 +9,7 @@ case "${REQUEST_METHOD:-}" in
 GET) esim_status;;
 POST)
     cgi_read_post
-    action=$(printf '%s' "$POST_DATA" | jq -er '.action|select(.=="info" or .=="status" or .=="power" or .=="return_physical" or .=="unlock" or .=="download" or .=="enable" or .=="apn" or .=="proxy_check" or .=="guide_start" or .=="guide_reboot" or .=="guide_use_existing" or .=="guide_finish" or .=="guide_cancel")') || reject 'Choose a supported eSIM action. Power off eSIM has been replaced by Return to Physical.'
+    action=$(printf '%s' "$POST_DATA" | jq -er '.action|select(.=="info" or .=="status" or .=="power" or .=="return_physical" or .=="unlock" or .=="download" or .=="enable" or .=="use" or .=="apn" or .=="proxy_check" or .=="guide_start" or .=="guide_reboot" or .=="guide_use_existing" or .=="guide_finish" or .=="guide_cancel")') || reject 'Choose a supported eSIM action. Power off eSIM has been replaced by Return to Physical.'
     native_identity_guard || reject 'eSIM control supports FX4210 firmware 2.27.1 SVN 7.'
     [ -x "$esim_agent" ] || reject 'modem-agent is missing. Install the next signed CustomGUI update.'
     if [ "$action" != info ] && [ "$action" != status ] && [ "$action" != proxy_check ]; then
@@ -19,6 +19,7 @@ POST)
     return_physical)
         printf '%s' "$POST_DATA" | jq -e '.slot==1 or .slot==2' >/dev/null || reject 'Choose physical Slot1 or Slot2.';;
     download)
+        printf '%s' "$POST_DATA" | jq -e '(.use_after_download? == null) or ((.use_after_download|type)=="boolean")' >/dev/null || reject 'Choose whether to use the profile after download.'
         proxy=$(printf '%s' "$POST_DATA" | jq -er '.download_route // "direct" | select(.=="direct" or .=="workstation")') || reject 'Choose router Internet or the workstation USB proxy.'
         # jq on the device has no regex support. Check length/type here, syntax in shell.
         lpa=$(printf '%s' "$POST_DATA" | jq -er '.lpa|select(type=="string" and length>0 and length<=256 and (explode|all(.>=33 and .<=126)))') || reject 'Enter an LPA activation code without spaces or control characters.'
@@ -34,7 +35,7 @@ POST)
         [ -n "$host" ] || reject 'The SM-DP+ address is required.'
         case "$host" in *[!A-Za-z0-9.-]*|.*|*..*|*.) reject 'Enter a valid SM-DP+ hostname.';; esac
         POST_DATA=$(printf '%s' "$POST_DATA" | jq -c --arg lpa "$lpa" '.lpa=$lpa') || reject 'Could not normalize the activation code.';;
-    enable)
+    enable|use)
         profile=$(printf '%s' "$POST_DATA" | jq -er '.profile_id|select(type=="number" and .==floor and .>=1 and .<=65535)') || reject 'Select a valid profile.';;
     apn)
         mode=$(printf '%s' "$POST_DATA" | jq -er '.apn_mode|select(.=="auto" or .=="custom")') || reject 'Choose automatic or custom APN.'

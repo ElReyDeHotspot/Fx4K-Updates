@@ -2,8 +2,9 @@
 . /data/qmanager-inseego/native.sh
 . "$QM_ROOT/esim-native.sh"
 . "$QM_ROOT/esim-apn.sh"
+. "$QM_ROOT/esim-connect.sh"
 action=${1:-}
-case "$action" in info|status|power|power_off|return_physical|unlock|download|enable|apn|proxy_check|guide_start|guide_reboot|guide_use_existing|guide_finish|guide_cancel) ;; *) exit 2;; esac
+case "$action" in info|status|power|power_off|return_physical|unlock|download|enable|use|apn|proxy_check|guide_start|guide_reboot|guide_use_existing|guide_finish|guide_cancel) ;; *) exit 2;; esac
 exec 9>"$QM_RUN/esim-job.lock"
 n=0
 until flock -n 9; do n=$((n+1)); [ "$n" -lt 30 ] || exit 1; sleep 0.1; done
@@ -54,7 +55,10 @@ guide_finish|status)
     esim_modem_snapshot || exit 1
     if [ "$action" = guide_finish ]; then
         jq -e '.active_slot==2' "$QM_RUN/esim-modem.json" >/dev/null || { message='Select SIM 2 using the SIM controls above, wait for it to become active, then finish setup.'; exit 1; }
-        message='Guided setup complete. SIM 2 is active; review modem status for cellular attachment.'
+        esim_read_info || exit 1
+        active_id=$(jq -er '.active_profile_id|select(type=="number" and .>=1 and .<=65535)' "$esim_info") || exit 1
+        esim_verify_service "$active_id" || exit 1
+        message="Guided setup complete. $message"
     else
         message='Modem status refreshed.'
     fi;;
@@ -77,15 +81,11 @@ return_physical)
     target_slot=$(printf '%s' "$payload" | jq -er '.slot|select(.==1 or .==2)') || { message='Choose physical Slot1 or Slot2.';exit 1; }
     physical_return "$target_slot" || exit 1;;
 power)
-    rm -f "$esim_info"
-    nwcli qmi_idl uim_enable_esim 0 >/dev/null 2>&1 || exit 1
-    sleep 4
-    nwcli qmi_idl uim_enable_esim 1 >/dev/null 2>&1 || exit 1
-    n=0
-    until esim_read_info && jq -e '.isdr_direct_ready == true' "$esim_info" >/dev/null; do
-        n=$((n+1)); [ "$n" -lt 8 ] || exit 1; sleep 8
-    done
-    message='eUICC is powered and ready. Power must be enabled again after each reboot.';;
+    esim_prepare || exit 1
+    message='eUICC is ready on Slot2. Download a profile or choose Use eSIM.';;
+use)
+    profile=$(printf '%s' "$payload" | jq -er '.profile_id|select(type=="number" and .==floor and .>=1 and .<=65535)') || exit 1
+    esim_use_profile "$profile" || exit 1;;
 unlock)
     rm -f "$esim_info"
     esim_run 40 "$esim_agent" --esim-unlock || exit 1
@@ -98,6 +98,11 @@ unlock)
     fi;;
 download)
     lpa=$(printf '%s' "$payload" | jq -er '.lpa') || exit 1
+    use_after=$(printf '%s' "$payload" | jq -r '.use_after_download==true')
+    if [ "$use_after" = true ]; then
+        esim_read_info || esim_prepare || exit 1
+        before_ids=$(jq -c '[.profiles[]?.profile_id]' "$esim_info") || exit 1
+    fi
     rm -f "$esim_info"
     unset HTTP_PROXY HTTPS_PROXY http_proxy https_proxy
     if [ "$(printf '%s' "$payload" | jq -r '.download_route // "direct"')" = workstation ]; then
@@ -108,7 +113,12 @@ download)
     esim_result_ok || exit 1
     unset lpa payload
     message='Profile downloaded. Refresh profiles and choose which one to enable.'
-    esim_read_info || message='Download completed, but profiles could not be refreshed. Refresh before enabling a profile.';;
+    if esim_read_info; then
+        if [ "$use_after" = true ]; then
+            new_profile=$(jq -er --argjson before "$before_ids" '[.profiles[]?|select(.profile_id as $id|$before|index($id)|not)|.profile_id]|select(length==1)|.[0]' "$esim_info") || { message='Download completed, but the new profile could not be identified uniquely. Choose Use eSIM from the refreshed list.'; exit 1; }
+            esim_use_profile "$new_profile" || exit 1
+        fi
+    else message='Download completed, but profiles could not be refreshed. Refresh before using the profile.'; fi;;
 enable)
     profile=$(printf '%s' "$payload" | jq -er '.profile_id') || exit 1
     esim_read_info || exit 1
@@ -124,8 +134,9 @@ if [ "$guided" = true ]; then
     case "$action" in
     unlock) if [ "$reboot_needed" = true ]; then step=reboot; else step=power; fi;;
     power) step=download;;
-    download|guide_use_existing) step=enable;;
-    enable) step=apn;;
+    download) if [ "${use_after:-false}" = true ]; then step=apn; else step=enable; fi;;
+    guide_use_existing) step=enable;;
+    enable|use) step=apn;;
     apn) step=finish;;
     guide_finish) step=complete;;
     *) step=;;

@@ -16,6 +16,6 @@ esim_guide_write() {
 esim_guide_check() {
     local step
     step=$(esim_guide_read | jq -r '.step') || return 1
-    case "$step:$1" in unlock:unlock|reboot:guide_reboot|power:power|download:download|download:guide_use_existing|enable:enable|apn:apn|finish:guide_finish) return 0;; esac
+    case "$step:$1" in unlock:unlock|reboot:guide_reboot|power:power|download:download|download:guide_use_existing|enable:enable|enable:use|apn:apn|finish:guide_finish) return 0;; esac
     return 1
 }

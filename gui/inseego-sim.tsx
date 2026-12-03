@@ -207,7 +207,7 @@ export function InseegoSim() {
     </AlertDialog>
     {showEsim && <section id="esim-setup" className="space-y-3 scroll-mt-5" aria-label="eSIM setup">
       <div className="flex items-center justify-between gap-3"><h2 className="text-lg font-semibold">Setup eSIM</h2><Button variant="ghost" onClick={() => setShowEsim(false)}>Close setup</Button></div>
-      <InseegoEsim activeSlot={data?.active_slot}/>
+      <InseegoEsim activeSlot={data?.active_slot} onOperationComplete={refresh}/>
     </section>}
     <details className="rounded-xl border p-4">
       <summary className="cursor-pointer text-sm font-medium">Advanced SIM settings</summary>

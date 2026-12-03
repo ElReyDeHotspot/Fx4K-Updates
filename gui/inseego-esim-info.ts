@@ -23,7 +23,7 @@ export function profilesIn(value: unknown): EsimProfile[] {
     if(Number.isInteger(id)&&id>0&&id<=65535)found.set(id,{
       profile_id:id,name:string(r.name)||string(r.profile_name)||string(r.nickname),
       state:typeof r.state==="string"||typeof r.state==="number"?r.state:typeof r.profile_state==="string"||typeof r.profile_state==="number"?r.profile_state:undefined,
-      iccid:string(r.iccid),iccid_suffix:string(r.iccid_suffix),provider:string(r.service_provider_name)||string(r.provider),
+      iccid:string(r.iccid),iccid_suffix:string(r.iccid_suffix),provider:string(r.service_provider_name)||string(r.provider)||string(r.spn),
     });
     Object.values(item).forEach(v=>walk(v,depth+1));
   };walk(value,0);return [...found.values()];
@@ -68,6 +68,7 @@ export function modemSummary(value: unknown) {
     {label:"RSRP",value:metric(cellular.rsrp??signal.rsrp,-156,-31," dBm")},
     {label:"RSRQ",value:metric(cellular.rsrq??signal.rsrq,-43,20," dB")},
     {label:"SNR",value:metric(signal.snr,-40,60," dB")},
+    {label:"Cellular interface",value:[string(modem.ipv4_interface),string(modem.ipv6_interface)].filter((v,i,a)=>v&&a.indexOf(v)===i).join(", ")||"Not reported"},
     {label:"IPv4",value:string(modem.ipv4)||"Not reported"},
     {label:"IPv6",value:string(modem.ipv6)||"Not reported"},
   ] as InfoRow[]};

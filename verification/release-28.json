@@ -1,0 +1,36 @@
+{
+  "version": "0.1.35+inseego.28-2",
+  "runtime_sha256": "1a7a14ef8c1731c2d8228bdd12e7fde12bfb126c7894b89934622293952c3a23",
+  "ipk_sha256": "ddfac1a2311511839ba029139b7a604aed4059d8a1a242da391b22a6593c8ba2",
+  "checks_passed": [
+    "29 eSIM bridge tests",
+    "8 physical-return tests",
+    "5 UIM-slot tests",
+    "2 SIM-readback tests",
+    "9 SIM-selection tests",
+    "NR CA and version guard checks",
+    "eSIM presentation checks",
+    "16 carrier summary checks",
+    "production frontend build and TypeScript",
+    "runtime shell syntax",
+    "browser: one combined action, enabled-profile retry, cancellation, connection feedback, hostname normalization, optional download-only and mobile action visibility",
+    "signed feed build verification",
+    "package hashes, source equality, predecessor and preservation checks"
+  ],
+  "live_candidate": {
+    "device": "Connected FX4210 2.27.1 SVN 7",
+    "scenario": "Already-active T-Mobile profile, confirmed combined Use action",
+    "result": "complete",
+    "profile_id": 2,
+    "active_slot": 2,
+    "ipv4": "passed",
+    "ipv6": "passed",
+    "ipv4_interface": "rmnet_data1",
+    "ipv6_interface": "rmnet_data1",
+    "snapshot_addresses_populated": true
+  },
+  "new_live_profile_download": false,
+  "live_cold_boot_tested": false,
+  "apn_roaming_mobile_data_choices": "Retained; not changed by Use eSIM",
+  "remaining_validation": "Cold/unpowered readiness and combined new-download orchestration are isolated-test coverage; no additional live carrier profile download was attempted."
+}

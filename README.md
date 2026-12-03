@@ -2,7 +2,16 @@
 
 Signed OpenWrt package feed for enrolled deployments on the Inseego FX4210 with modem firmware 2.27.1 SVN 7.
 
-## Current update: 0.1.35+inseego.27-1
+## Current update: 0.1.35+inseego.28-2
+
+- **Use eSIM** now prepares the eUICC, selects Slot2, enables the chosen profile if needed and verifies cellular Internet in one confirmed action.
+- **Download and use eSIM** handles a newly installed profile automatically, with a download-only option.
+- Uses visible mobile profile cards, immediate SIM-status refresh and separate IPv4/IPv6 test results.
+- Fixes IP reporting for the actual cellular interface, including `rmnet_data1`.
+
+See [streamlined eSIM workflow and validation](docs/RELEASE-28.md). Install through **System Settings > Software Update > Update CustomGUI**.
+
+## Previous update: 0.1.35+inseego.27-1
 
 - Fixes the bundled modem-agent parser to allow a blank MatchingID for EID-based carrier downloads.
 - Accepts the SM-DP+ hostname, short QR format or complete LPA code, preserving an empty ID exactly.

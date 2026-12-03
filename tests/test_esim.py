@@ -18,13 +18,13 @@ class EsimBridge(unittest.TestCase):
         self.root = Path(self.tmp.name)
         for name in ['bin', 'lib', 'run', 'state']:
             (self.root / name).mkdir()
-        for name in ['esim-native.sh', 'esim-api.sh', 'esim-worker.sh', 'esim-apn.sh', 'esim-guide.sh']:
+        for name in ['esim-native.sh', 'esim-api.sh', 'esim-worker.sh', 'esim-apn.sh', 'esim-guide.sh', 'esim-connect.sh']:
             text = (BASE / 'runtime' / name).read_text().replace(
                 '. /data/qmanager-inseego/native.sh', f'. "{self.root}/native.sh"')
             if name == 'esim-guide.sh':
                 text = text.replace('/proc/sys/kernel/random/boot_id', str(self.root / 'run/boot-id'))
-            if name == 'esim-worker.sh':
-                text = text.replace('sleep 4', ':').replace('sleep 8', ':').replace('sleep 2\n', ':\n')
+            if name in ['esim-worker.sh','esim-connect.sh']:
+                text = text.replace('sleep 4', ':').replace('sleep 8', ':').replace('sleep 2\n', ':\n').replace('sleep 4\n', ':\n')
             (self.root / name).write_text(text)
         (self.root / 'run/boot-id').write_text('test-boot-1\n')
         (self.root / 'native.sh').write_text(
@@ -41,17 +41,35 @@ class EsimBridge(unittest.TestCase):
             ' [ "${TEST_AUTH:-0}" = 1 ] && return 0\n'
             ' printf "Status: 401 Unauthorized\\n"; cgi_headers; echo \'{"success":false}\'; exit 0\n}\n')
         (self.root / 'network.sh').write_text('net_spawn() { return 0; }\n')
-        self.write_exe('modem-agent', '''#!/bin/sh
-echo "$1" >> "$QM_ROOT/run/calls"
-printf '%s' "${HTTPS_PROXY:-direct}" > "$QM_ROOT/run/agent-proxy"
-[ "${AGENT_FAIL:-0}" = 0 ] || exit 1
-case "$1" in
---esim-info) echo '{"eid":"test-eid","isdr_direct_ready":true,"profiles":[{"profile_id":1,"name":"Factory","state":"enabled"},{"profile_id":2,"name":"Test","state":"disabled"}]}' ;;
---esim-enable) echo '{"success":true}' ;;
---esim-download) printf '%s' "$2" > "$QM_ROOT/run/agent-lpa"; echo '{"success":true}' ;;
---esim-unlock) echo '{"read_back_hex":"00","already_unlocked":false}' ;;
-*) exit 2;;
-esac
+        self.write_exe('modem-agent', r'''#!/usr/bin/env python3
+import os,sys,json
+from pathlib import Path
+r=Path(os.environ['QM_ROOT'])/'run';action=sys.argv[1]
+with (r/'calls').open('a') as f:f.write(action+'\n')
+(r/'agent-proxy').write_text(os.environ.get('HTTPS_PROXY','direct'))
+if os.environ.get('AGENT_FAIL','0')!='0':sys.exit(1)
+active=int((r/'active-profile').read_text()) if (r/'active-profile').exists() else 1
+if action=='--esim-info':
+ if os.environ.get('INFO_NEEDS_SLOT2')=='1' and (not (r/'slot').exists() or (r/'slot').read_text()!='2'):sys.exit(1)
+ if os.environ.get('NOT_READY')=='1':sys.exit(1)
+ ids=[1,2]
+ if os.environ.get('ADD_PROFILE')=='1' and (r/'downloaded').exists():ids=[1,2,3]
+ if os.environ.get('ADD_PROFILE')=='2' and (r/'downloaded').exists():ids=[1,2,3,4]
+ print(json.dumps({'eid':'test-eid','isdr_direct_ready':True,'active_profile_id':active,'profiles':[{'profile_id':i,'name':'Test '+str(i),'iccid_suffix':str(i).zfill(4),'state':'enabled' if i==active else 'disabled'} for i in ids]}))
+elif action=='--esim-enable':
+ if os.environ.get('ENABLE_NO_EFFECT')!='1':(r/'active-profile').write_text(sys.argv[2])
+ print('{"success":true}')
+elif action=='--esim-download':
+ (r/'agent-lpa').write_text(sys.argv[2]);(r/'downloaded').touch();print('{"success":true}')
+elif action=='--esim-unlock':print('{"read_back_hex":"00","already_unlocked":false}')
+else:sys.exit(2)
+''')
+        (self.root/'sim-native.sh').write_text('''sim_native_status() { printf '{"success":true,"selection_mode":"%s"}' "${SIM_MODE:-manual}"; }
+sim_native_mode() { echo mode >> "$QM_RUN/route-calls"; echo '{"success":true}'; }
+sim_native_switch() {
+ if [ "${SWITCH_FAIL:-0}" = 1 ]; then echo '{"success":false,"detail":"Slot2 switch rejected."}';return;fi
+ echo select2 >> "$QM_RUN/route-calls";printf 2 > "$QM_RUN/slot";echo '{"success":true}';
+}
 ''')
         self.write_exe('ubus', '''#!/usr/bin/env python3
 import json,os,sys
@@ -71,13 +89,30 @@ else: print('{}')
 case "$1" in
 get_roam_guard_settings) printf 'International_roam_enabled:[%s]\\n' "$(cat "$QM_ROOT/run/guard" 2>/dev/null || echo 0)";;
 set_roam_guard_settings) cat > "$QM_ROOT/run/guard-values"; echo 1 > "$QM_ROOT/run/guard";;
-sim_mgr_get_active_slot) printf 'Active Slot: [%s]\\n' "${ACTIVE_SLOT:-2}";;
-get_info|get_service_info|get_signal) echo 'Fixture status: [available]';;
+sim_mgr_get_active_slot) printf 'Active Slot: [%s]\\n' "${ACTIVE_SLOT:-$(cat "$QM_ROOT/run/slot" 2>/dev/null || echo 2)}";;
+get_info) n=$(cat "$QM_ROOT/run/active-profile" 2>/dev/null || echo 1); [ "${IDENTITY_WRONG:-0}" = 0 ] || n=1; printf 'iccid:[89000000000000%04d]\\n' "$n";;
+get_service_info|get_signal) echo 'Fixture status: [available]';;
 *) exit 2;; esac
 ''')
         self.write_exe('nwcli', '#!/bin/sh\necho "$*" >> "$QM_ROOT/run/power-calls"\n')
         self.write_exe('uci', '#!/bin/sh\necho "$*" >> "$QM_ROOT/run/uci-calls"\n')
-        self.write_exe('curl', '#!/bin/sh\nprintf "%s\\n" "$@" > "$QM_ROOT/run/curl-args"\n[ "${PROXY_FAIL:-0}" = 0 ]\n')
+        self.write_exe('curl', r'''#!/bin/sh
+printf '%s\n' "$@" > "$QM_ROOT/run/curl-args"
+[ "${PROXY_FAIL:-0}" = 0 ] || exit 1
+case " $* " in *' -4 '*) [ "${CURL4_FAIL:-0}" = 0 ] || exit 7;; *' -6 '*) [ "${CURL6_FAIL:-0}" = 0 ] || exit 7;; esac
+printf 200
+''')
+        self.write_exe('ip', r'''#!/bin/sh
+[ "${NO_ROUTE:-0}" = 0 ] || exit 0
+family=$1;shift
+iface=rmnet_data1
+if [ "$family" = -6 ] && [ "${SPLIT_IF:-0}" = 1 ];then iface=rmnet_data2;fi
+if [ "$family" = -6 ] && [ "${V4_ONLY:-0}" = 1 ];then exit 0;fi
+case "$*" in
+route*) printf 'default via 192.0.0.1 dev %s\n' "$iface";;
+"addr show $iface") if [ "$family" = -4 ]; then echo '    inet 192.0.2.10/24 scope global';else echo '    inet6 2001:db8::10/64 scope global';echo '    inet6 fe80::1/64 scope link';fi;;
+esac
+''')
         self.write_exe('reboot', '#!/bin/sh\necho requested > "$QM_ROOT/run/reboot-requested"\n')
 
     def write_exe(self, name, content):
@@ -125,6 +160,104 @@ get_info|get_service_info|get_signal) echo 'Fixture status: [available]';;
                 self.assertNotIn(expected,json.dumps(state))
         for code in ['http://example.com','example..com','LPA:2$example.com$','1$$','LPA:1$example.com$'+('x'*256)]:
             self.assertFalse(self.api(dict(action='download',confirmed=True,lpa=code))['success'],code)
+
+    def test_use_esim_selects_slot_and_verifies_both_families(self):
+        result,state=self.submit('use',profile_id=2)
+        self.assertEqual(result.returncode,0,result.stderr+str(state))
+        self.assertIn('Internet verified',state['message'])
+        service=json.loads((self.root/'run/esim-service.json').read_text())
+        self.assertTrue(service['internet_verified'])
+        self.assertEqual((service['ipv4'],service['ipv6']),('passed','passed'))
+        snapshot=json.loads((self.root/'run/esim-modem.json').read_text())
+        self.assertEqual(snapshot['ipv4_interface'],'rmnet_data1')
+        self.assertEqual(snapshot['ipv4'],'192.0.2.10/24')
+        self.assertNotIn('fe80',snapshot['ipv6'])
+        self.assertFalse((self.root/'run/power-calls').exists())
+
+    def test_use_existing_enabled_profile_does_not_reenable(self):
+        (self.root/'run/active-profile').write_text('2')
+        result,state=self.submit('use',profile_id=2)
+        self.assertEqual(result.returncode,0,state)
+        self.assertNotIn('--esim-enable',(self.root/'run/calls').read_text())
+        self.assertFalse((self.root/'run/power-calls').exists())
+
+    def test_routing_precedes_readiness_and_never_powers_off(self):
+        self.api(dict(action='use',confirmed=True,profile_id=2))
+        result,state=self.run_worker('use',INFO_NEEDS_SLOT2='1',SIM_MODE='auto_switch')
+        self.assertEqual(result.returncode,0,state)
+        self.assertEqual((self.root/'run/route-calls').read_text().splitlines(),['mode','select2'])
+        self.assertNotIn('uim_enable_esim 0',(self.root/'run/power-calls').read_text())
+
+    def test_invalid_use_and_unconfirmed_enable_never_claim_connectivity(self):
+        for profile in [None,0,1.5,'2',65536]:
+            self.assertFalse(self.api(dict(action='use',confirmed=True,profile_id=profile))['success'])
+        self.api(dict(action='use',confirmed=True,profile_id=2))
+        result,state=self.run_worker('use',ENABLE_NO_EFFECT='1')
+        self.assertNotEqual(result.returncode,0)
+        self.assertIn('not confirmed',state['message'])
+        self.assertFalse((self.root/'run/esim-service.json').exists())
+
+    def test_unavailable_family_does_not_fail_working_ipv4(self):
+        self.api(dict(action='use',confirmed=True,profile_id=2))
+        result,state=self.run_worker('use',V4_ONLY='1')
+        self.assertEqual(result.returncode,0,state)
+        service=self.api()['service']
+        self.assertEqual((service['ipv4'],service['ipv6']),('passed','unavailable'))
+
+    def test_both_failed_and_no_route_do_not_claim_success(self):
+        self.api(dict(action='use',confirmed=True,profile_id=2))
+        result,state=self.run_worker('use',CURL4_FAIL='1',CURL6_FAIL='1')
+        self.assertNotEqual(result.returncode,0)
+        self.assertFalse(self.api()['service']['internet_verified'])
+        self.api(dict(action='use',confirmed=True,profile_id=2))
+        result,state=self.run_worker('use',NO_ROUTE='1')
+        self.assertNotEqual(result.returncode,0)
+        self.assertEqual(self.api()['service']['ipv4'],'unavailable')
+
+    def test_split_interfaces_and_failed_switch(self):
+        self.api(dict(action='use',confirmed=True,profile_id=2))
+        result,state=self.run_worker('use',SPLIT_IF='1')
+        self.assertEqual(result.returncode,0,state)
+        self.assertEqual(self.api()['service']['ipv6_interface'],'rmnet_data2')
+        self.api(dict(action='use',confirmed=True,profile_id=1))
+        result,state=self.run_worker('use',SWITCH_FAIL='1')
+        self.assertNotEqual(result.returncode,0)
+        self.assertIn('rejected',state['message'])
+
+    def test_download_and_use_requires_unique_new_profile(self):
+        self.assertFalse(self.api(dict(action='download',confirmed=True,lpa='LPA:1$server$',use_after_download='yes'))['success'])
+        self.api(dict(action='download',confirmed=True,lpa='LPA:1$server$',use_after_download=True))
+        result,state=self.run_worker('download',ADD_PROFILE='1')
+        self.assertEqual(result.returncode,0,result.stderr+str(state))
+        self.assertEqual((self.root/'run/active-profile').read_text(),'3')
+        self.assertTrue(self.api()['service']['internet_verified'])
+        self.assertFalse((self.root/'run/esim-request.json').exists())
+
+    def test_ambiguous_download_never_enables_arbitrary_profile(self):
+        self.api(dict(action='download',confirmed=True,lpa='LPA:1$server$',use_after_download=True))
+        result,state=self.run_worker('download',ADD_PROFILE='2')
+        self.assertNotEqual(result.returncode,0)
+        self.assertIn('uniquely',state['message'])
+        self.assertNotIn('--esim-enable',(self.root/'run/calls').read_text())
+
+    def test_old_modem_identity_cannot_verify_new_profile(self):
+        self.api(dict(action='use',confirmed=True,profile_id=2))
+        result,state=self.run_worker('use',IDENTITY_WRONG='1')
+        self.assertNotEqual(result.returncode,0)
+        self.assertIn('not loaded',state['message'])
+        self.assertFalse((self.root/'run/esim-service.json').exists())
+        self.assertFalse((self.root/'run/curl-args').exists())
+
+    def test_unready_card_and_unknown_profile_never_enable(self):
+        self.api(dict(action='use',confirmed=True,profile_id=2))
+        result,state=self.run_worker('use',NOT_READY='1')
+        self.assertNotEqual(result.returncode,0)
+        self.assertIn('not ready',state['message'])
+        self.assertNotIn('--esim-enable',(self.root/'run/calls').read_text())
+        self.assertNotIn('uim_enable_esim 0',(self.root/'run/power-calls').read_text())
+        result,state=self.submit('use',profile_id=99)
+        self.assertNotEqual(result.returncode,0)
+        self.assertIn('no longer installed',state['message'])
 
     def test_snapshot_uses_fresh_validated_radio_and_marks_read_time(self):
         provider = {'timestamp':int(time.time()),'platform':{'qmi_available':True},
