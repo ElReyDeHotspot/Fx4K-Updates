@@ -3,7 +3,7 @@
 . "$QM_ROOT/esim-native.sh"
 . "$QM_ROOT/esim-apn.sh"
 action=${1:-}
-case "$action" in info|status|power|unlock|download|enable|apn|proxy_check|guide_start|guide_reboot|guide_use_existing|guide_finish|guide_cancel) ;; *) exit 2;; esac
+case "$action" in info|status|power|power_off|unlock|download|enable|apn|proxy_check|guide_start|guide_reboot|guide_use_existing|guide_finish|guide_cancel) ;; *) exit 2;; esac
 exec 9>"$QM_RUN/esim-job.lock"
 n=0
 until flock -n 9; do n=$((n+1)); [ "$n" -lt 30 ] || exit 1; sleep 0.1; done
@@ -60,6 +60,12 @@ info)
     message='The eUICC is not ready. If needed, unlock once, reboot using System settings, then power on the eUICC and refresh.'
     esim_read_info || exit 1
     message='Profiles refreshed.';;
+power_off)
+    message='The eSIM power-off request failed. Refresh SIM status before retrying.'
+    nwcli qmi_idl uim_enable_esim 0 >/dev/null 2>&1 || exit 1
+    rm -f "$esim_info" "$QM_RUN/esim-modem.json"
+    esim_guide_write idle || exit 1
+    message='eSIM power-off request accepted. Both physical SIM slots remain available; select Slot1 or Slot2. Installed eSIM profiles are retained.';;
 power)
     rm -f "$esim_info"
     nwcli qmi_idl uim_enable_esim 0 >/dev/null 2>&1 || exit 1

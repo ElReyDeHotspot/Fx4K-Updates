@@ -1,0 +1,70 @@
+{
+  "release": "0.1.35+inseego.23-2",
+  "date": "2026-12-02",
+  "platform": "FX4210 2.27.1 SVN 7",
+  "runtime_sha256": "b608e1a84274ef3e215cb7844a54e7ec08c9a64de0a8d168d2364e95ac4653b8",
+  "package_filename": "qmanager-inseego_0.1.35+inseego.23-2_aarch64_cortex-a53.ipk",
+  "package_sha256": "9b0a06046479cb5f5cf289d066701ecb89009378682b10fd7baf758a2ef5a3dd",
+  "checks": {
+    "production_export": "passed,55 routes",
+    "typescript": "passed",
+    "browser": "passed four actions, inactive card, setup disclosure, power-off cancellation/confirmation without slot switch, 390px overflow",
+    "sim_selection_tests": 9,
+    "esim_tests": 15,
+    "workstation_proxy_tests": 3,
+    "nr_configuration_tests": 6,
+    "carrier_summary_status_tests": 16,
+    "prior_nr_regressions": "passed",
+    "version_guard": "passed",
+    "signed_package_and_predecessors": "passed",
+    "observer_parser": "24 captured BWP records matched independent decoder; all truncated prefixes and malformed array/TLV cases rejected"
+  },
+  "hardware": {
+    "native_slot_switch": "Slot2 to Slot1 accepted; Slot1 subsequently SIM_READY and connected",
+    "bwp": "24 real configuration indications captured; native observer also wrote three decoded cells on device",
+    "configured_channels": [
+      {
+        "band": "N25",
+        "arfcn": 389070,
+        "pci": 855,
+        "bandwidth_mhz": 20
+      },
+      {
+        "band": "N41",
+        "arfcn": 507870,
+        "pci": 120,
+        "bandwidth_mhz": 50
+      },
+      {
+        "band": "N41",
+        "arfcn": 530190,
+        "pci": 120,
+        "bandwidth_mhz": 50
+      }
+    ],
+    "secondary_signal": "not reported; remains unknown",
+    "lte_b12": "excluded in native enabled list and actual NAS LTE preference mask",
+    "power_off": "new action tested with fake firmware; native disable operation already used by existing power cycle; no new power-off action sent to hardware",
+    "release_installation": "not installed; user requested GitHub publication for self-update"
+  },
+  "limitations": [
+    "Configured widths do not prove individual secondary activation or instantaneous scheduling.",
+    "Fresh matching BWP indication required; cache expires after15seconds.",
+    "Power-off completion reports native request acceptance; no independently measured eUICC power state."
+  ],
+  "preserved": [
+    "physical slot availability",
+    "eSIM profiles",
+    "authentication",
+    "stock interface",
+    "band preferences",
+    "TTL/HL and Traffic Engine configuration"
+  ],
+  "supported_predecessors": [
+    "0.1.35+inseego.19-1",
+    "0.1.35+inseego.20-2",
+    "0.1.35+inseego.20-3",
+    "0.1.35+inseego.21-1",
+    "0.1.35+inseego.22-1"
+  ]
+}

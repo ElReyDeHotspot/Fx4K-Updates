@@ -113,6 +113,18 @@ get_info|get_service_info|get_signal) echo 'Fixture status: [available]';;
         for profile in [-1, 0, 1.5, '2;reboot', 65536]:
             self.assertFalse(self.api({'action': 'enable', 'confirmed': True, 'profile_id': profile})['success'])
 
+    def test_power_off_requires_confirmation_and_retains_slot_selection(self):
+        self.assertFalse(self.api({'action': 'power_off'})['success'])
+        self.assertTrue(self.api({'action': 'power_off', 'confirmed': True})['success'])
+        (self.root / 'run/esim-info.json').write_text('{"profiles":[]}')
+        result, state = self.run_worker('power_off')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(state['phase'], 'complete')
+        self.assertEqual((self.root / 'run/power-calls').read_text().strip(), 'qmi_idl uim_enable_esim 0')
+        self.assertFalse((self.root / 'run/esim-info.json').exists())
+        self.assertFalse((self.root / 'run/ubus-calls').exists())
+        self.assertFalse((self.root / 'run/calls').exists())
+
     def test_download_secret_is_cleaned_and_not_in_status(self):
         code = 'LPA:1$smdp.example$private-activation-code'
         reply = self.api({'action': 'download', 'confirmed': True, 'lpa': code})

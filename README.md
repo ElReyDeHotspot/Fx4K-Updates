@@ -2,7 +2,16 @@
 
 Signed OpenWrt package feed for enrolled deployments on the Inseego FX4210 with modem firmware 2.27.1 SVN 7.
 
-## Current update: 0.1.35+inseego.22-1
+## Current update: 0.1.35+inseego.23-2
+
+- Simplifies SIM Selection to **Select Slot1**, **Select Slot2**, **Setup eSIM**, and **Power off eSIM**. Both physical slots remain available.
+- Fixes selection of detected, uninitialized SIMs.
+- Adds fresh NR secondary band, PCI and configured channel bandwidth when the modem reports BWP configuration. Secondary signal stays unknown.
+- Corrects NR CA status, partial bandwidth totals and duplicate carrier rows.
+
+See [release notes and validation](docs/RELEASE-23.md). Install through **System Settings → Software Update → Update CustomGUI**.
+
+## Previous update: 0.1.35+inseego.22-1
 
 - Adds **APN/roaming/mobile-data controls**, including automatic, Simbase, custom APN and the optional Simbase RoamGuard preset.
 - Adds **Workstation USB proxy** downloads with a downloadable Windows/Python helper and a proxy check.

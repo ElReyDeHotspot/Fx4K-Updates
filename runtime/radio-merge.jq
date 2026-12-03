@@ -50,9 +50,12 @@ else
    [if $nrStatus.state=="connected" then {type:(if $lr!=null then "SCC" else "PCC" end),technology:"NR",band:$nrStatus.band,earfcn:$nrStatus.arfcn,bandwidth_mhz:($nrStatus.bandwidth//0),pci:$nrStatus.pci,rsrp:$nrStatus.rsrp,rsrq:$nrStatus.rsrq,rssi:null,sinr:$nrStatus.sinr} else empty end]
    + [if $nrConnected then $radio.nr_carriers.serving_arfcns[] | select(.!=$nr.arfcn) | . as $channel |
       ([$radio.nr_carriers.details[]|select(.arfcn==$channel)][0]//null) as $detail |
-      {type:"SCC",technology:"NR",band:($detail.band//"NR"),earfcn:$channel,bandwidth_mhz:null,pci:$detail.pci,
-       rsrp:$detail.rsrp,rsrq:null,rssi:null,sinr:null,scs:$detail.scs,
-       state:"serving",activation_state:"unknown",source:"qualcomm-nas-serving-frequencies"}
+      ([$radio.nr_configuration.cells[]?|select(.arfcn==$channel)][0]//null) as $configured |
+      {type:"SCC",technology:"NR",band:($configured.band//$detail.band//"NR"),earfcn:$channel,bandwidth_mhz:$configured.bandwidth_mhz,pci:($configured.pci//$detail.pci),
+       rsrp:$detail.rsrp,rsrq:null,rssi:null,sinr:null,scs:($configured.scs_khz//$detail.scs),
+       state:"serving",activation_state:"unknown",source:"qualcomm-nas-serving-frequencies",
+       configuration_source:(if $configured!=null then "qualcomm-nas-bwp-configuration" else null end),
+       configuration_reported_at:(if $configured!=null then $radio.nr_configuration.reported_at else null end)}
       else empty end]
    | unique_by([.technology,.band,.pci,.earfcn])|sort_by([(if .type=="PCC" then 0 else 1 end),.technology,.earfcn])) as $carriers |
   ([$carriers[]|select(.technology=="LTE")]|length) as $lteCount |
@@ -86,7 +89,9 @@ else
     serving_arfcns:(if $nrFreqMatches then $radio.nr_carriers.serving_arfcns else [] end),
     serving_frequency_count:(if $nrFreqMatches then ($radio.nr_carriers.serving_arfcns|length) else null end),
     secondary_arfcns:(if $nrFreqMatches then [$radio.nr_carriers.serving_arfcns[]|select(.!=$nr.arfcn)] else [] end),
-    activation_detail_reported:false,activity_basis:"rrc-connected-multiple-serving-frequencies",source:"qualcomm-nas-serving-frequencies"} |
+    activation_detail_reported:false,configuration_detail_reported:($radio.nr_configuration.available//false),
+    bandwidth_basis:(if $radio.nr_configuration.available==true then "configured-serving-channels" else "reported-serving-channels" end),
+    activity_basis:"rrc-connected-multiple-serving-frequencies",source:"qualcomm-nas-serving-frequencies"} |
   .nr.scs=(if .nr.state=="connected" then bandScs(.nr.band) else null end) |
   .nr.scs_source=(if .nr.scs!=null then "band-default" else null end) |
   .lte.enodeb_id=(if .lte.cell_id!=null then (.lte.cell_id/256|floor) else null end) |

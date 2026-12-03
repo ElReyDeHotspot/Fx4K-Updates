@@ -12,12 +12,17 @@ native_thermals() {
     done | jq -Rn '[inputs|split("\t")|{name:.[0],celsius:((.[1]|tonumber)/1000)}]'
 }
 native_radio_snapshot() {
-    local endpoint node port query result thermals vendor
+    local endpoint node port query result thermals vendor config
     [ -x "$QM_ROOT/bin/qmi-read" ] || return 1
     [ "$(sha256sum "$QM_ROOT/bin/qmi-read" | cut -d' ' -f1)" = "$(jq -r .sha256 "$QM_ROOT/qmi-read.json")" ] || return 1
     endpoint=$(qrtr-lookup 3 2>/dev/null | awk '$1==3 && $3==0{print $4,$5;exit}')
     set -- $endpoint; [ "$#" -eq 2 ] || return 1
     node=$1; port=$2
+    # Each observer lives at most 60s. Its private flock admits only one client.
+    if [ -x "$QM_ROOT/bin/nr-bwp-watch" ]; then
+        # Do not retain poller.lock or deployment/network locks in this child.
+        nohup "$QM_ROOT/bin/nr-bwp-watch" "$node" "$port" "$QM_RUN/nr-bwp.json" 7>&- 8>&- 9>&- </dev/null >/dev/null 2>&1 &
+    fi
     for query in rf cell signal ca arfcn nr-ca; do
         if ! "$QM_ROOT/bin/qmi-read" "$query" "$node" "$port" > "$QM_RUN/nas-$query.new" 2> "$QM_RUN/nas-$query.error"; then
             printf '%s\n' '{"success":false,"tlvs":[]}' > "$QM_RUN/nas-$query.new"
@@ -28,6 +33,10 @@ native_radio_snapshot() {
     result=$(jq -n --slurpfile rf "$QM_RUN/nas-rf.json" --slurpfile cell "$QM_RUN/nas-cell.json" --slurpfile signal "$QM_RUN/nas-signal.json" \
         --slurpfile ca "$QM_RUN/nas-ca.json" --slurpfile arfcn "$QM_RUN/nas-arfcn.json" --slurpfile nr_ca "$QM_RUN/nas-nr-ca.json" --slurpfile enums "$QM_ROOT/nas-enums.json" --argjson now "$(date +%s)" --argjson thermals "$thermals" \
         -f "$QM_ROOT/nas-decode.jq") || return 1
+    config=$(jq -ce 'select(type=="object" and (.timestamp|type)=="number" and (.cells|type)=="array")' "$QM_RUN/nr-bwp.json" 2>/dev/null) || config=null
+    # Bad/stale cache cannot erase the ordinary serving-frequency snapshot.
+    result=$(printf '%s' "$result" | jq --argjson config "$config" --argjson now "$(date +%s)" \
+        --slurpfile enums "$QM_ROOT/nas-enums.json" -f "$QM_ROOT/nr-bwp-merge.jq") || return 1
     vendor='[]'
     if printf '%s' "$result" | jq -e '.rf|any(.[];.technology=="LTE")' >/dev/null; then
         vendor=$(native_vendor_ca || echo '[]')

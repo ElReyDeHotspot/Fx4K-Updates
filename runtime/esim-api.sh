@@ -9,7 +9,7 @@ case "${REQUEST_METHOD:-}" in
 GET) esim_status;;
 POST)
     cgi_read_post
-    action=$(printf '%s' "$POST_DATA" | jq -er '.action|select(.=="info" or .=="status" or .=="power" or .=="unlock" or .=="download" or .=="enable" or .=="apn" or .=="proxy_check" or .=="guide_start" or .=="guide_reboot" or .=="guide_use_existing" or .=="guide_finish" or .=="guide_cancel")') || reject 'Choose a supported eSIM action.'
+    action=$(printf '%s' "$POST_DATA" | jq -er '.action|select(.=="info" or .=="status" or .=="power" or .=="power_off" or .=="unlock" or .=="download" or .=="enable" or .=="apn" or .=="proxy_check" or .=="guide_start" or .=="guide_reboot" or .=="guide_use_existing" or .=="guide_finish" or .=="guide_cancel")') || reject 'Choose a supported eSIM action.'
     native_identity_guard || reject 'eSIM control supports FX4210 firmware 2.27.1 SVN 7.'
     [ -x "$esim_agent" ] || reject 'modem-agent is missing. Install the next signed CustomGUI update.'
     if [ "$action" != info ] && [ "$action" != status ] && [ "$action" != proxy_check ]; then

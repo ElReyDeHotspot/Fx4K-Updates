@@ -1,0 +1,242 @@
+--- a/lib/carrier-aggregation.ts
++++ b/lib/carrier-aggregation.ts
+@@ -1,4 +1,23 @@
+-import type { CarrierComponent, NetworkType } from "@/types/modem-status";
++import type { CarrierComponent, NetworkType, NativeCarrierAggregation, NativeNrCarrierAggregation } from "@/types/modem-status";
++
++/** NR reports take precedence over the independent LTE-only CA query. */
++export function nativeAggregationLabel(
++  networkType: NetworkType,
++  stale: boolean,
++  nr?: NativeNrCarrierAggregation,
++  lte?: NativeCarrierAggregation,
++): string | null {
++  if (stale) return "CA data unavailable";
++  if (networkType.includes("5G") && nr?.available) {
++    return nr.active === true ? "Multiple NR serving carriers"
++      : nr.active === false ? "NR CA not active" : "NR activation unconfirmed";
++  }
++  if (networkType !== "5G-SA" && lte) {
++    if (!lte.available) return "CA data unavailable";
++    if (lte.vendor_reported?.length && !lte.active) return "Secondary activation unconfirmed";
++  }
++  return null;
++}
+ 
+ /**
+  * Carrier-aggregation view model.
+@@ -49,7 +68,9 @@
+ const RELEASE_RETAIN_MS = 120000;
+ 
+ export function carrierKey(c: CarrierComponent): string {
+-  return `${c.technology}-${c.band}-${c.earfcn ?? "na"}`;
++  // A newly learned band must update the existing frequency, not create a
++  // second carrier beside a retained "NR / band unknown" entry.
++  return c.earfcn != null ? `${c.technology}-${c.earfcn}` : `${c.technology}-${c.band}-na`;
+ }
+ 
+ /**
+@@ -97,7 +118,8 @@
+   if (n * MIN_SEGMENT_SHARE >= 1) return equal();
+ 
+   const total = bandwidths.reduce((sum, b) => sum + (b > 0 ? b : 0), 0);
+-  if (total <= 0) return equal();
++  // An unknown width must not be drawn as a small measured carrier.
++  if (total <= 0 || bandwidths.some((b) => !(b > 0))) return equal();
+ 
+   const floored = bandwidths.map((b) =>
+     Math.max(b > 0 ? b / total : 0, MIN_SEGMENT_SHARE),
+@@ -189,12 +211,13 @@
+ export interface AggregationSummary {
+   /** Carriers still being reported by the radio. */
+   activeCount: number;
+-  /** Sum of active carrier bandwidths, MHz. */
+-  totalMhz: number;
++  /** Sum of active carrier bandwidths, MHz; null if any width is unknown. */
++  totalMhz: number | null;
+   /** Sum including still-displayed released carriers, so a drop can be shown
+    *  as what remains against what it was rather than as a number that quietly
+    *  shrinks. Equals totalMhz when nothing is released. */
+-  previousTotalMhz: number;
++  previousTotalMhz: number | null;
++  knownMhz: number;
+   /** Carriers currently shown as released. */
+   releasedCount: number;
+   lteCa: boolean;
+@@ -212,11 +235,11 @@
+ 
+   return {
+     activeCount: active.length,
+-    totalMhz: active.reduce((sum, c) => sum + (c.bandwidth_mhz || 0), 0),
+-    previousTotalMhz: carriers.reduce(
+-      (sum, c) => sum + (c.bandwidth_mhz || 0),
+-      0,
+-    ),
++    totalMhz: active.length > 0 && active.every((c) => c.bandwidth_mhz > 0)
++      ? active.reduce((sum, c) => sum + c.bandwidth_mhz, 0) : null,
++    previousTotalMhz: carriers.length > 0 && carriers.every((c) => c.bandwidth_mhz > 0)
++      ? carriers.reduce((sum, c) => sum + c.bandwidth_mhz, 0) : null,
++    knownMhz: active.reduce((sum, c) => sum + (c.bandwidth_mhz > 0 ? c.bandwidth_mhz : 0), 0),
+     releasedCount: carriers.length - active.length,
+     lteCa: lte.length > 1,
+     // The NSA anchor is not aggregation on its own; NR-CA needs a second NR
+--- a/types/modem-status.ts
++++ b/types/modem-status.ts
+@@ -11,6 +11,7 @@
+ 
+ export interface ModemStatus {
+   carrier_aggregation?: NativeCarrierAggregation;
++  nr_carrier_aggregation?: NativeNrCarrierAggregation;
+   /** Native-provider capabilities; missing measurements remain unknown. */
+   platform?: { name?: string; qmi_available?: boolean; nr_secondary_detail_reported?: boolean };
+   /** Unix epoch (seconds) — updated every poll cycle */
+@@ -47,6 +48,17 @@
+    * `undefined` rather than assuming a card is present).
+    */
+   sim?: SimBlock;
++}
++
++export interface NativeNrCarrierAggregation {
++  available: boolean;
++  active: boolean | null;
++  rrc_state: string;
++  serving_arfcns: number[];
++  activation_detail_reported: boolean;
++  configuration_detail_reported?: boolean;
++  bandwidth_basis?: string;
++  source: string;
+ }
+ 
+ export interface NativeCarrierAggregation {
+--- a/components/dashboard/carrier-aggregation.tsx
++++ b/components/dashboard/carrier-aggregation.tsx
+@@ -19,7 +19,7 @@
+ import { TickGroup } from "@/components/ui/tick-group";
+ import { DUR } from "@/lib/motion";
+ import { cn } from "@/lib/utils";
+-import type { CarrierComponent, NetworkType, NativeCarrierAggregation } from "@/types/modem-status";
++import type { CarrierComponent, NetworkType, NativeCarrierAggregation, NativeNrCarrierAggregation } from "@/types/modem-status";
+ import { InseegoCaDetails } from "./inseego-ca-details";
+ import {
+   computeSegmentShares,
+@@ -28,6 +28,7 @@
+   releasedForMs,
+   rsrpToPercent,
+   summarise,
++  nativeAggregationLabel,
+   type CarrierRole,
+   type ResolvedCarrier,
+ } from "@/lib/carrier-aggregation";
+@@ -36,6 +37,7 @@
+ 
+ interface CarrierAggregationProps {
+   nativeDetails?: NativeCarrierAggregation;
++  nrDetails?: NativeNrCarrierAggregation;
+   incompleteNr?: boolean;
+   carriers: CarrierComponent[];
+   networkType: NetworkType;
+@@ -161,6 +163,7 @@
+ 
+ export function CarrierAggregationComponent({
+   nativeDetails,
++  nrDetails,
+   carriers,
+   networkType,
+   isLoading,
+@@ -307,7 +310,7 @@
+     return shell(
+       <Card className={CA_SHELL}>
+         <AggregationHeading />
+-        {nativeDetails && <InseegoCaDetails data={nativeDetails} stale={isStale} />}
++        {nativeDetails && networkType !== "5G-SA" && <InseegoCaDetails data={nativeDetails} stale={isStale} />}
+         <Empty className="py-6">
+           <EmptyHeader>
+             <EmptyMedia variant="icon">
+@@ -396,9 +399,9 @@
+               {/* When something has been released the chip must SAY so. An amber
+                   fill and a warning glyph over the words "NR-CA active" is the
+                   colour carrying meaning the sentence denies. */}
+-              {nativeDetails && (!nativeDetails.available || isStale) ? "CA data unavailable" : nativeDetails?.vendor_reported?.length && !nativeDetails.active ? "Secondary activation unconfirmed" : hasReleased
++              {nativeAggregationLabel(networkType, isStale, nrDetails, nativeDetails) ?? (hasReleased
+                 ? t("ca.status.released", { count: summary.releasedCount })
+-                : incompleteNr && !aggregating ? "Serving carrier reported" : t(statusKey)}
++                : incompleteNr && !aggregating ? "Serving carrier reported" : t(statusKey))}
+             </SwapLabel>
+           </Badge>
+ 
+@@ -410,11 +413,11 @@
+               value={summary.totalMhz}
+               className="text-xl font-semibold"
+             >
+-              {summary.totalMhz}
++              {summary.totalMhz ?? "—"}
+               {hasReleased && (
+                 <span className="text-on-surface-variant">
+                   {" / "}
+-                  {summary.previousTotalMhz}
++                  {summary.previousTotalMhz ?? "—"}
+                 </span>
+               )}
+             </TickingValue>
+@@ -422,7 +425,7 @@
+                 "aggregated" would be the card describing something the radio is
+                 not doing. */}
+             <span className="text-xs font-semibold text-on-surface-variant">
+-              {aggregating ? t("ca.aggregated") : t("ca.bandwidth")}
++              {nrDetails?.configuration_detail_reported ? "MHz configured" : aggregating ? t("ca.aggregated") : t("ca.bandwidth")}
+             </span>
+           </span>
+         </AggregationHeading>
+@@ -446,7 +449,7 @@
+                 role: roleLabel(c),
+                 bw: c.bandwidth_mhz,
+               })}
+-              title={`${c.band} (${roleLabel(c)}, ${c.bandwidth_mhz} MHz)`}
++              title={`${c.band} (${roleLabel(c)}, ${c.bandwidth_mhz > 0 ? `${c.bandwidth_mhz} MHz` : "bandwidth not reported"})`}
+               style={{ width: `${shares[i]}%` }}
+               className={cn(
+                 "ca-segment flex min-w-0 flex-col justify-center gap-px overflow-hidden rounded-tile py-1.5 whitespace-nowrap @md/ca:px-3.5",
+@@ -492,7 +495,7 @@
+               >
+                 <div className="flex items-center justify-between gap-2.5">
+                   <span className="text-base font-semibold tabular-nums">
+-                    {c.band}
++                    {c.band === "NR" ? "NR · band unreported" : c.band}
+                   </span>
+                   {/* The role is text, never colour alone — it is the affordance
+                       that survives glare, greyscale, and the tile row scrolling
+@@ -513,6 +516,7 @@
+                     {c.technology === "NR" ? "ARFCN" : "EARFCN"} {c.earfcn ?? "—"}
+                   </span>
+                 </div>
++                <p className="text-xs tabular-nums">Bandwidth: {c.bandwidth_mhz > 0 ? `${c.bandwidth_mhz} MHz` : "not reported"}</p>
+ 
+                 {c.released ? (
+                   <p className="text-xs font-medium">
+@@ -562,8 +566,14 @@
+           })}
+         </div>
+       </TickGroup>
+-      {nativeDetails && <InseegoCaDetails data={nativeDetails} stale={isStale} />}
+-      {incompleteNr && !nativeDetails && <p className="text-xs text-on-surface-variant">NR secondary-carrier detail is not yet verified by this Inseego reader. Only reported carriers are shown.</p>}
++      {summary.totalMhz === null && <p className="text-xs text-on-surface-variant">Total bandwidth is unknown. {summary.knownMhz > 0 ? `${summary.knownMhz} MHz is reported across the measured carriers. ` : ""}Equal segment widths indicate missing bandwidth measurements.</p>}
++      {nativeDetails && networkType !== "5G-SA" && <InseegoCaDetails data={nativeDetails} stale={isStale} />}
++      {nrDetails && networkType.includes("5G") && <section aria-label="NR serving-carrier reporting" className="space-y-2 border-t pt-4 text-xs text-on-surface-variant">
++        <p>NR RRC: {isStale ? "stale" : nrDetails.rrc_state.replaceAll("_", " ")}. Serving frequencies: {isStale || !nrDetails.available ? "unavailable" : nrDetails.serving_arfcns.join(", ") || "none reported"}.</p>
++        {nrDetails.configuration_detail_reported && <p>Secondary band, PCI and channel bandwidth come from a fresh NR configuration report matched to the current serving frequencies. Configured bandwidth does not measure instantaneous scheduling.</p>}
++        {!nrDetails.activation_detail_reported && <p>Multiple serving frequencies while RRC connected indicate NR aggregation. Individual secondary activation, band, PCI, bandwidth and signal remain unreported where shown as a dash.</p>}
++      </section>}
++      {incompleteNr && !nrDetails && <p className="text-xs text-on-surface-variant">NR secondary-carrier detail is not yet verified by this Inseego reader. Only reported carriers are shown.</p>}
+     </Card>
+   );
+ }
+--- a/components/dashboard/home-component.tsx
++++ b/components/dashboard/home-component.tsx
+@@ -171,6 +171,7 @@
+       <motion.div className={BAND.FULL} variants={staggerItem}>
+         <CarrierAggregationComponent carriers={carrierComponents} networkType={networkType} isLoading={isLoading}
+           nativeDetails={data?.carrier_aggregation}
++          nrDetails={data?.nr_carrier_aggregation}
+           isStale={isStale || data?.platform?.qmi_available===false} receivedAtMs={receivedAtMs}
+           incompleteNr={networkType.includes("5G") && data?.platform?.nr_secondary_detail_reported===false}/>
+       </motion.div>

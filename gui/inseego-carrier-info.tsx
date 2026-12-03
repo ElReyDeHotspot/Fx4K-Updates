@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { authFetch } from "@/lib/auth-fetch";
 
 type Carrier = { type: string; technology: string; band: string; earfcn: number | null; pci: number | null; bandwidth_mhz: number | null; rsrp: number | null };
-type Status = { network: { type: string; nr_ca_active: boolean | null; nr_ca_count: number; carrier_components: Carrier[]; total_bandwidth_mhz: number | null }; nr_carrier_aggregation?: {rrc_state: string} };
+type Status = { network: { type: string; nr_ca_active: boolean | null; nr_ca_count: number; carrier_components: Carrier[]; total_bandwidth_mhz: number | null }; nr_carrier_aggregation?: {rrc_state: string; configuration_detail_reported?: boolean} };
 export default function InseegoCarrierInfo() {
   const [status, setStatus] = useState<Status | null>(null);
   const [error, setError] = useState("");
@@ -31,7 +31,7 @@ export default function InseegoCarrierInfo() {
         <span>{n?.type || "Reading…"}</span>
         <strong>{n?.nr_ca_active === true ? "NR CA on" : n?.nr_ca_active === false ? "NR CA off" : "NR CA unknown"}</strong>
         <span>{n ? `${n.nr_ca_count} NR serving ${n.nr_ca_count===1 ? "carrier" : "carriers"}` : ""}</span>
-        <span>Total bandwidth: {show(n?.total_bandwidth_mhz," MHz")}</span>
+        <span>{status?.nr_carrier_aggregation?.configuration_detail_reported ? "Configured channel bandwidth" : "Total bandwidth"}: {show(n?.total_bandwidth_mhz," MHz")}</span>
       </div>
       <div className="overflow-x-auto"><table className="w-full text-left text-sm">
         <caption className="sr-only">Serving carrier information</caption>
@@ -41,7 +41,7 @@ export default function InseegoCarrierInfo() {
           <td className="p-2 font-mono">{show(c.earfcn)}</td><td className="p-2">{show(c.pci)}</td><td className="p-2">{show(c.bandwidth_mhz," MHz")}</td><td className="p-2">{show(c.rsrp," dBm")}</td>
         </tr>)}</tbody>
       </table></div>
-      <p className="text-sm text-muted-foreground">A dash means the modem did not report that value. NR CA reflects multiple serving frequencies while connected; individual secondary activation is unavailable.</p>
+      <p className="text-sm text-muted-foreground">A dash means the modem did not report that value. NR CA reflects multiple serving frequencies while connected; individual secondary activation is unavailable. Reported secondary widths describe configured channels, not instantaneous scheduling.</p>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <a className="text-sm underline" href="/dashboard/">Open dashboard speedtest</a>
     </CardContent>

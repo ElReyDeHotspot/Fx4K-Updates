@@ -1,0 +1,9 @@
+{
+  "sha256": "bcbd814d92e89aa7d4403b9a376a206baa25cdff5656f316cbd83d5170f5d665",
+  "source_sha256": "0fea622f69a6607ce78e29effbcbd0bf228ad954724a8ed2cdea35eea66f8577",
+  "purpose": "Private bounded NAS BWP configuration observer; no radio, NV or global logging writes",
+  "schema": "Target libqmiservices.so b2294dfafd279ed0c85f66e5aac08b7856aed081042ab7b35c9d94e6d8345e89 NAS 0x013f TLV 0x10",
+  "bandwidth_reference": "https://www.etsi.org/deliver/etsi_TS/138100_138199/138104/16.21.00_60/ts_138104v162100p.pdf table 5.3.2-1",
+  "configuration_ttl_seconds": 15,
+  "observer_lifetime_seconds": 60
+}
