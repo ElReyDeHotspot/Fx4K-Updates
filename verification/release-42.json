@@ -1,0 +1,41 @@
+{
+  "version": "0.1.35+inseego.42-1",
+  "tested_date": "2026-12-04",
+  "runtime_sha256": "01c59dd7a89297cc61f2ca9a0909b671f7aea69f3343f59a4b3200af8b216eba",
+  "package_sha256": "1f1ed0bd724cac2e40b53ac1e8bab27131b3207b985c1d9391d55d016e9d9157",
+  "platform": "FX4210 2.27.1 SVN 7",
+  "installation": "Device-trusted usign signature and package SHA-256 verified; signature-enforced local opkg feed upgraded 40-2 to 42-1; opkg status installed.",
+  "installed_files_verified": 1100,
+  "checks_passed": [
+    "11 automatic-update backend tests",
+    "11 Live Traffic and block-list backend tests",
+    "7 Go collector tests with race detector",
+    "Signed package index, delta, embedded sources, binary hashes, predecessor and preservation-boundary checks",
+    "Production frontend build and browser fixtures for automatic updates and Live Traffic controls",
+    "Installed browser: Live Traffic page, raw-unit selection, CSV export, confirmation cancellation and 375px layout",
+    "Installed browser: separate QManager and Inseego update controls; Inseego OTA OFF",
+    "Installed collector: real WAN bytes, device rows, DNS observer and controlled example.com DNS-to-HTTPS identification",
+    "Authenticated block-list API and asynchronous worker",
+    "Reserved test domain blocks to 0.0.0.0 and ::",
+    "Isolated test-client Internet baseline, blocked Internet, retained router access and restored Internet after removal",
+    "IPv6 device forwarding chain installed",
+    "Blocking retained through a reconciliation cycle",
+    "All existing configuration files unchanged, including authentication",
+    "IPv4 and IPv6 mangle rules unchanged",
+    "Boot ID unchanged; no router reboot"
+  ],
+  "final_preferences": {
+    "live_traffic_monitoring": "Original OFF preference restored",
+    "block_list": "Original OFF and empty preference restored",
+    "automatic_qmanager_updates": "OFF by default; unchanged",
+    "inseego_firmware_ota": "OFF; persistent protection verified"
+  },
+  "limitations": [
+    "Hardware acceleration, encrypted DNS, VPNs and shared destinations can prevent complete per-website byte attribution; scope is disclosed in the UI.",
+    "Website blocks require router DNS and can be bypassed by encrypted DNS, VPNs or established sessions.",
+    "IPv6 DNS answers and device-chain installation were checked; end-to-end IPv6 Internet blocking was not claimed.",
+    "Existing shared update/network locks caused retryable contention with Speedify during block-list testing; requests succeeded after retry.",
+    "Initial SSH package configuration lacked native vendor libraries; it was resumed with the native environment loaded and finished installed."
+  ],
+  "privacy": "No credentials, session tokens, device identifiers or customer traffic records are included in this verification report."
+}

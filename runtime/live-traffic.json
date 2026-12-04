@@ -1,0 +1,9 @@
+{
+  "sha256": "cd4f7f0ba19c3d054279ecbe969cd58b7a0f63fa1f6d95ab15a1957d0871df69",
+  "target": "linux/arm64",
+  "cgo": false,
+  "sources": {
+    "dns.go": "ab387438357d19de8b373e3d8b10a7418e671b9981b88c0980db00ed3a707b80",
+    "main.go": "246a69e903005c9f9d5b9e3c582380489956bb84658f67752463a57d8af2634b"
+  }
+}

@@ -2,7 +2,16 @@
 
 Signed OpenWrt package feed for enrolled deployments on the Inseego FX4210 with modem firmware 2.27.1 SVN 7.
 
-## Current update: 0.1.35+inseego.41-1
+## Current update: 0.1.35+inseego.42-1
+
+- Adds opt-in **Automatic QManager updates**, using the signed feed on a daily, three-day or weekly schedule.
+- Clearly separates **QManager Software Updates** from **Inseego Router Firmware Updates (OTA)**. Inseego OTA stays OFF by default.
+- Adds **Live Traffic** with raw byte totals, per-device/application observations, DNS identification, recent flows and CSV export.
+- Adds website/domain and device Internet block lists, with independent enable/disable controls.
+
+See [setup, monitoring scope, blocking limitations and validation](docs/RELEASE-42.md).
+
+## Previous update: 0.1.35+inseego.41-1
 
 - Fixes blank Speedify JSON responses on fresh devices with no cached WAN state.
 - Restores Install after an interrupted download, while keeping it disabled during a real installer operation.

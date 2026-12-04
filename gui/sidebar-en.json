@@ -70,7 +70,8 @@
     "ssh_terminal": "SSH Terminal",
     "sqm": "SQM",
     "reboot_recorder": "Reboot recorder",
-    "wan_bonding": "WAN Bonding"
+    "wan_bonding": "WAN Bonding",
+    "live_traffic": "Live Traffic"
   },
   "switcher": {
     "opens_new_tab": "Opens in a new tab",

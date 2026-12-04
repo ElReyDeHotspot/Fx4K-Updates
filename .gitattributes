@@ -15,3 +15,4 @@ runtime/www/tools/*.zip binary
 # Vendored Go source and module hashes must be stable on Windows checkouts.
 tools/ssh-web/** text eol=lf
 tools/speedify-web/** text eol=lf
+tools/live-traffic/** text eol=lf

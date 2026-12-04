@@ -105,6 +105,15 @@ start|bind)
             ubus call service set "$spec" >/dev/null || true
         fi
     fi
+    if [ -f "$QM_ROOT/live-traffic-resume.sh" ];then
+        . "$QM_ROOT/network.sh"
+        command=$(jq -cn --arg root "$QM_ROOT" '["/bin/sh",$root+"/live-traffic-resume.sh"]')
+        net_spawn qmi-live-traffic-resume "$command" || true
+    fi
+    if [ -f "$QM_ROOT/fx4k-auto-monitor.sh" ];then
+        . "$QM_ROOT/fx4k-update-native.sh"
+        fx4k_auto_bind > "$QM_RUN/fx4k-auto-bind.log" 2>&1 || true
+    fi
     ;;
 stop) ubus call service delete '{"name":"qmanager-inseego"}';;
 *) echo 'Usage: service.sh start|bind|stop'; exit 2;;
