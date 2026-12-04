@@ -4,6 +4,10 @@ set -eu
 . /data/qmanager-inseego/native.sh
 case "${1:-}" in
 start|bind)
+    if [ -f "$QM_ROOT/reboot-recorder-native.sh" ];then
+        . "$QM_ROOT/reboot-recorder-native.sh"
+        rr_install > "$QM_RUN/reboot-recorder-install.log" 2>&1 || true
+    fi
     n=0; address=''
     while [ -z "$address" ]; do
         address=$(ip -o -4 addr show br-lan 2>/dev/null | awk '{print $4}' | cut -d/ -f1)
@@ -75,7 +79,10 @@ start|bind)
         if [ "$1" = bind ] || jq -e '.boot==true' "$QM_ROOT/config/sqm.json" >/dev/null;then
             . "$QM_ROOT/network.sh"
             command=$(jq -cn --arg root "$QM_ROOT" '["/bin/sh",$root+"/sqm-worker.sh"]')
-            net_spawn qmi-sqm "$command" || true
+            if jq -e '.mode=="adaptive"' "$QM_ROOT/config/sqm.json" >/dev/null && [ -f "$QM_ROOT/sqm-adaptive.sh" ];then
+                . "$QM_ROOT/sqm-native.sh"
+                sqm_adaptive_start_worker || true
+            else net_spawn qmi-sqm "$command" || true;fi
         fi
     fi
     ;;

@@ -10,7 +10,7 @@ sqm_device_valid(){ case "$1" in rmnet_data[0-9]|rmnet_data[0-9][0-9]|qmwan0) re
 sqm_valid_config(){
     jq -e '.schema==1 and (.enabled|type)=="boolean" and (.boot|type)=="boolean" and
       (.device|type)=="string" and (.device|explode|all(.==95 or (.>=48 and .<=57) or (.>=97 and .<=122))) and
-      ([.upload_kbps,.download_kbps]|all(type=="number" and .==floor and .>=100 and .<=2500000))' "$1" >/dev/null && sqm_device_valid "$(jq -r .device "$1")"
+      ([.upload_kbps,.download_kbps]|all(type=="number" and .==floor and .>=100 and .<=2500000))' "$1" >/dev/null && sqm_device_valid "$(jq -r .device "$1")" && { [ "$(jq -r '.mode//"manual"' "$1")" != adaptive ] || sqm_adaptive_valid "$1"; }
 }
 sqm_read_config(){
     if [ -e "$sqm_config" ];then sqm_valid_config "$sqm_config" && cat "$sqm_config"
@@ -101,15 +101,15 @@ sqm_attach(){
 }
 sqm_reconcile(){
     local cfg dev upload download
-    cfg=$(sqm_read_config) || return 1
+    cfg=${1:-};[ -n "$cfg" ] || cfg=$(sqm_read_config) || return 1
     printf '%s' "$cfg" | jq -e '.enabled==true' >/dev/null || return 0
-    sqm_ready && return 0
+    if sqm_ready && [ "$(jq -r .device "$sqm_owned")" = "$(printf '%s' "$cfg" | jq -r .device)" ];then return 0;fi
     sqm_stop || return 1
     dev=$(printf '%s' "$cfg" | jq -r .device);upload=$(printf '%s' "$cfg" | jq -r .upload_kbps);download=$(printf '%s' "$cfg" | jq -r .download_kbps)
     sqm_attach "$dev" "$upload" "$download"
 }
 sqm_status(){
-    local cfg devices ready=false supported=false up='[]' down='[]' status=off note='' test=null before=null after=null smart=null
+    local cfg devices ready=false supported=false up='[]' down='[]' status=off note='' test=null before=null after=null smart=null adaptive=null suggestions=null
     cfg=$(sqm_read_config) || { cgi_error sqm_config 'Saved SQM settings are invalid.';return; }
     devices=$(sqm_devices) || devices='[]'
     sqm_capable && supported=true
@@ -123,7 +123,14 @@ sqm_status(){
     test=$(cat "$QM_RUN/sqm-test.json" 2>/dev/null) || test=null
     before=$(cat "$QM_RUN/sqm-test-before.json" 2>/dev/null) || before=null
     after=$(cat "$QM_RUN/sqm-test-after.json" 2>/dev/null) || after=null
-    smart=$(cat "$QM_RUN/sqm-smart.json" 2>/dev/null) || smart=$(cat "$QM_ROOT/state/sqm-smart-result.json" 2>/dev/null) || smart=null
-    jq -n --argjson smart "$smart" --argjson test "$test" --argjson before "$before" --argjson after "$after" --argjson config "$cfg" --argjson devices "$devices" --argjson ready "$ready" --argjson supported "$supported" --arg status "$status" --arg note "$note" --argjson up "$up" --argjson down "$down" \
-      '{success:true,smart:$smart,bufferbloat:$test,comparison:{before:$before,after:$after},config:$config,devices:$devices,supported:$supported,active:$ready,status:$status,note:$note,upload:$up,download:$down,cake_available:false,ipa:"Qualcomm IPA is present. Hardware-accelerated traffic may bypass software queues; validate client throughput before relying on SQM."}'
+    smart=$(cat "$QM_RUN/sqm-smart.json" 2>/dev/null) || smart=$(cat "$QM_ROOT/state/sqm-smart-result.json" 2>/dev/null) || smart=null adaptive=null suggestions=null
+    if [ -f "$QM_ROOT/sqm-adaptive.sh" ];then
+        adaptive=$(cat "$QM_RUN/sqm-adaptive.json" 2>/dev/null) || adaptive=null
+        adaptive=$(printf '%s' "$adaptive" | jq --argjson now "$(cut -d. -f1 /proc/uptime)" 'if type=="object" and .now!=null then .+{age_seconds:($now-.now)}|if .age_seconds>15 then .status="stale"|.message="Controller feedback is stale; inspect the service before relying on automatic limits." else . end else . end') || adaptive=null
+        suggestions=$(sqm_adaptive_suggestions) || suggestions=null
+    fi
+    jq -n --argjson adaptive "$adaptive" --argjson suggestions "$suggestions" --argjson smart "$smart" --argjson test "$test" --argjson before "$before" --argjson after "$after" --argjson config "$cfg" --argjson devices "$devices" --argjson ready "$ready" --argjson supported "$supported" --arg status "$status" --arg note "$note" --argjson up "$up" --argjson down "$down" \
+      '{success:true,adaptive:$adaptive,adaptive_suggestions:$suggestions,smart:$smart,bufferbloat:$test,comparison:{before:$before,after:$after},config:$config,devices:$devices,supported:$supported,active:$ready,status:$status,note:$note,upload:$up,download:$down,cake_available:false,ipa:"Qualcomm IPA is present. Hardware-accelerated traffic may bypass software queues; validate client throughput before relying on SQM."}'
 }
+
+if [ -f "$QM_ROOT/sqm-adaptive.sh" ];then . "$QM_ROOT/sqm-adaptive.sh";fi

@@ -3,6 +3,7 @@
 import React from "react";
 import { InseegoDeviceMetrics } from "./inseego-metrics";
 import { InseegoSpeedtest } from "./inseego-speedtest";
+import { InseegoBattery } from "./inseego-battery";
 import { motion } from "motion/react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
@@ -164,6 +165,7 @@ const HomeComponent = () => {
             isLoading={isLoading}
             modemReachable={data?.modem_reachable ?? false}
           />
+          <InseegoBattery />
           <InseegoSpeedtest />
         </motion.div>
       </motion.div>

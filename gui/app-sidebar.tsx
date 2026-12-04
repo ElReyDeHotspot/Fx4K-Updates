@@ -178,6 +178,7 @@ const navSystem: NavItem[] = [
     icon: "terminal",
   },
   {t_key:"ssh_terminal",url:"/system-settings/ssh-terminal",icon:"terminal"},
+    {t_key:"reboot_recorder",url:"/system-settings/reboot-recorder",icon:"terminal"},
 ];
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
@@ -303,6 +304,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     {t_key:"system_settings",url:"/system-settings",icon:"settings",items:[{t_key:"device_access",url:"/system-settings/device-access"},{t_key:"software_update",url:"/system-settings/software-update"}]},
     {t_key:"at_terminal",url:"/system-settings/at-terminal",icon:"terminal"},
     {t_key:"ssh_terminal",url:"/system-settings/ssh-terminal",icon:"terminal"},
+    {t_key:"reboot_recorder",url:"/system-settings/reboot-recorder",icon:"terminal"},
   ] },
   { items: [{t_key:"about_device",url:"/about-device",icon:"router"}], size:"sm" },
 ];

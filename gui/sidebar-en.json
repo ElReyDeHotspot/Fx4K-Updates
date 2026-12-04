@@ -68,7 +68,8 @@
     "wifi_wan": "Wi-Fi WAN",
     "zerotier": "ZeroTier",
     "ssh_terminal": "SSH Terminal",
-    "sqm": "SQM"
+    "sqm": "SQM",
+    "reboot_recorder": "Reboot recorder"
   },
   "switcher": {
     "opens_new_tab": "Opens in a new tab",
