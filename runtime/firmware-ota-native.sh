@@ -1,6 +1,13 @@
 #!/bin/sh
 # QMI-INSEEGO-1: redirect configured firmware OTA servers; never stop fotad.
 ota_config=$QM_ROOT/config/firmware-ota.json
+# One-time update policy; later explicit OTA ON remains a saved user choice.
+ota_default_marker=$QM_ROOT/state/firmware-ota-default-off-v1.json
+ota_default_applied(){ [ ! -L "$ota_default_marker" ] && jq -e '.schema==1 and .applied==true' "$ota_default_marker" >/dev/null 2>&1; }
+ota_default_record(){
+    [ ! -L "$ota_default_marker" ] && [ ! -e "$ota_default_marker.new" ] && [ ! -L "$ota_default_marker.new" ] || return 1
+    jq -n --argjson at "$(date +%s)" '{schema:1,applied:true,updated_at:$at}' > "$ota_default_marker.new" && chmod 600 "$ota_default_marker.new" && mv "$ota_default_marker.new" "$ota_default_marker"
+}
 ota_default_target=/opt/nvtl/etc/nua/config.xml
 ota_brand_target=/data/nvtldata/data/branding/etc/nua/config.xml
 ota_select(){
@@ -65,6 +72,9 @@ ota_capable_one(){
 }
 ota_write(){ jq -n --arg phase "$1" --arg action "$2" --arg message "$3" --argjson at "$(date +%s)" '{phase:$phase,action:$action,message:$message,updated_at:$at}' > "$ota_job.new" && mv "$ota_job.new" "$ota_job"; }
 ota_config_write(){ jq -n --argjson desired "$1" --argjson at "$(date +%s)" '{schema:3,desired_block:$desired,updated_at:$at}' > "$ota_config.new" && chmod 600 "$ota_config.new" && mv "$ota_config.new" "$ota_config"; }
+ota_job_active(){
+    ubus call service list '{}' 2>/dev/null | jq -e 'any([.["qmi-firmware-ota"],.["qmi-firmware-ota-default"]][];any(.instances[]?;.running==true))' >/dev/null
+}
 ota_status(){
     local desired=false blocked=false redirected=false persistent=false running=false capable=false enabled=false job
     jq -e '.desired_block==true' "$ota_config" >/dev/null 2>&1 && desired=true
@@ -72,7 +82,7 @@ ota_status(){
     if [ "$desired:$redirected:$persistent" = true:true:true ] && ota_loaded;then blocked=true;fi
     if [ "$desired:$redirected:$capable" = false:false:true ] && ota_each ota_original_view_one;then enabled=true;fi
     job=$(cat "$ota_job" 2>/dev/null) || job='{}'
-    if printf '%s' "$job" | jq -e '.phase=="starting" or .phase=="running"' >/dev/null && [ "$(( $(date +%s)-$(printf '%s' "$job" | jq -r '.updated_at//0') ))" -gt 25 ] && ! ubus call service list '{"name":"qmi-firmware-ota"}' 2>/dev/null | jq -e '.["qmi-firmware-ota"].instances.worker.running==true' >/dev/null;then
+    if printf '%s' "$job" | jq -e '.phase=="starting" or .phase=="running"' >/dev/null && [ "$(( $(date +%s)-$(printf '%s' "$job" | jq -r '.updated_at//0') ))" -gt 25 ] && ! ota_job_active;then
         job=$(printf '%s' "$job" | jq '.+{phase:"failed",message:"OTA control was interrupted. Refresh the verified state before retrying."}')
     fi
     jq -n --argjson desired "$desired" --argjson enabled "$enabled" --argjson blocked "$blocked" --argjson redirected "$redirected" --argjson persistent "$persistent" --argjson running "$running" --argjson capable "$capable" --argjson job "$job" --arg local "$ota_local" '{success:true,capable:$capable,desired_block:$desired,enabled:$enabled,blocked:$blocked,config_redirected:$redirected,persistent:$persistent,updater_running:$running,disabled_address:$local,job:$job,qmanager_updates_available:true}'

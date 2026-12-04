@@ -2,7 +2,15 @@
 
 Signed OpenWrt package feed for enrolled deployments on the Inseego FX4210 with modem firmware 2.27.1 SVN 7.
 
-## Current update: 0.1.35+inseego.38-6
+## Current update: 0.1.35+inseego.39-1
+
+- Sets firmware OTA to **OFF** automatically once after this update, including devices that previously had OTA enabled.
+- Uses the reversible saved-URL protection and disables automatic polling. Clients may turn OTA ON afterward; that choice remains saved.
+- Leaves QManager’s signed updates available and preserves the optional Speedify installation flow.
+
+See [OTA default behavior and verification](docs/RELEASE-39.md).
+
+## Previous update: 0.1.35+inseego.38-6
 
 - Adds **Local Network > WAN Bonding** with optional Speedify installation, Router License activation, connection controls, mode and WAN priorities.
 - Embeds Speedify’s official graphical dashboard, with equal-width cards and aligned controls across desktop and mobile.

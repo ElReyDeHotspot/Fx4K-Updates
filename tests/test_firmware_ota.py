@@ -9,7 +9,7 @@ class FirmwareOTA(unittest.TestCase):
   self.target=self.root/'vendor/nua-config.xml';self.original=('<Config><Other>untouched</Other>'+''.join('<url><value>https://fota.'+('production' if i<2 else 'test')+'.nvtl.mifiupdates.com'+('/node/Inseego-elkhorn' if i>11 else '')+'</value></url>' for i in range(19))+'</Config>\n').encode();self.target.write_bytes(self.original);self.target.chmod(0o755)
   (self.root/'proc/uptime').write_text('1000.50 0\n');(self.root/'proc/self/mountinfo').write_text('');self.state({'poll':1,'fumo':1,'battery_threshold':40,'nuad':True,'fotad':True,'pid':100,'nua_state':2,'fota_state':0})
   self.makeproc(100,90000)
-  for name in ['firmware-ota-native.sh','firmware-ota-worker.sh','firmware-ota-api.sh','firmware-ota-boot.sh']:
+  for name in ['firmware-ota-native.sh','firmware-ota-worker.sh','firmware-ota-api.sh','firmware-ota-boot.sh','firmware-ota-default.sh']:
    s=(BASE/'runtime'/name).read_text().replace('. /data/qmanager-inseego/native.sh',f'. "{self.root}/native.sh"').replace('/opt/nvtl/etc/nua/config.xml',str(self.target)).replace('/opt/nvtl/bin',str(self.root/'vendor')).replace('/data/nvtldata/data/branding/etc/nua/config.xml',str(self.root/'vendor/branding-config.xml')).replace('ota_proc=/proc','ota_proc='+str(self.root/'proc'))
    for level in [3,4]:s=s.replace(f'/etc/rc{level}.d',str(self.root/f'etc/rc{level}.d'))
    (self.root/name).write_text(s)
@@ -65,6 +65,27 @@ raise RuntimeError('Unexpected operation: '+kind)
   r=subprocess.run(['sh',str(self.root/'firmware-ota-api.sh')],input=b,env=env,text=True,capture_output=True,timeout=15);self.assertEqual(r.returncode,0,r.stderr);return json.loads(r.stdout.split('\n\n',1)[1])
  def block(self):
   r,j=self.worker('block');self.assertEqual(r.returncode,0,(j,r.stderr));self.assertTrue(self.api()['blocked'])
+ def test_default_startup_entry_runs_policy_outside_dispatcher(self):
+  result=subprocess.run(['sh',str(self.root/'firmware-ota-default.sh')],env=dict(os.environ),capture_output=True,text=True,timeout=40)
+  self.assertEqual(result.returncode,0,result.stderr);self.assertTrue(self.api()['blocked'])
+  self.assertTrue((self.root/'state/firmware-ota-default-off-v1.json').exists())
+ def test_update_defaults_missing_or_previously_enabled_policy_off(self):
+  self.assertFalse((self.root/'config/firmware-ota.json').exists())
+  r,j=self.worker('default-off');self.assertEqual(r.returncode,0,(j,r.stderr))
+  self.assertTrue(self.api()['blocked']);self.assertTrue(json.loads((self.root/'state/firmware-ota-default-off-v1.json').read_text())['applied'])
+ def test_explicit_on_after_default_is_preserved_on_subsequent_starts(self):
+  self.assertEqual(self.worker('default-off')[0].returncode,0)
+  self.assertEqual(self.worker('allow')[0].returncode,0)
+  calls=(self.root/'calls').read_text()
+  self.assertEqual(self.worker('default-off')[0].returncode,0)
+  self.assertEqual((self.root/'calls').read_text(),calls);self.assertTrue(self.api()['enabled'])
+ def test_busy_updater_does_not_record_default_as_applied(self):
+  s=self.state();s['nua_state']=7;self.state(s)
+  self.assertNotEqual(self.worker('default-off')[0].returncode,0)
+  self.assertFalse((self.root/'state/firmware-ota-default-off-v1.json').exists())
+ def test_previously_enabled_device_is_migrated_to_off_once(self):
+  self.block();self.assertEqual(self.worker('allow')[0].returncode,0)
+  self.assertEqual(self.worker('default-off')[0].returncode,0);self.assertTrue(self.api()['blocked'])
  def test_auth_origin_confirmation_and_actions(self):
   self.assertFalse(self.api(TEST_AUTH='0')['success'])
   for body,extra in [({'action':'block','confirmed':True},{'HTTP_ORIGIN':'https://evil.test'}),({'action':'block'},{}),({'action':'install','confirmed':True},{}),({'action':'block','confirmed':True},{'BAD_DEVICE':'1'})]:self.assertFalse(self.api(body,**extra)['success'])

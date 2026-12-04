@@ -98,6 +98,13 @@ start|bind)
             else net_spawn qmi-sqm "$command" || true;fi
         fi
     fi
+    if [ -f "$QM_ROOT/firmware-ota-default.sh" ];then
+        . "$QM_ROOT/firmware-ota-native.sh"
+        if ! ota_default_applied;then
+            spec=$(jq -cn --arg root "$QM_ROOT" '{name:"qmi-firmware-ota-default",instances:{worker:{command:["/bin/sh",$root+"/firmware-ota-default.sh"],stdout:false,stderr:false}}}')
+            ubus call service set "$spec" >/dev/null || true
+        fi
+    fi
     ;;
 stop) ubus call service delete '{"name":"qmanager-inseego"}';;
 *) echo 'Usage: service.sh start|bind|stop'; exit 2;;
