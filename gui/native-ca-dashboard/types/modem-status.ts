@@ -57,6 +57,9 @@ export interface NativeNrCarrierAggregation {
   serving_arfcns: number[];
   activation_detail_reported: boolean;
   configuration_detail_reported?: boolean;
+  configuration_reported_at?: number | null;
+  configuration_validated_at?: number | null;
+  configuration_age_seconds?: number | null;
   bandwidth_basis?: string;
   source: string;
 }

@@ -570,7 +570,8 @@ export function CarrierAggregationComponent({
       {nativeDetails && networkType !== "5G-SA" && <InseegoCaDetails data={nativeDetails} stale={isStale} />}
       {nrDetails && networkType.includes("5G") && <section aria-label="NR serving-carrier reporting" className="space-y-2 border-t pt-4 text-xs text-on-surface-variant">
         <p>NR RRC: {isStale ? "stale" : nrDetails.rrc_state.replaceAll("_", " ")}. Serving frequencies: {isStale || !nrDetails.available ? "unavailable" : nrDetails.serving_arfcns.join(", ") || "none reported"}.</p>
-        {nrDetails.configuration_detail_reported && <p>Secondary band, PCI and channel bandwidth come from a fresh NR configuration report matched to the current serving frequencies. Configured bandwidth does not measure instantaneous scheduling.</p>}
+        {nrDetails.configuration_detail_reported && <p>Secondary band, PCI and channel bandwidth come from the last NR configuration report, revalidated against the current SIM, serving cell and frequencies. Configured bandwidth does not measure instantaneous scheduling.</p>}
+        {nrDetails.configuration_detail_reported && nrDetails.configuration_age_seconds != null && <p>Configuration reported {nrDetails.configuration_age_seconds < 60 ? `${nrDetails.configuration_age_seconds}s` : `${Math.floor(nrDetails.configuration_age_seconds / 60)}m ${nrDetails.configuration_age_seconds % 60}s`} ago; serving context verified with this snapshot.</p>}
         {!nrDetails.activation_detail_reported && <p>Multiple serving frequencies while RRC connected indicate NR aggregation. Individual secondary activation, band, PCI, bandwidth and signal remain unreported where shown as a dash.</p>}
       </section>}
       {incompleteNr && !nrDetails && <p className="text-xs text-on-surface-variant">NR secondary-carrier detail is not yet verified by this Inseego reader. Only reported carriers are shown.</p>}

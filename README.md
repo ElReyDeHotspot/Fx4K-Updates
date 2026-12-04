@@ -2,7 +2,15 @@
 
 Signed OpenWrt package feed for enrolled deployments on the Inseego FX4210 with modem firmware 2.27.1 SVN 7.
 
-## Current update: 0.1.35+inseego.31-3
+## Current update: 0.1.35+inseego.32-1
+
+- Keeps secondary NR bands, PCI and configured bandwidth visible while fresh polls confirm the same SIM and serving context.
+- Clears retained configuration after cell/SIM/frequency changes, disconnects, query failures or polling gaps.
+- Shows the original report age and identifies retained values as configured channel bandwidth.
+
+See [CA cache handling and device validation](docs/RELEASE-32.md). Install through **System Settings > Software Update > Update CustomGUI**.
+
+## Previous update: 0.1.35+inseego.31-3
 
 - Adds **System Settings > Firmware OTA**, with ON/OFF and verified configuration status.
 - OFF redirects the default and carrier-specific firmware URLs to a closed local endpoint and disables automatic polling.

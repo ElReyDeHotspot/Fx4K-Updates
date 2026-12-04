@@ -1,12 +1,12 @@
 Package: qmanager-inseego
-Version: 0.1.35+inseego.31-3
+Version: 0.1.35+inseego.32-1
 Architecture: aarch64_cortex-a53
-Installed-Size: 6597019
+Installed-Size: 6618282
 Section: admin
 Priority: optional
 Maintainer: ElReyDeHotspot
 Description: Signed runtime updates for an enrolled Inseego FX4210 CustomGUI installation.
-Filename: qmanager-inseego_0.1.35+inseego.31-3_aarch64_cortex-a53.ipk
-Size: 6548044
-SHA256sum: cf694b9c2d96dc3b00fd6bfe5675b4e234b2de3936031b70a83796fcca1da3af
+Filename: qmanager-inseego_0.1.35+inseego.32-1_aarch64_cortex-a53.ipk
+Size: 6578273
+SHA256sum: 286b915559d4db6b54f1b58ff98be80da2184f384f64cc45147dccc1f86ee1a4
 

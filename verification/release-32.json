@@ -1,0 +1,65 @@
+{
+  "version": "0.1.35+inseego.32-1",
+  "runtime_sha256": "3d56d5c14f13374eb202192ced2f0bf87e2a549d433e1b7ecc5c0553df6d47b8",
+  "ipk_sha256": "286b915559d4db6b54f1b58ff98be80da2184f384f64cc45147dccc1f86ee1a4",
+  "validated_device": "FX4210, firmware 2.27.1 SVN 7",
+  "cause": "The 15-second report TTL erased unchanged NR configuration between indications.",
+  "cache_policy": {
+    "initial_report_max_age_seconds": 15,
+    "matching_poll_max_gap_seconds": 15,
+    "absolute_report_max_age_seconds": 86400,
+    "identity": "SIM slot and cached ICCID, primary cell identity/TAC/PCI/ARFCN, primary band/width, LTE anchor, exact serving-frequency set",
+    "report_timestamp_preserved": true,
+    "validation_timestamp_separate": true,
+    "clears_on": [
+      "SIM or serving-context change",
+      "RRC idle/disconnect",
+      "unavailable serving-frequency query",
+      "missing or malformed configuration update",
+      "polling gap",
+      "boot or clock reset"
+    ]
+  },
+  "tests_passed": [
+    "15 cache lifecycle sequence tests",
+    "6 NR configuration merge tests",
+    "shell-provider integration with fake QRTR and distinct SIM identity",
+    "existing NR CA fixture suite covering serving/neighbor separation, malformed/unsupported responses and traffic phases",
+    "16 frontend carrier-summary checks",
+    "production frontend build and TypeScript",
+    "package signature, checksum, source equality and predecessor checks",
+    "signed local opkg upgrade from .31-3 to .32-1"
+  ],
+  "connected_device": {
+    "candidate_duration_seconds": 154,
+    "candidate_samples": 38,
+    "max_retained_report_age_seconds": 38,
+    "candidate_all_samples_complete": true,
+    "reported_bands": [
+      "N25",
+      "N41",
+      "N41"
+    ],
+    "configured_bandwidths_mhz": [
+      20,
+      50,
+      50
+    ],
+    "total_configured_bandwidth_mhz": 120,
+    "installed_dashboard_passed": true,
+    "report_age_label_visible": true,
+    "installed_browser_samples": 7,
+    "secondary_signal_values_remain_unknown": true,
+    "idle_release_observed": "An initial browser check observed the modem release secondaries to a single NR carrier; this was correctly reflected instead of retaining inactive carriers. The repeated test used bounded cellular traffic.",
+    "cellular_download": {
+      "bytes": 8000000,
+      "http_status": 200
+    },
+    "ipv4_https_status": 200,
+    "ipv6_https_status": 200,
+    "physical_slot": 1,
+    "firmware_ota_off": true,
+    "kernel_boot_id_unchanged": true
+  },
+  "limitations": "Configured channel widths are not instantaneous scheduled bandwidth. Missing signals and secondary activation details remain unknown. A session/context change requires a fresh configuration indication before details return."
+}

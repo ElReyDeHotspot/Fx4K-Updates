@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { authFetch } from "@/lib/auth-fetch";
 
 type Carrier = { type: string; technology: string; band: string; earfcn: number | null; pci: number | null; bandwidth_mhz: number | null; rsrp: number | null };
-type Status = { network: { type: string; nr_ca_active: boolean | null; nr_ca_count: number; carrier_components: Carrier[]; total_bandwidth_mhz: number | null }; nr_carrier_aggregation?: {rrc_state: string; configuration_detail_reported?: boolean} };
+type Status = { network: { type: string; nr_ca_active: boolean | null; nr_ca_count: number; carrier_components: Carrier[]; total_bandwidth_mhz: number | null }; nr_carrier_aggregation?: {rrc_state: string; configuration_detail_reported?: boolean; configuration_age_seconds?: number | null} };
 export default function InseegoCarrierInfo() {
   const [status, setStatus] = useState<Status | null>(null);
   const [error, setError] = useState("");
@@ -42,6 +42,7 @@ export default function InseegoCarrierInfo() {
         </tr>)}</tbody>
       </table></div>
       <p className="text-sm text-muted-foreground">A dash means the modem did not report that value. NR CA reflects multiple serving frequencies while connected; individual secondary activation is unavailable. Reported secondary widths describe configured channels, not instantaneous scheduling.</p>
+      {status?.nr_carrier_aggregation?.configuration_detail_reported && <p className="text-xs text-muted-foreground">Last reported configuration, revalidated against the current SIM, serving cell and frequencies. Report age: {show(status.nr_carrier_aggregation.configuration_age_seconds," seconds")}.</p>}
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <a className="text-sm underline" href="/dashboard/">Open dashboard speedtest</a>
     </CardContent>

@@ -90,6 +90,9 @@ else
     serving_frequency_count:(if $nrFreqMatches then ($radio.nr_carriers.serving_arfcns|length) else null end),
     secondary_arfcns:(if $nrFreqMatches then [$radio.nr_carriers.serving_arfcns[]|select(.!=$nr.arfcn)] else [] end),
     activation_detail_reported:false,configuration_detail_reported:($radio.nr_configuration.available//false),
+    configuration_reported_at:($radio.nr_configuration.reported_at//null),
+    configuration_validated_at:($radio.nr_configuration.validated_at//null),
+    configuration_age_seconds:($radio.nr_configuration.report_age_seconds//null),
     bandwidth_basis:(if $radio.nr_configuration.available==true then "configured-serving-channels" else "reported-serving-channels" end),
     activity_basis:"rrc-connected-multiple-serving-frequencies",source:"qualcomm-nas-serving-frequencies"} |
   .nr.scs=(if .nr.state=="connected" then bandScs(.nr.band) else null end) |

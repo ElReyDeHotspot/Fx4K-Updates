@@ -8,11 +8,15 @@ def width($c):
 . as $radio |
 ($config // {}) as $c |
 (if ($c.timestamp|type)=="number" and ($c.cells|type)=="array" then
- $now >= $c.timestamp and $now-$c.timestamp <= 15 and ($c.cells|length)<=8 and
+ $now >= $c.timestamp and $now-$c.timestamp <= 86400 and
+ (($now-$c.timestamp <= 15) or
+  ($c.validation_basis=="matching-live-serving-context" and ($c.validated_at|type)=="number" and $now>=$c.validated_at and $now-$c.validated_at<=15)) and ($c.cells|length)<=8 and
  ([$c.cells[].arfcn]|unique|length)==($c.cells|length) and
  $radio.nr_cell != null and any($c.cells[];.arfcn==$radio.nr_cell.arfcn and .pci==$radio.nr_cell.pci)
  else false end) as $matches |
 .nr_configuration={available:$matches,reported_at:(if $matches then $c.timestamp else null end),
+  validated_at:(if $matches then ($c.validated_at//$c.timestamp) else null end),
+  report_age_seconds:(if $matches then $now-$c.timestamp else null end),
   cells:(if $matches then [$c.cells[] |
     ($enums[0].bands[.band_enum|tostring] // "") as $band |
     select(($band|startswith("N")) and .pci>=0 and .pci<=1007 and .arfcn>0) |

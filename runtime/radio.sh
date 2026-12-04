@@ -12,7 +12,8 @@ native_thermals() {
     done | jq -Rn '[inputs|split("\t")|{name:.[0],celsius:((.[1]|tonumber)/1000)}]'
 }
 native_radio_snapshot() {
-    local endpoint node port query result thermals vendor config
+    local endpoint node port query result thermals vendor config previous identity cache now mono boot active_slot modem_identity
+    active_slot=${1:-null};modem_identity=${2:-}
     [ -x "$QM_ROOT/bin/qmi-read" ] || return 1
     [ "$(sha256sum "$QM_ROOT/bin/qmi-read" | cut -d' ' -f1)" = "$(jq -r .sha256 "$QM_ROOT/qmi-read.json")" ] || return 1
     endpoint=$(qrtr-lookup 3 2>/dev/null | awk '$1==3 && $3==0{print $4,$5;exit}')
@@ -34,7 +35,19 @@ native_radio_snapshot() {
         --slurpfile ca "$QM_RUN/nas-ca.json" --slurpfile arfcn "$QM_RUN/nas-arfcn.json" --slurpfile nr_ca "$QM_RUN/nas-nr-ca.json" --slurpfile enums "$QM_ROOT/nas-enums.json" --argjson now "$(date +%s)" --argjson thermals "$thermals" \
         -f "$QM_ROOT/nas-decode.jq") || return 1
     config=$(jq -ce 'select(type=="object" and (.timestamp|type)=="number" and (.cells|type)=="array")' "$QM_RUN/nr-bwp.json" 2>/dev/null) || config=null
-    # Bad/stale cache cannot erase the ordinary serving-frequency snapshot.
+    previous=$(jq -ce 'select(.schema==1)' "$QM_RUN/nr-bwp-context.json" 2>/dev/null) || previous=null
+    identity=$modem_identity;[ -n "$identity" ] || identity='{}'
+    identity=$(printf '%s' "$identity" | jq -c --argjson slot "$active_slot" '{slot:$slot,iccid:(.iccid//"")}') || identity=null
+    now=$(date +%s);mono=$(cut -d. -f1 /proc/uptime);boot=$(cat /proc/sys/kernel/random/boot_id)
+    # Keep the original report timestamp. Only uninterrupted, identity-matching
+    # live polls can retain an older configuration; a new session needs a report.
+    cache=$(printf '%s' "$result" | jq --argjson config "$config" --argjson previous "$previous" \
+      --argjson identity "$identity" --argjson now "$now" --argjson mono "$mono" --arg boot "$boot" \
+      -f "$QM_ROOT/nr-bwp-cache.jq") || cache='{"effective":null}'
+    if printf '%s' "$cache" > "$QM_RUN/nr-bwp-context.new" && mv "$QM_RUN/nr-bwp-context.new" "$QM_RUN/nr-bwp-context.json";then
+        config=$(printf '%s' "$cache" | jq -c '.effective') || config=null
+    else config=null;fi
+    # Missing or invalid configuration cannot erase current serving frequencies.
     result=$(printf '%s' "$result" | jq --argjson config "$config" --argjson now "$(date +%s)" \
         --slurpfile enums "$QM_ROOT/nas-enums.json" -f "$QM_ROOT/nr-bwp-merge.jq") || return 1
     vendor='[]'
