@@ -2,7 +2,17 @@
 
 Signed OpenWrt package feed for enrolled deployments on the Inseego FX4210 with modem firmware 2.27.1 SVN 7.
 
-## Current update: 0.1.35+inseego.37-3
+## Current update: 0.1.35+inseego.38-6
+
+- Adds **Local Network > WAN Bonding** with optional Speedify installation, Router License activation, connection controls, mode and WAN priorities.
+- Embeds Speedify’s official graphical dashboard, with equal-width cards and aligned controls across desktop and mobile.
+- Keeps Speedify in a private network namespace; uses owned forwarding/NAT and LAN IPv4 policy rules while preserving native WAN routing and mangle rules.
+- Fixes recorder hooks so they return to the native startup/shutdown dispatcher; restores normal later-service startup and OTA protection.
+- Downloads the pinned vendor client and official GUI directly instead of bundling proprietary binaries or replacing the router's web server.
+
+See [Speedify setup, scope and validation](docs/RELEASE-38.md). Activation requires a Speedify Router License; IPv6 remains native.
+
+## Previous update: 0.1.35+inseego.37-3
 
 - Adds continuous Smart SQM with independent upload/download control, configurable rate floors and active cellular interface following.
 - Adds an independent persistent reboot recorder and downloadable reports under System.

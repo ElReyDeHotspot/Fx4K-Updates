@@ -117,6 +117,7 @@ const navLocalNetwork: NavItem[] = [
       { t_key: "custom_dns", url: "/local-network/custom-dns" },
     ],
   },
+  { t_key: "wan_bonding", url: "/local-network/wan-bonding", icon: "hub" },
 ];
 
 // The Watchdog row's live status is injected at render (AppSidebar), so the
@@ -298,6 +299,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     {t_key:"ttl_mtu_settings",url:"/local-network/ttl-settings",icon:"tune"},
     {t_key:"traffic_engine",url:"/local-network/traffic-engine",icon:"speed"},
     {t_key:"sqm",url:"/local-network/sqm",icon:"speed"},
+      {t_key:"wan_bonding",url:"/local-network/wan-bonding",icon:"hub"},
   ] },
   { groupKey: "monitoring", items: [{t_key:"tailscale",url:"/monitoring/tailscale",icon:"vpn_lock"},{t_key:"zerotier",url:"/monitoring/zerotier",icon:"hub"}] },
   { groupKey: "system", items: [

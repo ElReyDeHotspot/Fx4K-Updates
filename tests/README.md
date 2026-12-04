@@ -13,3 +13,5 @@ Firmware OTA URL control: `ESIM_CGI_BASE=/path/to/baseline/lib/cgi_base.sh pytho
 NR cache retention: run `python3 tests/test_nr_bwp_cache.py`, `python3 tests/test_nr_bwp_shell.py`, `python3 tests/test_nr_bwp.py` and `python3 tests/test_nr_ca.py` on Linux with jq. Tests exercise unchanged-report retention, changes in SIM/cell/frequencies/bandwidth, idle/reconnect, missing and malformed reports, monotonic/wall clock resets, query failures, validation expiry and real shell argument flow.
 
 ZeroTier: `ESIM_CGI_BASE=/path/to/baseline/lib/cgi_base.sh python3 tests/test_zerotier.py` runs 16 isolated client/API/service/firewall tests without joining real networks. The source archive and bundled client hashes are also checked by `tests/test_package.py`.
+
+Speedify GUI gateway: run `go test -mod=vendor ./...` and `go test -race -mod=vendor ./...` in `tools/speedify-web`. These check session/origin rejection, compressed and plain asset serving, traversal, managed connection hooks, unsupported settings, websocket forwarding and auth revocation. Vendor assets stay out of the source and signed package.

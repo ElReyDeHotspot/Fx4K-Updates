@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "version": "17.3.0-12956",
+  "architecture": "aarch64_cortex-a53",
+  "url": "https://downloads.speedify.com/speedify_aarch64_cortex-a53.ipk",
+  "sha256": "015b2b91c7156551c0645888dff03399cb22e6c77954aed8d973e6915409e975",
+  "daemon_sha256": "9717291aff030adb3f5c7c12a20f0f1340653aa22d11716d5111d05d3e8aeec1",
+  "cli_sha256": "6d96e0345bb45644cf33bd8984dfce4c52ba3ea29e52cdde18c976e0a3485478",
+  "license": "Proprietary; downloaded directly from vendor, not bundled",
+  "source": "https://support.speedify.com/article/922-manually-installing-on-openwrt",
+  "gui_url": "https://downloads.speedify.com/luci-app-speedify_all.ipk",
+  "gui_sha256": "b522bf8ba5246a7afac77a39ba0db5243a012f7638ee9f0f54ed9fcd5692dc73"
+}

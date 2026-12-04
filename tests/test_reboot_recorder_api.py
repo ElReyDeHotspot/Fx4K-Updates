@@ -29,4 +29,11 @@ class RecorderAPI(unittest.TestCase):
    (self.root/'recorder/heartbeat.json').write_text(json.dumps({'utc':int(time.time())-age,'power':{'battery_installed':present,'battery_percent':percent}}))
    r=subprocess.run(['sh',str(self.root/'battery.sh')],env=os.environ|{'REQUEST_METHOD':'GET','TEST_AUTH':auth},capture_output=True,text=True,timeout=10);v=json.loads(r.stdout[r.stdout.index('{'):]);self.assertEqual(v.get('percentage'),want)
    if auth=='1':self.assertEqual(v['installed'],present if age==0 else None)
+ def test_sourced_startup_and_shutdown_hooks_return_to_dispatcher(self):
+  (self.root/'recorder/engine.sh').write_text('#!/bin/sh\nprintf "child:%s\\n" "$1"\nexit 0\n')
+  for mode in ['bootstrap','shutdown']:
+   p=self.root/('hook-'+mode);code=f'. "{self.root}/reboot-recorder-native.sh";rr_hook "{p}" {mode};. "{p}";printf "dispatcher-continued\\n"'
+   r=subprocess.run(['sh','-c',code],capture_output=True,text=True);self.assertEqual(r.returncode,0,r.stderr);self.assertIn('child:'+mode,r.stdout);self.assertIn('dispatcher-continued',r.stdout)
+   code=f'while IFS= read -r command;do eval "$command";done < "{p}";printf "native-dispatcher-continued\\n"'
+   r=subprocess.run(['sh','-c',code],capture_output=True,text=True);self.assertEqual(r.returncode,0,r.stderr);self.assertIn('child:'+mode,r.stdout);self.assertIn('native-dispatcher-continued',r.stdout)
 if __name__=='__main__':unittest.main()

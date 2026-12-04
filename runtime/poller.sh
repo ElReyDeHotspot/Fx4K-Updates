@@ -8,11 +8,15 @@ flock -n 9 || { [ "$run_once" != --once ] || exit 1; exit 0; }
 old_total=0; old_idle=0; cycle=0; slot=null
 while :; do
     next_slot=$(ubus -t 3 call sysinterface.sim get_active_slot '{}' 2>/dev/null | jq -er '.slot|select(.==1 or .==2)') || next_slot=null
+    # This vendor jq can exit successfully on an empty input stream.
+    # A starting/unavailable SIM service must not produce an empty --argjson.
+    case "$next_slot" in 1|2) ;;*) next_slot=null;;esac
     if [ "$next_slot" != "$slot" ]; then cycle=0; fi
     slot=$next_slot
     if [ "$cycle" -eq 0 ]; then
         native_fields get_info > "$QM_RUN/info.new" && mv "$QM_RUN/info.new" "$QM_RUN/info.json" || true
         identity=$(ubus -t 3 call sysinterface.sim.slot get_all_slots_info '{}' 2>/dev/null | jq -c --argjson slot "$slot" '[.slots_info[]?|select(.slot==$slot and .sim_status==1 and .card_state==2)]|if length==1 then .[0]|{imsi,iccid,mdn} else {imsi:"",iccid:"",mdn:""} end') || identity='{"imsi":"","iccid":"","mdn":""}'
+        [ -n "$identity" ] || identity='{"imsi":"","iccid":"","mdn":""}'
         if [ -f "$QM_RUN/info.json" ]; then
             jq --argjson identity "$identity" '.+$identity' "$QM_RUN/info.json" > "$QM_RUN/info.new" && mv "$QM_RUN/info.new" "$QM_RUN/info.json" || true
         fi

@@ -35,4 +35,7 @@ class Recorder(unittest.TestCase):
  def test_supervisor_restart_policy_uses_native_string_array(self):
   r=self.run_engine('ubus(){ printf "%s" "$4" > "$rr_base/procd.json"; };rr_bootstrap');self.assertEqual(r.returncode,0,r.stderr)
   spec=json.loads((self.home/'procd.json').read_text());self.assertEqual(spec['instances']['events']['respawn'],['3600','5','3']);self.assertEqual(spec['instances']['snapshots']['respawn'],['3600','5','3'])
+ def test_own_audit_paths_are_not_mistaken_for_reboot_events(self):
+  self.assertNotEqual(self.run_engine('rr_relevant \'audit: logread writing /data/qmi-reboot-recorder/event-stream.fifo\'').returncode,0)
+  self.assertEqual(self.run_engine('rr_relevant \'watchdog expired; requesting reboot\'').returncode,0)
 if __name__=='__main__':unittest.main()

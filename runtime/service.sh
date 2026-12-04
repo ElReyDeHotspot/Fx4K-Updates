@@ -75,6 +75,19 @@ start|bind)
             net_spawn qmi-zerotier-monitor "$command" || true
         fi
     fi
+    if [ -f "$QM_ROOT/speedify-native.sh" ] && [ -f "$QM_ROOT/config/speedify.json" ];then
+        . "$QM_ROOT/speedify-native.sh"
+        if { [ "$1" = start ] && jq -e '.boot_enabled==true' "$sp_config" >/dev/null; } || { [ "$1" = bind ] && sp_running; };then
+            . "$QM_ROOT/network.sh"
+            command=$(jq -cn --arg root "$QM_ROOT" '["/bin/sh",$root+"/speedify-resume.sh"]')
+            net_spawn qmi-speedify-resume "$command" || true
+        fi
+    fi
+    if [ -f "$QM_ROOT/speedify-web-native.sh" ];then
+        . "$QM_ROOT/speedify-native.sh"
+        . "$QM_ROOT/speedify-web-native.sh"
+        if sp_gui_installed;then spweb_bind > "$QM_RUN/speedify-web-bind.log" 2>&1 || true;fi
+    fi
     if [ -f "$QM_ROOT/sqm-native.sh" ] && [ -f "$QM_ROOT/config/sqm.json" ] && jq -e '.enabled==true' "$QM_ROOT/config/sqm.json" >/dev/null;then
         if [ "$1" = bind ] || jq -e '.boot==true' "$QM_ROOT/config/sqm.json" >/dev/null;then
             . "$QM_ROOT/network.sh"

@@ -8,7 +8,9 @@ rr_hook(){
         [ ! -L "$path" ] && grep -qx '# QMI-REBOOT-RECORDER-1' "$path" || return 1
     fi
     [ ! -e "$path.new" ] && [ ! -L "$path.new" ] || return 1
-    printf '%s\n' '#!/bin/sh' '# QMI-REBOOT-RECORDER-1' "exec /bin/sh $rr_root/engine.sh $mode" > "$path.new" && chmod 755 "$path.new" && mv "$path.new" "$path"
+    # Vendor run-level snippets may be sourced into their dispatcher. An exec
+    # here would replace it and skip the rest of startup/shutdown.
+    printf '%s\n' '#!/bin/sh' '# QMI-REBOOT-RECORDER-1' "/bin/sh $rr_root/engine.sh $mode" > "$path.new" && chmod 755 "$path.new" && mv "$path.new" "$path"
 }
 rr_install(){
     local path
@@ -32,7 +34,7 @@ rr_status(){
     if rr_owned;then
         installed=true
         heartbeat=$(jq -c . "$rr_root/heartbeat.json" 2>/dev/null) || heartbeat=null
-        boots=$(for path in "$rr_root"/boots/*/boot.json;do [ ! -f "$path" ] || [ -L "$path" ] || cat "$path";done | jq -s 'sort_by(.observed_at_utc)|reverse') || boots='[]'
+        boots=$(for path in "$rr_root"/boots/*/boot.json;do [ ! -f "$path" ] || [ -L "$path" ] || cat "$path";done | jq -s --arg boot "$(jq -r '.boot_id//empty' "$rr_root/heartbeat.json" 2>/dev/null)" 'sort_by([(.boot_id==$boot),.observed_at_utc])|reverse') || boots='[]'
         events=$(tail -n 60 "$rr_root/events.jsonl" 2>/dev/null | jq -s .) || events='[]'
     fi
     service=$(ubus call service list '{"name":"qmi-reboot-recorder"}' 2>/dev/null) || service='{}'

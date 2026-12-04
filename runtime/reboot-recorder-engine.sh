@@ -95,6 +95,12 @@ rr_boot(){
     rr_seed_heartbeat
     sync
 }
+rr_relevant(){
+    # Ignore audit messages about our own files; the directory name contains
+    # "reboot" and would otherwise be mistaken for a native restart event.
+    case "$1" in *'/qmi-reboot-recorder/'*) return 1;;esac
+    printf '%s\n' "$1" | grep -Eiq 'watchdog.*(fail|expir|timeout|reset|reboot|unresponsive)|kernel panic|out of memory|oom-kill|thermal.*(critical|shutdown)|reboot|shutting down|power.?off|reset.reason|restart.reason|pon.reason|Battery Capacity|battery.*(absent|removed|detect)|charger.*(connect|disconnect)'
+}
 rr_bootstrap(){
     rr_valid || return 1
     rr_boot || return 1
@@ -122,7 +128,7 @@ events)
     trap 'kill "$reader" 2>/dev/null || true;wait "$reader" 2>/dev/null || true;rm -f "$fifo";exit' INT TERM EXIT
     logread -f > "$fifo" 2>/dev/null 9>&- & reader=$!
     while IFS= read -r line;do
-        if printf '%s\n' "$line" | grep -Eiq 'watchdog.*(fail|expir|timeout|reset|reboot|unresponsive)|kernel panic|out of memory|oom-kill|thermal.*(critical|shutdown)|reboot|shutting down|power.?off|reset.reason|restart.reason|pon.reason|Battery Capacity|battery.*(absent|removed|detect)|charger.*(connect|disconnect)';then rr_event native_event "$line";fi
+        if rr_relevant "$line";then rr_event native_event "$line";fi
     done < "$fifo";;
 shutdown) rr_event shutdown_hook "An orderly shutdown hook was invoked; this is evidence of a requested shutdown path, not its initiator.";sync;;
 stop) rr_event recorder_stop_requested 'Recorder service stop requested.';ubus call service delete '{"name":"qmi-reboot-recorder"}' >/dev/null 2>&1;;
