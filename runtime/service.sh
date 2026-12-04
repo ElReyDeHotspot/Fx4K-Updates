@@ -19,10 +19,22 @@ start|bind)
         jq -e '.marker=="QMI-INSEEGO-1" and .qmanager==80 and .stock_entry==8080' "$QM_ROOT/config/web-ports.json" >/dev/null
         port=80
     fi
-    spec=$(jq -n --arg port "$port" --arg root "$QM_ROOT" --arg bind "$address:$port" --arg tail "$tail_address" --argjson zero "$zt_addresses" '{name:"qmanager-inseego",instances:{
+    ssh_instances='{}'
+    if [ -f "$QM_ROOT/ssh-web-native.sh" ];then
+        . "$QM_ROOT/ssh-web-native.sh"
+        if sshgw_capable;then
+            ssh_ifaces=$(jq -cn --arg tail "$tail_address" --argjson zero "$zt_addresses" '["br-lan"]+(if $tail!="" then ["qmi-ts0"] else [] end)+[$zero[].interface|select(type=="string")]|unique')
+            if sshgw_rules "$ssh_ifaces";then
+                ssh_command=$(jq -cn --arg bin "$QM_ROOT/bin/ssh-web" --arg target "$address:$(sshgw_ssh_port)" --arg origin "$port" --arg lan "$address" --arg tail "$tail_address" --argjson zero "$zt_addresses" --argjson gateway "$sshgw_port" \
+                  '[$bin,"-target",$target,"-origin-port",$origin,"-listen",("127.0.0.1:"+($gateway|tostring)),"-listen",($lan+":"+($gateway|tostring))]+(if $tail!="" then ["-listen",($tail+":"+($gateway|tostring))] else [] end)+[$zero[]|"-listen",((if .family=="inet6" then "["+.address+"]" else .address end)+":"+($gateway|tostring))]')
+                ssh_instances=$(jq -cn --argjson command "$ssh_command" '{sshweb:{command:$command,env:{GOMEMLIMIT:"32MiB",GOMAXPROCS:"1"},respawn:[3600,5,3],stdout:false,stderr:false}}')
+            fi
+        fi
+    fi
+    spec=$(jq -n --arg port "$port" --arg root "$QM_ROOT" --arg bind "$address:$port" --arg tail "$tail_address" --argjson zero "$zt_addresses" --argjson ssh "$ssh_instances" '{name:"qmanager-inseego",instances:({
       web:{command:(["/usr/sbin/uhttpd","-f","-h",($root+"/www"),"-r","QManager for Inseego","-x","/cgi-bin","-p",$bind,"-p",("127.0.0.1:"+$port),"-t","120","-T","90","-n","10","-N","100"] + (if $tail!="" then ["-p",$tail+":"+$port] else [] end) + [$zero[]|"-p",((if .family=="inet6" then "["+.address+"]" else .address end)+":"+$port)]),respawn:[3600,5,3],stdout:false,stderr:true},
       native:{command:["/bin/sh",($root+"/poller.sh")],respawn:[3600,5,3],stdout:false,stderr:true}
-    }}')
+    }+$ssh)}')
     ubus call service set "$spec"
     if [ "$1" = start ] && [ -f "$QM_ROOT/config/ttl.json" ] && jq -e '.persistent==true' "$QM_ROOT/config/ttl.json" >/dev/null; then
         ttl=$(jq -r .ttl "$QM_ROOT/config/ttl.json"); hl=$(jq -r .hl "$QM_ROOT/config/ttl.json")

@@ -11,3 +11,6 @@ setup/fx4k-update text eol=lf
 feed/* binary
 workstation/*.cmd text eol=crlf
 runtime/www/tools/*.zip binary
+
+# Vendored Go source and module hashes must be stable on Windows checkouts.
+tools/ssh-web/** text eol=lf

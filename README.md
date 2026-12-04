@@ -2,7 +2,16 @@
 
 Signed OpenWrt package feed for enrolled deployments on the Inseego FX4210 with modem firmware 2.27.1 SVN 7.
 
-## Current update: 0.1.35+inseego.33-3
+## Current update: 0.1.35+inseego.34-2
+
+- Adds **SSH Terminal** immediately beneath **AT Terminal**.
+- Provides an interactive root SSH terminal with resizing, Ctrl+C and disconnect controls.
+- Uses the existing router SSH password, verified native host keys and QManager session authentication.
+- Includes the ARM64 gateway, offline terminal renderer, sources and license notices.
+
+See [SSH Terminal and validation](docs/RELEASE-34.md). Install through **System Settings > Software Update > Update CustomGUI**.
+
+## Previous update: 0.1.35+inseego.33-3
 
 - Adds **Monitoring > ZeroTier** directly beneath Tailscale.
 - Provides an optional **Install and start ZeroTier** button, start/stop, startup preference, network join/leave, permissions and peer status.
