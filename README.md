@@ -2,7 +2,15 @@
 
 Signed OpenWrt package feed for enrolled deployments on the Inseego FX4210 with modem firmware 2.27.1 SVN 7.
 
-## Current update: 0.1.35+inseego.35-4
+## Current update: 0.1.35+inseego.36-1
+
+- Adds **Smart Tune** to SQM: capacity measurement, automatic rate trials and repeated grade verification.
+- Targets A+ and favors faster profiles within the best repeated grade; saves a verified profile or restores the previous settings.
+- Provides progress, cancellation, persistent results and manual override. Calibration runs only on demand.
+
+See [Smart Tune behavior and verification](docs/RELEASE-36.md). Cellular conditions and IPA forwarding paths still require client-side validation.
+
+## Previous update: 0.1.35+inseego.35-4
 
 - Adds **Local Network > SQM** with HTB + FQ-CoDel, explicit WAN selection, rate limits, startup preference and queue counters.
 - Adds a confirmed **Test bufferbloat** action with idle/loaded latency, throughput, indicative grade and before/after results.

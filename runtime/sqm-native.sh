@@ -109,7 +109,7 @@ sqm_reconcile(){
     sqm_attach "$dev" "$upload" "$download"
 }
 sqm_status(){
-    local cfg devices ready=false supported=false up='[]' down='[]' status=off note='' test=null before=null after=null
+    local cfg devices ready=false supported=false up='[]' down='[]' status=off note='' test=null before=null after=null smart=null
     cfg=$(sqm_read_config) || { cgi_error sqm_config 'Saved SQM settings are invalid.';return; }
     devices=$(sqm_devices) || devices='[]'
     sqm_capable && supported=true
@@ -123,6 +123,7 @@ sqm_status(){
     test=$(cat "$QM_RUN/sqm-test.json" 2>/dev/null) || test=null
     before=$(cat "$QM_RUN/sqm-test-before.json" 2>/dev/null) || before=null
     after=$(cat "$QM_RUN/sqm-test-after.json" 2>/dev/null) || after=null
-    jq -n --argjson test "$test" --argjson before "$before" --argjson after "$after" --argjson config "$cfg" --argjson devices "$devices" --argjson ready "$ready" --argjson supported "$supported" --arg status "$status" --arg note "$note" --argjson up "$up" --argjson down "$down" \
-      '{success:true,bufferbloat:$test,comparison:{before:$before,after:$after},config:$config,devices:$devices,supported:$supported,active:$ready,status:$status,note:$note,upload:$up,download:$down,cake_available:false,ipa:"Qualcomm IPA is present. Hardware-accelerated traffic may bypass software queues; validate client throughput before relying on SQM."}'
+    smart=$(cat "$QM_RUN/sqm-smart.json" 2>/dev/null) || smart=$(cat "$QM_ROOT/state/sqm-smart-result.json" 2>/dev/null) || smart=null
+    jq -n --argjson smart "$smart" --argjson test "$test" --argjson before "$before" --argjson after "$after" --argjson config "$cfg" --argjson devices "$devices" --argjson ready "$ready" --argjson supported "$supported" --arg status "$status" --arg note "$note" --argjson up "$up" --argjson down "$down" \
+      '{success:true,smart:$smart,bufferbloat:$test,comparison:{before:$before,after:$after},config:$config,devices:$devices,supported:$supported,active:$ready,status:$status,note:$note,upload:$up,download:$down,cake_available:false,ipa:"Qualcomm IPA is present. Hardware-accelerated traffic may bypass software queues; validate client throughput before relying on SQM."}'
 }

@@ -18,14 +18,20 @@ trap 'exit 1' INT TERM
 fail(){ finished=true;write_state error failed "$1";exit 1; }
 exec 9>"$QM_RUN/sqm-test.lock";flock -n 9 || exit 1
 test_lock(){ local fd=$1 n=0;until flock -n "$fd";do n=$((n+1));[ "$n" -lt 30 ] || return 1;sleep 0.1;done; }
-exec 8>"$QM_RUN/deploy.lock";test_lock 8 || fail 'A QManager update is running.'
-exec 7>"$QM_RUN/network-write.lock";test_lock 7 || fail 'A network or SIM operation is running.'
+if [ "${QMI_SQM_INTERNAL:-}" != smart ];then
+    exec 8>"$QM_RUN/deploy.lock";test_lock 8 || fail 'A QManager update is running.'
+    exec 7>"$QM_RUN/network-write.lock";test_lock 7 || fail 'A network or SIM operation is running.'
+fi
 dev=$(jq -er '.device|select(type=="string")' "$QM_RUN/sqm-test-request.json") || fail 'Missing test interface.'
 sqm_device_valid "$dev" || fail 'Invalid test interface.'
 ip -j link show dev "$dev" | jq -e '.[0].flags|index("UP")!=null' >/dev/null || fail 'The selected WAN is down.'
 for c in iperf3 ping;do command -v "$c" >/dev/null || fail 'The router is missing a required test tool.';done
 mkdir -p "$scratch" || fail 'Could not create the test workspace.'
 config=$(sqm_read_config) || fail 'Saved SQM settings are invalid.'
+if [ "${QMI_SQM_INTERNAL:-}" = smart ];then
+    sqm_valid_config "$QMI_SQM_CONFIG_FILE" || fail 'Invalid internal trial configuration.'
+    config=$(cat "$QMI_SQM_CONFIG_FILE")
+fi
 active=false
 if sqm_ready && [ "$(jq -r .device "$sqm_owned")" = "$dev" ];then active=true;fi
 started=$(date +%s)
@@ -43,22 +49,30 @@ base=$(( $(date +%s) % 10 ))
 for direction in download upload;do
     [ "$direction" != upload ] || base=$(((base+5)%10))
     write_state running "$direction" "Measuring latency during $direction. This uses Internet data."
-    bytes=256M;[ "$direction" != upload ] || bytes=64M
+    bytes=268435456;stat=rx_bytes
+    if [ "$direction" = upload ];then bytes=67108864;stat=tx_bytes;fi
     attempt=0;ok=false
     while [ "$attempt" -lt 10 ];do
         port=$((5200+(base+attempt)%10));attempt=$((attempt+1))
         ping -n -I "$dev" -i 0.2 -c 100 -W 1 -w 16 1.1.1.1 > "$scratch/$direction-ping.txt" 2>&1 &
         ping_pid=$!
+        start_bytes=$(cat "/sys/class/net/$dev/statistics/$stat" 2>/dev/null) || start_bytes=0
         if [ "$direction" = download ];then
-            iperf3 -4 --bind-dev "$dev" -c ping.online.net -p "$port" --connect-timeout 3000 -n "$bytes" -R -J > "$scratch/$direction-load.json" 2>/dev/null &
+            iperf3 -4 --bind-dev "$dev" -c ping.online.net -p "$port" --connect-timeout 3000 -t 8 -R -J > "$scratch/$direction-load.json" 2>/dev/null &
         else
-            iperf3 -4 --bind-dev "$dev" -c ping.online.net -p "$port" --connect-timeout 3000 -n "$bytes" -J > "$scratch/$direction-load.json" 2>/dev/null &
+            iperf3 -4 --bind-dev "$dev" -c ping.online.net -p "$port" --connect-timeout 3000 -t 8 -J > "$scratch/$direction-load.json" 2>/dev/null &
         fi
         load_pid=$!
-        (exec 7>&- 8>&- 9>&-;sleep 12;kill -INT "$load_pid" 2>/dev/null || true;sleep 2;kill -KILL "$load_pid" 2>/dev/null || true) </dev/null >/dev/null 2>&1 &
+        (exec 7>&- 8>&- 9>&-;n=0
+            while [ "$n" -lt 60 ];do
+                sleep 0.2;n=$((n+1))
+                current_bytes=$(cat "/sys/class/net/$dev/statistics/$stat" 2>/dev/null) || current_bytes=$start_bytes
+                [ "$((current_bytes-start_bytes))" -lt "$bytes" ] || break
+            done
+            kill -INT "$load_pid" 2>/dev/null || true;sleep 2;kill -KILL "$load_pid" 2>/dev/null || true) </dev/null >/dev/null 2>&1 &
         watch_pid=$!
         wait "$load_pid" 2>/dev/null || true;load_pid=''
-        kill "$watch_pid" 2>/dev/null || true;wait "$watch_pid" 2>/dev/null || true;watch_pid='' 
+        kill "$watch_pid" 2>/dev/null || true;wait "$watch_pid" 2>/dev/null || true;watch_pid=''
         kill -INT "$ping_pid" 2>/dev/null || true;wait "$ping_pid" 2>/dev/null || true;ping_pid=''
         if jq -e '((.end.sum_received|select(.bytes>0))//.end.sum_sent//{}).bytes>100000' "$scratch/$direction-load.json" >/dev/null 2>&1;then ok=true;break;fi
         # Busy/connect failures sent no useful load; try another published port.
@@ -78,5 +92,7 @@ jq -n --arg dev "$dev" --argjson config "$config" --argjson active "$active" --a
     grade:(if $valid|not then null elif $worst<5 then "A+" elif $worst<30 then "A" elif $worst<60 then "B" elif $worst<200 then "C" elif $worst<400 then "D" else "F" end),
     message:(if $valid then "Indicative router-originated ICMP/iPerf result, not a Waveform certification or proof of shaping every accelerated client flow." else "Load was too brief or packet loss exceeded ten percent. No grade assigned." end)}' > "$state.new" || fail 'Could not calculate test results.'
 mv "$state.new" "$state" || fail 'Could not save test results.'
-case "$active" in true) cp "$state" "$QM_RUN/sqm-test-after.json";;false) cp "$state" "$QM_RUN/sqm-test-before.json";;esac
+if [ "${QMI_SQM_INTERNAL:-}" != smart ];then
+    case "$active" in true) cp "$state" "$QM_RUN/sqm-test-after.json";;false) cp "$state" "$QM_RUN/sqm-test-before.json";;esac
+fi
 finished=true
