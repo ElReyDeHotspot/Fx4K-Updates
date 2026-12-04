@@ -2,7 +2,16 @@
 
 Signed OpenWrt package feed for enrolled deployments on the Inseego FX4210 with modem firmware 2.27.1 SVN 7.
 
-## Current update: 0.1.35+inseego.34-2
+## Current update: 0.1.35+inseego.35-4
+
+- Adds **Local Network > SQM** with HTB + FQ-CoDel, explicit WAN selection, rate limits, startup preference and queue counters.
+- Adds a confirmed **Test bufferbloat** action with idle/loaded latency, throughput, indicative grade and before/after results.
+- Preserves native modem queues and existing TTL/HL, Traffic Engine and IPA settings; remains off until explicitly applied.
+- Includes a detailed [FX4200 hardware specification sheet and diagrams](docs/FX4200-SPECIFICATIONS.md).
+
+See [SQM controls, pre/post measurements and limitations](docs/RELEASE-35.md). The connected cellular test improved from indicative C to A at conservative 10/2 Mbit/s limits; this is not a client-side Waveform certification.
+
+## Previous update: 0.1.35+inseego.34-2
 
 - Adds **SSH Terminal** immediately beneath **AT Terminal**.
 - Provides an interactive root SSH terminal with resizing, Ctrl+C and disconnect controls.

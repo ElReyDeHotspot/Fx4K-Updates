@@ -1,0 +1,279 @@
+{
+  "version": "0.1.35+inseego.35-4",
+  "runtime_sha256": "5fa815d14e8c0f3e5e160edac310a7e5c598938c82cae8908b796a57057a57b4",
+  "ipk_sha256": "40b65f9720f7fc780a872c51618d5644e2602c8b500685714cbca819f83051e0",
+  "checks_passed": [
+    "14 isolated request, locking, grading, incomplete/failure and WAN-classification tests",
+    "5 SSH adapter regression tests",
+    "16 ZeroTier integration regression tests",
+    "production Next.js build and TypeScript",
+    "browser fixtures: sidebar, limits, confirmation/cancel, apply/disable, test action and results, visible API errors",
+    "signed package index hashes, sources, modes, UI route and predecessor checks",
+    "final .35-4 installed browser: Apply 10/2 Mbit/s, complete cellular bufferbloat test with A grade, counters, Disable native-qdisc restoration, reapply, OTA off, stable boot ID and mangle rules"
+  ],
+  "device_namespace_tests": {
+    "ipv4_upload_mbps": 4.633,
+    "ipv4_download_mbps": 8.596,
+    "ipv6_upload_mbps": 4.714,
+    "ipv6_download_mbps": 8.386,
+    "configured_mbps": {
+      "upload": 5,
+      "download": 9
+    },
+    "foreign_hook_refusal": true,
+    "repeat_activation_and_cleanup": true
+  },
+  "pre_sqm": {
+    "status": "complete",
+    "device": "rmnet_data1",
+    "config": {
+      "schema": 1,
+      "enabled": false,
+      "boot": false,
+      "device": "rmnet_data1",
+      "upload_kbps": 10000,
+      "download_kbps": 50000
+    },
+    "sqm_active": false,
+    "started_at": 1796396390,
+    "finished_at": 1796396420,
+    "idle": {
+      "samples": 25,
+      "sent": 25,
+      "loss_pct": 0,
+      "mean_ms": 58.3064,
+      "p50_ms": 58.689,
+      "p95_ms": 71.944
+    },
+    "download": {
+      "latency": {
+        "samples": 60,
+        "sent": 60,
+        "loss_pct": 0,
+        "mean_ms": 69.6269,
+        "p50_ms": 65.469,
+        "p95_ms": 127.15
+      },
+      "mbps": 132.71571332366432,
+      "seconds": 11.306214,
+      "bytes": 187564032
+    },
+    "upload": {
+      "latency": {
+        "samples": 58,
+        "sent": 60,
+        "loss_pct": 3.3333333333333326,
+        "mean_ms": 144.75244827586204,
+        "p50_ms": 45.659,
+        "p95_ms": 711.283
+      },
+      "mbps": 4.1186897242059795,
+      "seconds": 11.201947,
+      "bytes": 5767168
+    },
+    "download_added_ms": 11.32050000000001,
+    "upload_added_ms": 86.44604827586204,
+    "worst_added_ms": 86.44604827586204,
+    "grade": "C",
+    "message": "Indicative router-originated ICMP/iPerf result, not a Waveform certification or proof of shaping every accelerated client flow."
+  },
+  "post_sqm": {
+    "status": "complete",
+    "device": "rmnet_data1",
+    "config": {
+      "schema": 1,
+      "enabled": true,
+      "boot": false,
+      "device": "rmnet_data1",
+      "upload_kbps": 2000,
+      "download_kbps": 10000
+    },
+    "sqm_active": true,
+    "started_at": 1796397440,
+    "finished_at": 1796397472,
+    "idle": {
+      "samples": 25,
+      "sent": 25,
+      "loss_pct": 0,
+      "mean_ms": 48.25255999999999,
+      "p50_ms": 47.348,
+      "p95_ms": 59.323
+    },
+    "download": {
+      "latency": {
+        "samples": 60,
+        "sent": 60,
+        "loss_pct": 0,
+        "mean_ms": 60.64395000000001,
+        "p50_ms": 49.412,
+        "p95_ms": 129.661
+      },
+      "mbps": 8.911194611603792,
+      "seconds": 11.296274,
+      "bytes": 12582912
+    },
+    "upload": {
+      "latency": {
+        "samples": 59,
+        "sent": 60,
+        "loss_pct": 1.6666666666666718,
+        "mean_ms": 72.55315254237286,
+        "p50_ms": 42.572,
+        "p95_ms": 231.343
+      },
+      "mbps": 2.220325677099959,
+      "seconds": 11.334294,
+      "bytes": 3145728
+    },
+    "download_added_ms": 12.391390000000023,
+    "upload_added_ms": 24.30059254237287,
+    "worst_added_ms": 24.30059254237287,
+    "grade": "A",
+    "message": "Indicative router-originated ICMP/iPerf result, not a Waveform certification or proof of shaping every accelerated client flow."
+  },
+  "forwarded_usb_client_test": {
+    "download_mbps": 8.99945238353151,
+    "download_limit_mbps": 10,
+    "upload_verified": false,
+    "interruption": "ADB transport disappeared during the upload check; workstation ADB server restart restored access. Kernel boot ID remained unchanged; temporary test routing and queues were removed."
+  },
+  "limitations": [
+    "Indicative router-originated ICMP/iPerf grade, not a Waveform browser certification.",
+    "Full client upload coverage through IPA remains unverified.",
+    "Static 10/2 Mbit/s tuning trades peak throughput for low measured delay; cellular conditions vary.",
+    "Existing modem root queues and acceleration settings are retained; native CAKE is unavailable."
+  ],
+  "earlier_post_sqm": {
+    "status": "complete",
+    "device": "rmnet_data1",
+    "config": {
+      "schema": 1,
+      "enabled": true,
+      "boot": false,
+      "device": "rmnet_data1",
+      "upload_kbps": 2000,
+      "download_kbps": 10000
+    },
+    "sqm_active": true,
+    "started_at": 1796396534,
+    "finished_at": 1796396563,
+    "idle": {
+      "samples": 25,
+      "sent": 25,
+      "loss_pct": 0,
+      "mean_ms": 60.30040000000001,
+      "p50_ms": 59.583,
+      "p95_ms": 69.497
+    },
+    "download": {
+      "latency": {
+        "samples": 60,
+        "sent": 60,
+        "loss_pct": 0,
+        "mean_ms": 61.01763333333334,
+        "p50_ms": 52.495,
+        "p95_ms": 132.646
+      },
+      "mbps": 8.714465216633265,
+      "seconds": 11.310636,
+      "bytes": 12320768
+    },
+    "upload": {
+      "latency": {
+        "samples": 59,
+        "sent": 60,
+        "loss_pct": 1.6666666666666718,
+        "mean_ms": 52.04335593220339,
+        "p50_ms": 45.305,
+        "p95_ms": 95.494
+      },
+      "mbps": 2.2254601639314107,
+      "seconds": 11.308144,
+      "bytes": 3145728
+    },
+    "download_added_ms": 0.7172333333333327,
+    "upload_added_ms": -8.25704406779662,
+    "worst_added_ms": 0.7172333333333327,
+    "grade": "A+",
+    "message": "Indicative router-originated ICMP/iPerf result, not a Waveform certification or proof of shaping every accelerated client flow."
+  },
+  "installed_browser": {
+    "version": "0.1.35+inseego.35-4",
+    "steps": [
+      "Authenticated browser Apply creates active cellular HTB/FQ-CoDel queues at 10/2 Mbit/s with boot disabled",
+      "Installed Test bufferbloat button starts the real cellular probe and reports its outcome without assigning a grade to server failures",
+      "Disable removes owned IFBs/hooks and restores the exact native WAN qdisc tree",
+      "Tuned SQM remains active on cellular; OTA remains off; no reboot or mangle changes during browser actions"
+    ],
+    "bufferbloat": {
+      "status": "complete",
+      "device": "rmnet_data1",
+      "config": {
+        "schema": 1,
+        "enabled": true,
+        "boot": false,
+        "device": "rmnet_data1",
+        "upload_kbps": 2000,
+        "download_kbps": 10000
+      },
+      "sqm_active": true,
+      "started_at": 1796397440,
+      "finished_at": 1796397472,
+      "idle": {
+        "samples": 25,
+        "sent": 25,
+        "loss_pct": 0,
+        "mean_ms": 48.25255999999999,
+        "p50_ms": 47.348,
+        "p95_ms": 59.323
+      },
+      "download": {
+        "latency": {
+          "samples": 60,
+          "sent": 60,
+          "loss_pct": 0,
+          "mean_ms": 60.64395000000001,
+          "p50_ms": 49.412,
+          "p95_ms": 129.661
+        },
+        "mbps": 8.911194611603792,
+        "seconds": 11.296274,
+        "bytes": 12582912
+      },
+      "upload": {
+        "latency": {
+          "samples": 59,
+          "sent": 60,
+          "loss_pct": 1.6666666666666718,
+          "mean_ms": 72.55315254237286,
+          "p50_ms": 42.572,
+          "p95_ms": 231.343
+        },
+        "mbps": 2.220325677099959,
+        "seconds": 11.334294,
+        "bytes": 3145728
+      },
+      "download_added_ms": 12.391390000000023,
+      "upload_added_ms": 24.30059254237287,
+      "worst_added_ms": 24.30059254237287,
+      "grade": "A",
+      "message": "Indicative router-originated ICMP/iPerf result, not a Waveform certification or proof of shaping every accelerated client flow."
+    },
+    "queue_counters": {
+      "upload": 3089689,
+      "download": 13520459
+    },
+    "ota_off": true,
+    "rebooted_during_install_or_test": false,
+    "mangle_unchanged_during_browser_actions": true,
+    "final_config": {
+      "schema": 1,
+      "enabled": true,
+      "boot": false,
+      "device": "rmnet_data1",
+      "upload_kbps": 2000,
+      "download_kbps": 10000
+    },
+    "result": "passed"
+  }
+}

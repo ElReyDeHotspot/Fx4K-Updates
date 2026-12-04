@@ -67,7 +67,8 @@
     "sim_selection": "SIM Selection",
     "wifi_wan": "Wi-Fi WAN",
     "zerotier": "ZeroTier",
-    "ssh_terminal": "SSH Terminal"
+    "ssh_terminal": "SSH Terminal",
+    "sqm": "SQM"
   },
   "switcher": {
     "opens_new_tab": "Opens in a new tab",

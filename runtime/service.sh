@@ -71,6 +71,13 @@ start|bind)
             net_spawn qmi-zerotier-monitor "$command" || true
         fi
     fi
+    if [ -f "$QM_ROOT/sqm-native.sh" ] && [ -f "$QM_ROOT/config/sqm.json" ] && jq -e '.enabled==true' "$QM_ROOT/config/sqm.json" >/dev/null;then
+        if [ "$1" = bind ] || jq -e '.boot==true' "$QM_ROOT/config/sqm.json" >/dev/null;then
+            . "$QM_ROOT/network.sh"
+            command=$(jq -cn --arg root "$QM_ROOT" '["/bin/sh",$root+"/sqm-worker.sh"]')
+            net_spawn qmi-sqm "$command" || true
+        fi
+    fi
     ;;
 stop) ubus call service delete '{"name":"qmanager-inseego"}';;
 *) echo 'Usage: service.sh start|bind|stop'; exit 2;;
