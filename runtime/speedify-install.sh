@@ -2,7 +2,7 @@
 . /data/qmanager-inseego/native.sh
 . "$QM_ROOT/speedify-native.sh"
 umask 077
-job(){ jq -n --arg status "$1" --arg message "$2" '{status:$status,message:$message}' > "$QM_RUN/speedify-job.new" && mv "$QM_RUN/speedify-job.new" "$QM_RUN/speedify-job.json"; }
+job(){ jq -n --arg status "$1" --arg message "$2" --argjson at "$(date +%s)" '{status:$status,message:$message,updated_at:$at}' > "$QM_RUN/speedify-job.new" && mv "$QM_RUN/speedify-job.new" "$QM_RUN/speedify-job.json"; }
 fail(){ job error "$1";exit 1; }
 exec 9>"$QM_RUN/speedify-install.lock";flock -n 9 || exit 1
 job running 'Downloading the verified ARM64 Speedify client from its publisher.'

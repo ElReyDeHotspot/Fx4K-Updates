@@ -13,9 +13,9 @@ POST)
     printf '%s' "$POST_DATA" | jq -e '.confirmed==true' >/dev/null || sp_reject 'Confirm the Speedify action.'
     exec 9>"$QM_RUN/speedify-action.lock";sp_lock 9 || sp_reject 'Another WAN Bonding operation is busy.'
     if [ "$action" = install ];then
-        if ubus call service list '{"name":"qmi-speedify-install"}' | jq -e '.["qmi-speedify-install"].instances.worker.running==true' >/dev/null;then sp_status;exit;fi
+        if sp_install_running;then sp_status;exit;fi
         spec=$(jq -cn --arg root "$QM_ROOT" '{name:"qmi-speedify-install",instances:{worker:{command:["/bin/sh",$root+"/speedify-install.sh"],stdout:false,stderr:false}}}')
-        printf '%s\n' '{"status":"running","message":"Preparing the vendor download."}' > "$QM_RUN/speedify-job.json"
+        jq -n --argjson at "$(date +%s)" '{status:"running",message:"Preparing the vendor download.",updated_at:$at}' > "$QM_RUN/speedify-job.new" && mv "$QM_RUN/speedify-job.new" "$QM_RUN/speedify-job.json" || sp_reject 'Could not record the installation request.'
         ubus call service set "$spec" >/dev/null || sp_reject 'Could not start installation.'
         sp_status;exit
     fi

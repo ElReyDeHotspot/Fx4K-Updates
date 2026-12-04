@@ -79,6 +79,36 @@ else:print('[]')
   self.assertIn('qmi-speedify-install',calls);self.assertIn('speedify-install.sh',calls)
   self.assertEqual(self.calls(),'')
   self.assertEqual(json.loads((self.root/'run/speedify-job.json').read_text())['status'],'running')
+ def status_fixture(self):
+  (self.root/'speedify.json').write_bytes((BASE/'runtime/speedify.json').read_bytes())
+ def test_fresh_uninstalled_status_is_valid_json_without_cache_or_config(self):
+  self.status_fixture();(self.root/'config/speedify.json').unlink()
+  r=self.shell('sp_status');self.assertEqual(r.returncode,0,r.stderr);v=json.loads(r.stdout)
+  self.assertTrue(v['success']);self.assertFalse(v['installed']);self.assertFalse(v['boot_enabled']);self.assertEqual(v['adapters'],[])
+ def test_empty_corrupt_wrong_shape_status_inputs_use_safe_defaults(self):
+  self.status_fixture()
+  for raw in ['', '{', '[]', 'null', '{"read_mono":"bad","adapters":{},"state":[],"settings":[],"account":[]}']:
+   for name in ['speedify-live.json','speedify-job.json','speedify-uplinks.json']:(self.root/'run'/name).write_text(raw)
+   (self.root/'config/speedify.json').write_text(raw)
+   r=self.shell('sp_status');self.assertEqual(r.returncode,0,(raw,r.stderr));v=json.loads(r.stdout)
+   self.assertTrue(v['success']);self.assertEqual(v['adapters'],[]);self.assertFalse(v['boot_enabled'])
+ def test_interrupted_install_does_not_leave_status_permanently_running(self):
+  self.status_fixture();(self.root/'run/speedify-job.json').write_text('{"status":"running","message":"Downloading"}')
+  r=self.shell('sp_status');self.assertEqual(r.returncode,0,r.stderr);v=json.loads(r.stdout)
+  self.assertEqual(v['job']['status'],'error');self.assertFalse(v['install_running'])
+ def test_active_install_remains_busy_even_when_job_file_is_missing(self):
+  self.status_fixture();r=self.shell('sp_install_running(){ return 0; };sp_status');self.assertEqual(r.returncode,0,r.stderr)
+  self.assertTrue(json.loads(r.stdout)['install_running'])
+ def test_empty_vendor_cli_replies_still_produce_valid_cache(self):
+  r=self.shell('sp_installed(){ return 0; };sp_running(){ return 0; };sp_cli(){ :; };sp_collect_status')
+  self.assertEqual(r.returncode,0,r.stderr);v=json.loads((self.root/'run/speedify-live.json').read_text());self.assertEqual(v['adapters'],[]);self.assertIsNone(v['settings'])
+ def test_new_queued_install_is_busy_without_reporting_interrupted(self):
+  import time
+  self.status_fixture();(self.root/'run/speedify-job.json').write_text(json.dumps({'status':'running','message':'Queued','updated_at':int(time.time())}))
+  r=self.shell('sp_status');self.assertEqual(r.returncode,0,r.stderr);self.assertEqual(json.loads(r.stdout)['job']['status'],'running')
+ def test_bad_adapter_and_account_field_types_do_not_break_page(self):
+  self.status_fixture();(self.root/'run/speedify-live.json').write_text('{"adapters":[{"adapterID":"wifiwan0","state":{},"dataUsage":[]}],"account":{"email":{}}}')
+  r=self.shell('sp_status');self.assertEqual(r.returncode,0,r.stderr);v=json.loads(r.stdout);self.assertIsNone(v['adapters'][0]['state']);self.assertIsNone(v['account']['email'])
  def test_authentication_origin_confirmation_and_model_guards(self):
   for extra,body in [({'TEST_AUTH':'0'},{'confirmed':True}),({'HTTP_ORIGIN':'http://evil.invalid'},{'confirmed':True}),({'BAD_DEVICE':'1'},{'confirmed':True}),({}, {'confirmed':False})]:
    env={'REQUEST_METHOD':'POST','CONTENT_TYPE':'application/json','HTTP_HOST':'192.168.1.1','HTTP_ORIGIN':'http://192.168.1.1','TEST_AUTH':'1'}|extra

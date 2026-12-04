@@ -2,7 +2,15 @@
 
 Signed OpenWrt package feed for enrolled deployments on the Inseego FX4210 with modem firmware 2.27.1 SVN 7.
 
-## Current update: 0.1.35+inseego.40-2
+## Current update: 0.1.35+inseego.41-1
+
+- Fixes blank Speedify JSON responses on fresh devices with no cached WAN state.
+- Restores Install after an interrupted download, while keeping it disabled during a real installer operation.
+- Adds a clear **Retry status** action for unavailable or incomplete responses.
+
+See [Speedify installation-state fix and validation](docs/RELEASE-41.md).
+
+## Previous update: 0.1.35+inseego.40-2
 
 - Adds **Forgot password?** instructions for resetting only the QManager login password through USB ADB.
 - Includes a manual, root-only QManager reset helper; router settings are retained.

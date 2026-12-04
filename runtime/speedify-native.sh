@@ -231,29 +231,54 @@ sp_stop(){
     # Do not report Stopped while the old daemon still owns its local API port.
     case "$pid" in ''|*[!0-9]*) ;;*) while kill -0 "$pid" 2>/dev/null;do n=$((n+1));[ "$n" -lt 70 ] || return 1;sleep 0.1;done;;esac
 }
+# jq may return success with no output on an empty stream. Always emit one
+# typed value before passing any optional cache/config content to --argjson.
+sp_read_json(){
+    local value
+    if value=$(jq -cs --arg kind "$2" --argjson fallback "$3" 'if length==1 and (.[0]|type)==$kind then .[0] else $fallback end' "$1" 2>/dev/null);then printf '%s\n' "$value"
+    else printf '%s\n' "$3";fi
+}
+sp_install_running(){ ubus call service list '{"name":"qmi-speedify-install"}' 2>/dev/null | jq -e '.["qmi-speedify-install"].instances.worker.running==true' >/dev/null; }
 sp_collect_status(){
     local state=null adapters='[]' settings=null account=null file
     if sp_installed && sp_running && state=$(sp_cli state);then
-        adapters=$(sp_cli show adapters | jq -c 'map({adapterID,description,state,priority,localIp,localIP,dataUsage:{usageDaily:.dataUsage.usageDaily,usageMonthly:.dataUsage.usageMonthly}})') || adapters='[]'
-        settings=$(sp_cli show settings | jq -c '{bondingMode,transportMode,startupConnect,pep,enableDefaultRoute}') || settings=null
-        account=$(sp_cli show user | jq -c '{email,isAutoAccount,bytesAvailable,bytesUsed,dataPeriodEnd,action}') || account=null
+        adapters=$(sp_cli show adapters | jq -ces 'if length==1 and (.[0]|type)=="array" then .[0] else [] end|map({adapterID,description,state,priority,localIp,localIP,dataUsage:{usageDaily:.dataUsage.usageDaily,usageMonthly:.dataUsage.usageMonthly}})') || adapters='[]'
+        settings=$(sp_cli show settings | jq -ces 'if length==1 and (.[0]|type)=="object" then .[0]|{bondingMode,transportMode,startupConnect,pep,enableDefaultRoute} else null end') || settings=null
+        account=$(sp_cli show user | jq -ces 'if length==1 and (.[0]|type)=="object" then .[0]|{email,isAutoAccount,bytesAvailable,bytesUsed,dataPeriodEnd,action} else null end') || account=null
     else state=null;fi
+    state=$(printf '%s' "$state" | jq -cs 'if length==1 and (.[0]|type)=="object" then .[0] else {} end') || state='{}'
     file=$(mktemp "$QM_RUN/speedify-live.XXXXXX") || return 1
     if jq -n --argjson state "$state" --argjson adapters "$adapters" --argjson settings "$settings" --argjson account "$account" --argjson now "$(cut -d. -f1 /proc/uptime)" '{state:($state.state//"UNAVAILABLE"),adapters:$adapters,settings:$settings,account:$account,read_mono:$now}' > "$file" && mv "$file" "$QM_RUN/speedify-live.json";then return 0
     else rm -f "$file";return 1;fi
 }
 sp_status(){
-    local gui=false gui_running=false installed=false running=false live='{}' job=null active=false uplinks=null ipv6cell=false network_error=false
+    local gui=false gui_running=false installed=false running=false live job uplinks config meta ipv6cell=false network_error=false active=false install_running=false
     sp_installed && installed=true
     sp_gui_installed && gui=true
     ubus call service list '{"name":"qmi-speedify-web"}' 2>/dev/null | jq -e '.["qmi-speedify-web"].instances.web.running==true' >/dev/null && gui_running=true
     sp_running && running=true
-    live=$(cat "$QM_RUN/speedify-live.json" 2>/dev/null) || live='{}'
+    sp_install_running && install_running=true
+    live=$(sp_read_json "$QM_RUN/speedify-live.json" object '{}')
+    job=$(sp_read_json "$QM_RUN/speedify-job.json" object '{}')
+    uplinks=$(sp_read_json "$QM_RUN/speedify-uplinks.json" object '{}')
+    config=$(sp_read_json "$sp_config" object '{}')
+    meta=$(sp_read_json "$sp_meta" object '{}')
     [ ! -f "$QM_RUN/speedify-lan-active" ] || active=true
-    job=$(cat "$QM_RUN/speedify-job.json" 2>/dev/null) || job=null
-    uplinks=$(cat "$QM_RUN/speedify-uplinks.json" 2>/dev/null | jq '{cellular:.cell.dev,wifi:.wifi.dev}') || uplinks=null
     ip -j -6 route show table all | jq -e 'any(.[];.dst=="default" and (.dev//""|startswith("rmnet_data")))' >/dev/null && ipv6cell=true
     [ ! -f "$QM_RUN/speedify-network-error" ] || network_error=true
-    jq -n --argjson gui "$gui" --argjson gui_running "$gui_running" --argjson installed "$installed" --argjson running "$running" --argjson live "$live" --argjson now "$(cut -d. -f1 /proc/uptime)" --argjson job "$job" --argjson active "$active" --argjson uplinks "$uplinks" --argjson ipv6cell "$ipv6cell" --argjson network_error "$network_error" --argjson boot "$(jq -r '.boot_enabled//false' "$sp_config" 2>/dev/null || echo false)" --slurpfile meta "$sp_meta" \
-      '{success:true,gui_installed:$gui,gui_running:$gui_running,gui_port:224,installed:$installed,running:$running,state:(if $running then ($live.state//"STARTING") else "STOPPED" end),stale:($live.read_mono==null or $now-($live.read_mono//0)>30),adapters:($live.adapters//[]),settings:$live.settings,account:$live.account,job:$job,lan_ipv4_bonded:$active,network_error:$network_error,cellular_ipv6_only:($ipv6cell and $uplinks.cellular==null),boot_enabled:$boot,uplinks:$uplinks,version:$meta[0].version,ipv6:"native",scope:"br-lan IPv4",license_required:"Speedify Router License",note:"Speedify runs in its own network namespace. IPv6 stays on the native WAN. Router services and router DNS remain native. When the tunnel is disconnected, LAN IPv4 falls back to the native WAN."}'
+    jq -n --argjson gui "$gui" --argjson gui_running "$gui_running" --argjson installed "$installed" --argjson running "$running" --argjson install_running "$install_running" --argjson live "$live" --argjson now "$(cut -d. -f1 /proc/uptime)" --argjson wall "$(date +%s)" --argjson job "$job" --argjson active "$active" --argjson uplinks "$uplinks" --argjson ipv6cell "$ipv6cell" --argjson network_error "$network_error" --argjson config "$config" --argjson meta "$meta" '
+      def text:if type=="string" then . else null end;
+      def object:if type=="object" then . else null end;
+      def number:if type=="number" then . else null end;
+      ($uplinks.cell|object|.dev|text) as $cell |
+      ($uplinks.wifi|object|.dev|text) as $wifi |
+      ($live.read_mono|if type=="number" then . else null end) as $read |
+      ($job.updated_at|if type=="number" then . else 0 end) as $at |
+      (if $job.status=="running" and $install_running==false and ($at==0 or $wall-$at>30 or $at>$wall) then {status:"error",message:"The previous Speedify installation was interrupted. Retry Install Speedify."} else $job end) as $job |
+      {success:true,gui_installed:$gui,gui_running:$gui_running,gui_port:224,installed:$installed,running:$running,install_running:$install_running,
+       state:(if $running then ($live.state|text)//"STARTING" else "STOPPED" end),stale:($read==null or $read>$now or $now-($read//0)>30),
+       adapters:($live.adapters|if type=="array" then map(select(type=="object" and (.adapterID|type)=="string")|{adapterID,description:(.description|text),state:(.state|text),priority:(.priority|text),dataUsage:{usageDaily:(.dataUsage|object|.usageDaily|number),usageMonthly:(.dataUsage|object|.usageMonthly|number)}}) else [] end),
+       settings:($live.settings|object),account:($live.account|object|if .==null then null else {email:(.email|text),isAutoAccount,bytesAvailable,bytesUsed,dataPeriodEnd,action} end),job:(if ($job|length)>0 then {status:($job.status|text)//"unknown",message:($job.message|text)//"Installation status details are unavailable."} else null end),lan_ipv4_bonded:$active,network_error:$network_error,
+       cellular_ipv6_only:($ipv6cell and $cell==null),boot_enabled:($config.boot_enabled==true),uplinks:{cellular:$cell,wifi:$wifi},version:($meta.version|text)//"Unavailable",ipv6:"native",scope:"br-lan IPv4",license_required:"Speedify Router License",
+       note:"Speedify runs in its own network namespace. IPv6 stays on the native WAN. Router services and router DNS remain native. When the tunnel is disconnected, LAN IPv4 falls back to the native WAN."}'
 }

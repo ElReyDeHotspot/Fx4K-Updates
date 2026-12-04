@@ -1,0 +1,20 @@
+{
+  "version": "0.1.35+inseego.41-1",
+  "runtime_sha256": "f7cbf5e90cbe87470978ae919925d36776ddc1a35aec7b5b9b520670722d9c40",
+  "package_sha256": "65a410735f39de04062cd0e6920cb0166245a2308e46e864c36a6f5afb8c2902",
+  "reproduced_before_fix": "Fresh device without speedify-uplinks.json produced jq invalid JSON text passed to --argjson and no valid status response.",
+  "checks_passed": [
+    "25 Speedify backend regression tests",
+    "Fresh-device cache/config missing, empty, corrupt and wrong-shape fixtures",
+    "Empty vendor CLI response produces valid cache",
+    "Interrupted install becomes retryable; queued grace period preserved; active worker stays protected without job file",
+    "Production frontend build and TypeScript",
+    "Browser test uses fresh status emitted by actual shell backend and verifies enabled Install after retry",
+    "Empty/HTML browser response recovery without raw JSON parse errors",
+    "No automatic install or POST on cancellation; 375px width check",
+    "Existing activation, mode, priorities, boot, disconnect browser fixtures",
+    "Signed package hash/source/predecessor/preservation checks"
+  ],
+  "live_customer_device_reproduction": "Not claimed; customer logs/device were not provided. The reported symptom was independently reproduced in the fresh-device fixture.",
+  "fresh_local_router_installation": "Deferred while user-managed firmware update is in progress."
+}
