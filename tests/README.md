@@ -11,3 +11,5 @@ The live update bridge was separately checked for session enforcement, same-orig
 Firmware OTA URL control: `ESIM_CGI_BASE=/path/to/baseline/lib/cgi_base.sh python3 tests/test_firmware_ota.py` runs 16 isolated tests with fake mounts and vendor IPC. It verifies both carrier and fallback configurations, exact restoration, polling readback, boot mounting without IPC, busy-state refusal, unknown overrides, recovery, and CGI authorization. It never contacts an OTA server.
 
 NR cache retention: run `python3 tests/test_nr_bwp_cache.py`, `python3 tests/test_nr_bwp_shell.py`, `python3 tests/test_nr_bwp.py` and `python3 tests/test_nr_ca.py` on Linux with jq. Tests exercise unchanged-report retention, changes in SIM/cell/frequencies/bandwidth, idle/reconnect, missing and malformed reports, monotonic/wall clock resets, query failures, validation expiry and real shell argument flow.
+
+ZeroTier: `ESIM_CGI_BASE=/path/to/baseline/lib/cgi_base.sh python3 tests/test_zerotier.py` runs 16 isolated client/API/service/firewall tests without joining real networks. The source archive and bundled client hashes are also checked by `tests/test_package.py`.

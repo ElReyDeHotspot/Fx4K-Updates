@@ -1,0 +1,22 @@
+{
+  "version": "1.16.2",
+  "sha256": "0f9eb11d34c3157b57d4bb4e1e382a4f3357f8bdf5dffff4567f19cde473d1a0",
+  "source_repository": "https://github.com/zerotier/ZeroTierOne",
+  "source_commit": "fe29cd88886e4f58547ba7f740b2d73eb49ab222",
+  "source_archive": "third_party/zerotier-1.16.2-source.tar.gz",
+  "source_archive_sha256": "43a8adf607d37d885cdc4d4eb11a948f8dc7ed868566479f025328b0383eaf1f",
+  "target": "aarch64-linux-musl",
+  "static": true,
+  "compiler": "Zig 0.13.0",
+  "build_flags": {
+    "ZT_SSO_SUPPORTED": 0,
+    "ZT_EMBEDDED": 1,
+    "ZT_NONFREE": 0,
+    "ZT_CONTROLLER": 0,
+    "ZT_STATIC": 1
+  },
+  "license": "MPL-2.0 and bundled third-party notices",
+  "management_port": 39994,
+  "cflags": "-O2 -fstack-protector-strong",
+  "ldflags": "-static -Wl,-z,relro,-z,now"
+}

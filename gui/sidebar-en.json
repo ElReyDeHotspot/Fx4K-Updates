@@ -65,7 +65,8 @@
     "languages": "Languages",
     "prometheus": "Prometheus",
     "sim_selection": "SIM Selection",
-    "wifi_wan": "Wi-Fi WAN"
+    "wifi_wan": "Wi-Fi WAN",
+    "zerotier": "ZeroTier"
   },
   "switcher": {
     "opens_new_tab": "Opens in a new tab",

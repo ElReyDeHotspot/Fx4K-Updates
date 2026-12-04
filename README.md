@@ -2,7 +2,16 @@
 
 Signed OpenWrt package feed for enrolled deployments on the Inseego FX4210 with modem firmware 2.27.1 SVN 7.
 
-## Current update: 0.1.35+inseego.32-1
+## Current update: 0.1.35+inseego.33-3
+
+- Adds **Monitoring > ZeroTier** directly beneath Tailscale.
+- Provides an optional **Install and start ZeroTier** button, start/stop, startup preference, network join/leave, permissions and peer status.
+- Bundles a verified ARM64 ZeroTier 1.16.2 client, its build script, upstream source and license notices.
+- Starts new network memberships with default routes, public routes and DNS disabled.
+
+See [ZeroTier controls and validation](docs/RELEASE-33.md). Updating QManager makes the install option available; it does not activate ZeroTier automatically.
+
+## Previous update: 0.1.35+inseego.32-1
 
 - Keeps secondary NR bands, PCI and configured bandwidth visible while fresh polls confirm the same SIM and serving context.
 - Clears retained configuration after cell/SIM/frequency changes, disconnects, query failures or polling gaps.
@@ -60,16 +69,16 @@ See [address-only activation release notes and validation](docs/RELEASE-27.md). 
 - Removes the Simbase APN and roaming-guard presets; Automatic and Custom remain.
 - Explains the bundled modem-agent limitation for address-only activation codes.
 
-See [release notes and validation](docs/RELEASE-26.md). Install through **System Settings → Software Update → Update CustomGUI**.
+See [release notes and validation](docs/RELEASE-26.md). Install through **System Settings â†’ Software Update â†’ Update CustomGUI**.
 
 ## Previous update: 0.1.35+inseego.25-1
 
-- Replaces **Power off eSIM** with **Return to Physical → Slot 1 | Slot 2**.
+- Replaces **Power off eSIM** with **Return to Physical â†’ Slot 1 | Slot 2**.
 - Verifies physical mapping and SIM readiness, with timeout and previous-route restoration.
 - Reconciles stale SIM-manager switching state using coherent native modem readback.
 - Keeps recovery available while the old switching flag is stuck; neither physical slot is locked.
 
-See [physical SIM recovery notes and validation](docs/RELEASE-25.md). Install through **System Settings → Software Update → Update CustomGUI**.
+See [physical SIM recovery notes and validation](docs/RELEASE-25.md). Install through **System Settings â†’ Software Update â†’ Update CustomGUI**.
 
 ## Previous update: 0.1.35+inseego.24-1
 
@@ -77,7 +86,7 @@ See [physical SIM recovery notes and validation](docs/RELEASE-25.md). Install th
 - Separates physical-SIM identity from eSIM profile identity and marks old snapshots.
 - Adds clear operation progress, completion and failure messages. Raw data stays under Advanced diagnostics.
 
-See [readable eSIM release notes](docs/RELEASE-24.md). Install through **System Settings → Software Update → Update CustomGUI**.
+See [readable eSIM release notes](docs/RELEASE-24.md). Install through **System Settings â†’ Software Update â†’ Update CustomGUI**.
 
 ## Previous update: 0.1.35+inseego.23-2
 
@@ -86,7 +95,7 @@ See [readable eSIM release notes](docs/RELEASE-24.md). Install through **System 
 - Adds fresh NR secondary band, PCI and configured channel bandwidth when the modem reports BWP configuration. Secondary signal stays unknown.
 - Corrects NR CA status, partial bandwidth totals and duplicate carrier rows.
 
-See [release notes and validation](docs/RELEASE-23.md). Install through **System Settings → Software Update → Update CustomGUI**.
+See [release notes and validation](docs/RELEASE-23.md). Install through **System Settings â†’ Software Update â†’ Update CustomGUI**.
 
 ## Previous update: 0.1.35+inseego.22-1
 
@@ -98,7 +107,7 @@ See [full eSIM setup release notes](docs/RELEASE-22.md). This cumulative update 
 
 ## Previous update: 0.1.35+inseego.21-1
 
-- Adds **eSIM management** under **Cellular → SIM selection**: EID/profiles, one-time unlock, eUICC power, LPA download and profile enabling.
+- Adds **eSIM management** under **Cellular â†’ SIM selection**: EID/profiles, one-time unlock, eUICC power, LPA download and profile enabling.
 - Includes the executable owner-supplied `modem-agent`; no manual ADB push is needed for QManager.
 - Uses authenticated, confirmed background operations and the existing signed-update/rollback mechanism. Installation does not unlock, activate or switch an eSIM.
 
@@ -107,7 +116,7 @@ This cumulative update accepts the enrolled `.19-1`, `.20-2` and `.20-3` release
 ## Previous update: 0.1.35+inseego.20-3
 
 - Adds NR primary and secondary **serving frequencies** to the CA information, separate from neighbor frequencies. The carrier list refreshes during speedtests. Missing secondary band, PCI, bandwidth and signal values remain unknown.
-- Adds **CustomGUI updates** with **Check for updates** and **Update CustomGUI** under **System Settings → Software Update**.
+- Adds **CustomGUI updates** with **Check for updates** and **Update CustomGUI** under **System Settings â†’ Software Update**.
 - Uses the existing signed package feed, authenticated same-origin requests, background installation, predecessor verification and rollback.
 
 This cumulative release upgrades either the enrolled **0.1.35+inseego.19-1** baseline (runtime hash `7782b06acaf2c7e3ee98f1e2d0090b5da96198ba26e110f2f3df47351f28ab7b`) or **0.1.35+inseego.20-2** (runtime hash `bf9d9b01e31fcebd6862dc468cb0a6fba543fbf30716bbc12f1375e7e9993113`).
@@ -130,7 +139,7 @@ Paste this line into an existing root SSH session on the FX4210. Enrollment requ
 
 The command verifies the checksum of the pinned [enrollment script](setup/enroll-fx4k.sh). The script checks the installed CustomGUI files and the feed signature before recording enrollment. No GitHub token is required.
 
-Run `/data/.fx4k-updates/fx4k-update` from the router’s root shell to apply a signed update, or add `--check` to check the published version.
+Run `/data/.fx4k-updates/fx4k-update` from the routerâ€™s root shell to apply a signed update, or add `--check` to check the published version.
 
 ## Feed packages
 

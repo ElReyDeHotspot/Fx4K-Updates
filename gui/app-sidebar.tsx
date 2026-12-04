@@ -135,6 +135,7 @@ const navMonitoring: NavItem[] = [
   { t_key: "alerts", url: "/monitoring/alerts", icon: "notifications" },
   { t_key: "watchdog", url: "/monitoring/watchdog", icon: "pets" },
   { t_key: "tailscale", url: "/monitoring/tailscale", icon: "vpn_lock" },
+  { t_key: "zerotier", url: "/monitoring/zerotier", icon: "hub" },
   { t_key: "netbird", url: "/monitoring/netbird", icon: "hub" },
 ];
 
@@ -295,7 +296,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     {t_key:"ttl_mtu_settings",url:"/local-network/ttl-settings",icon:"tune"},
     {t_key:"traffic_engine",url:"/local-network/traffic-engine",icon:"speed"},
   ] },
-  { groupKey: "monitoring", items: [{t_key:"tailscale",url:"/monitoring/tailscale",icon:"vpn_lock"}] },
+  { groupKey: "monitoring", items: [{t_key:"tailscale",url:"/monitoring/tailscale",icon:"vpn_lock"},{t_key:"zerotier",url:"/monitoring/zerotier",icon:"hub"}] },
   { groupKey: "system", items: [
     {t_key:"system_settings",url:"/system-settings",icon:"settings",items:[{t_key:"device_access",url:"/system-settings/device-access"},{t_key:"software_update",url:"/system-settings/software-update"}]},
     {t_key:"at_terminal",url:"/system-settings/at-terminal",icon:"terminal"},

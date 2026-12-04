@@ -5,12 +5,12 @@ repo=Path(__file__).resolve().parent.parent
 fields=dict(line.split(': ',1) for line in (repo/'feed/Packages').read_text().splitlines() if ': ' in line)
 p=repo/'feed'/fields['Filename'];raw=p.read_bytes()
 assert len(raw)==int(fields['Size']) and hashlib.sha256(raw).hexdigest()==fields['SHA256sum']
-assert fields['Version']=='0.1.35+inseego.32-1' and fields['Architecture']=='aarch64_cortex-a53'
+assert fields['Version']=='0.1.35+inseego.33-3' and fields['Architecture']=='aarch64_cortex-a53'
 with tarfile.open(p) as outer:
  with tarfile.open(fileobj=io.BytesIO(outer.extractfile('./data.tar.gz').read())) as data:
   worker=data.extractfile('./data/.fx4k-updates/apply-qmanager.sh').read().decode()
   delta=data.extractfile('./data/.fx4k-updates/incoming.tar.gz').read()
-  assert "previous='0.1.35+inseego.19-1 7782b06acaf2c7e3ee98f1e2d0090b5da96198ba26e110f2f3df47351f28ab7b\n0.1.35+inseego.20-2 bf9d9b01e31fcebd6862dc468cb0a6fba543fbf30716bbc12f1375e7e9993113\n0.1.35+inseego.20-3 bf9d9b01e31fcebd6862dc468cb0a6fba543fbf30716bbc12f1375e7e9993113\n0.1.35+inseego.21-1 e7ab7189af174811d5154c3eb11549db9249b4350e26d5dfc737c2136c20fd8a\n0.1.35+inseego.22-1 614257b3a65ac266fbd7e9c64ba3978ca43477a24d9d72423c3621e45e63e98d\n0.1.35+inseego.23-2 b608e1a84274ef3e215cb7844a54e7ec08c9a64de0a8d168d2364e95ac4653b8\n0.1.35+inseego.24-1 4d05bc9298d6711ce4e56beae163415984ebfaf08075194cf39c7680a5b1f789\n0.1.35+inseego.25-1 f67b03bcc5ae602a732e8cd5ae3ec950e535d46cc880e30d842e31bad78c3ed5\n0.1.35+inseego.26-1 979b0607c8b33dae0fe1e45746fe5a1abe9cf13e301fafd02dbd724178f1816d\n0.1.35+inseego.27-1 dade3f17e2c72455bba62d24fb7b1538e5cc7e1f1603f6a21d2b55887b3ced65\n0.1.35+inseego.28-2 1a7a14ef8c1731c2d8228bdd12e7fde12bfb126c7894b89934622293952c3a23\n0.1.35+inseego.29-2 e9f934c1fca86e6ed1e35b20a61e1e5ff4598a78d5e242472c229b0b9da9d8ba\n0.1.35+inseego.30-2 fc9a89ac68e47f29bf8d9ae5c7cfd94efce4d8dfd07b5b39c0abb67a6d74b6ec\n0.1.35+inseego.31-2 3e8e395cde9b5fb8e21134fd4e3ef3e5106443942ac3ae61f13a744b3ac7ea65\n0.1.35+inseego.31-3 d67c4adbf3fc0d1b4871f61cb159ad36ac8404b61119f9ffb6e6263f0d7d0f23'" in worker
+  assert "previous='0.1.35+inseego.19-1 7782b06acaf2c7e3ee98f1e2d0090b5da96198ba26e110f2f3df47351f28ab7b\n0.1.35+inseego.20-2 bf9d9b01e31fcebd6862dc468cb0a6fba543fbf30716bbc12f1375e7e9993113\n0.1.35+inseego.20-3 bf9d9b01e31fcebd6862dc468cb0a6fba543fbf30716bbc12f1375e7e9993113\n0.1.35+inseego.21-1 e7ab7189af174811d5154c3eb11549db9249b4350e26d5dfc737c2136c20fd8a\n0.1.35+inseego.22-1 614257b3a65ac266fbd7e9c64ba3978ca43477a24d9d72423c3621e45e63e98d\n0.1.35+inseego.23-2 b608e1a84274ef3e215cb7844a54e7ec08c9a64de0a8d168d2364e95ac4653b8\n0.1.35+inseego.24-1 4d05bc9298d6711ce4e56beae163415984ebfaf08075194cf39c7680a5b1f789\n0.1.35+inseego.25-1 f67b03bcc5ae602a732e8cd5ae3ec950e535d46cc880e30d842e31bad78c3ed5\n0.1.35+inseego.26-1 979b0607c8b33dae0fe1e45746fe5a1abe9cf13e301fafd02dbd724178f1816d\n0.1.35+inseego.27-1 dade3f17e2c72455bba62d24fb7b1538e5cc7e1f1603f6a21d2b55887b3ced65\n0.1.35+inseego.28-2 1a7a14ef8c1731c2d8228bdd12e7fde12bfb126c7894b89934622293952c3a23\n0.1.35+inseego.29-2 e9f934c1fca86e6ed1e35b20a61e1e5ff4598a78d5e242472c229b0b9da9d8ba\n0.1.35+inseego.30-2 fc9a89ac68e47f29bf8d9ae5c7cfd94efce4d8dfd07b5b39c0abb67a6d74b6ec\n0.1.35+inseego.31-2 3e8e395cde9b5fb8e21134fd4e3ef3e5106443942ac3ae61f13a744b3ac7ea65\n0.1.35+inseego.31-3 d67c4adbf3fc0d1b4871f61cb159ad36ac8404b61119f9ffb6e6263f0d7d0f23\n0.1.35+inseego.32-1 3d56d5c14f13374eb202192ced2f0bf87e2a549d433e1b7ecc5c0553df6d47b8\n0.1.35+inseego.33-1 e8c147b2d6026e03063aefdb3d2b1bbdcee9f03b351c500349d00e617265791f\n0.1.35+inseego.33-2 900a7066817fc97caf08df1aafc4941696f1f1ea6b91bde836efc49a2858164c'" in worker
   assert 'touch "$root/$file"' in worker
   assert "patch_hash='"+hashlib.sha256(delta).hexdigest()+"'" in worker
   assert "'authentication file changed'" in worker and 'rollback' in worker
@@ -42,6 +42,14 @@ with tarfile.open(p) as outer:
    assert t.getmember('./'+name).mode & 0o111
   system_chunks=[n for n in names if n.startswith('./www/_next/static/chunks/app/system-settings/page-') and n.endswith('.js')]
   assert any(b'Firmware OTA' in t.extractfile(n).read() for n in system_chunks)
+  for name in ['zerotier-native.sh','zerotier-api.sh','zerotier-monitor.sh','service.sh','api.sh','www/cgi-bin/quecmanager/vpn/zerotier.sh']:
+   assert t.extractfile('./'+name).read()==(repo/'runtime'/name).read_bytes(),name
+   assert t.getmember('./'+name).mode & 0o111
+  zt=json.loads(t.extractfile('./zerotier.json').read())
+  assert hashlib.sha256(t.extractfile('./bin/zerotier-one').read()).hexdigest()==zt['sha256']
+  assert hashlib.sha256((repo/zt['source_archive']).read_bytes()).hexdigest()==zt['source_archive_sha256']
+  assert './www/monitoring/zerotier/index.html' in names
+  assert './licenses/zerotier/LICENSE-MPL.txt' in names
   agent=t.getmember('./bin/modem-agent')
   assert agent.mode & 0o111
   assert hashlib.sha256(t.extractfile(agent).read()).hexdigest()=='eb7635b0b7eb2a80fddcc68c4a67e2ff919f41c3619c9d00f339000104b51387'
