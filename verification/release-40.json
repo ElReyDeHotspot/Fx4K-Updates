@@ -1,0 +1,18 @@
+{
+  "version": "0.1.35+inseego.40-2",
+  "runtime_sha256": "265ea1dea471ec557a9bb5d5739206910ea363552a82410c3c5b9903ced3ff3b",
+  "package_sha256": "72687ebeaad5c5adf9d9d28935123698ddcc49cfffc05ab8369cab3e7e1830ab",
+  "checks_passed": [
+    "6 isolated manual QManager web password recovery tests",
+    "Shell syntax validation of root-only recovery helper",
+    "Production Next.js and TypeScript build",
+    "Desktop and 375px browser recovery expand/collapse checks",
+    "ADB access and QManager-only reset commands; no passwd or SSH-password recovery instructions",
+    "No state-changing browser requests while viewing recovery",
+    "Signed package hash, source, executable helper, locale content, predecessors and preservation checks"
+  ],
+  "router_passwords_changed": false,
+  "live_installation": "Deferred while user-managed firmware update is in progress on the fresh device",
+  "includes_ota_default_off": true,
+  "speedify_remains_optional": true
+}

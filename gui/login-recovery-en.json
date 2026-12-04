@@ -1,0 +1,8 @@
+{
+  "toggle": "Forgot password?",
+  "adb_intro": "Reset a forgotten QManager login password using USB ADB. Connect the FX4200/4210 with ADB enabled. On Windows, open Command Prompt in your Android platform-tools folder, or use a terminal with ADB in your PATH.",
+  "computer_heading": "1. Open a root ADB shell",
+  "adb_root_note": "Run these on your computer. adb root restarts ADB; reconnect and run adb shell again if needed. This requires firmware that permits root ADB access.",
+  "web_heading": "2. Reset the QManager login password",
+  "web_steps": "Run the two commands above inside the ADB shell and type yes to confirm. This clears the QManager login password, active sessions and login lockout. Refresh this page to create a new QManager password. Router settings are retained."
+}

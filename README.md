@@ -2,7 +2,15 @@
 
 Signed OpenWrt package feed for enrolled deployments on the Inseego FX4210 with modem firmware 2.27.1 SVN 7.
 
-## Current update: 0.1.35+inseego.39-1
+## Current update: 0.1.35+inseego.40-2
+
+- Adds **Forgot password?** instructions for resetting only the QManager login password through USB ADB.
+- Includes a manual, root-only QManager reset helper; router settings are retained.
+- Retains the one-time firmware OTA default OFF and optional Speedify installation.
+
+See [password recovery instructions and validation](docs/RELEASE-40.md).
+
+## Previous update: 0.1.35+inseego.39-1
 
 - Sets firmware OTA to **OFF** automatically once after this update, including devices that previously had OTA enabled.
 - Uses the reversible saved-URL protection and disables automatic polling. Clients may turn OTA ON afterward; that choice remains saved.

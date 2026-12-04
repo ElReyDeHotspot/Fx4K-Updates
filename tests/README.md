@@ -15,3 +15,5 @@ NR cache retention: run `python3 tests/test_nr_bwp_cache.py`, `python3 tests/tes
 ZeroTier: `ESIM_CGI_BASE=/path/to/baseline/lib/cgi_base.sh python3 tests/test_zerotier.py` runs 16 isolated client/API/service/firewall tests without joining real networks. The source archive and bundled client hashes are also checked by `tests/test_package.py`.
 
 Speedify GUI gateway: run `go test -mod=vendor ./...` and `go test -race -mod=vendor ./...` in `tools/speedify-web`. These check session/origin rejection, compressed and plain asset serving, traversal, managed connection hooks, unsupported settings, websocket forwarding and auth revocation. Vendor assets stay out of the source and signed package.
+
+Password recovery: `python3 -m unittest discover -s tests -p test_password_recovery.py` runs isolated checks for the manual web-password helper; it never changes a router password.
