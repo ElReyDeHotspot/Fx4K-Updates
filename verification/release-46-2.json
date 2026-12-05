@@ -1,0 +1,31 @@
+{
+  "version": "0.1.35+inseego.46-2",
+  "runtime_sha256": "3eb2498f6bc2e2d3315cfc7d5abf8eba85d74d6fd6edfea574ac06dddb891196",
+  "package_sha256": "430fa9d39f5845c73c236af4d5e196b6e87c7ab7251bd5934041bf711b80db8e",
+  "static_production_build": "passed",
+  "package_checks": "passed",
+  "fixture_browser": {
+    "no_fast_request_before_click": true,
+    "inline_beneath_button": true,
+    "no_new_window": true,
+    "restart_reloads_frame": true,
+    "close_removes_frame": true,
+    "mobile_layout": true
+  },
+  "live_browser": {
+    "official_fast_com_rendered_inline": true,
+    "frame_beneath_button": true,
+    "no_new_window": true,
+    "no_fast_request_before_click": true,
+    "close_unmounted_test": true,
+    "no_parent_page_errors": true
+  },
+  "installation": {
+    "installed_delta_files_match": 1199,
+    "no_router_reboot": true,
+    "ipv4_mangle_unchanged": true,
+    "ipv6_mangle_unchanged": true,
+    "preexisting_configuration_unchanged": true
+  },
+  "scope": "Official Fast.com iframe loads only after clicking; no router-side speed-test command. Real panel rendering was checked, then closed; no completed speed result was recorded."
+}

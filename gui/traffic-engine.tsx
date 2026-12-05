@@ -1,5 +1,6 @@
 "use client";
 
+import NetflixSpeedTest from "@/components/netflix-speed-test";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslation } from "react-i18next";
@@ -502,7 +503,7 @@ export default function TrafficEngine() {
         </div>
       </motion.div>
 
-      <Card><CardHeader><h2 className="font-semibold">Netflix Fast.com</h2><p className="text-sm text-muted-foreground">Run a client-side speed test against Netflix servers. This tests the phone or computer viewing QManager through its current connection. Fast.com opens in a new tab; results stay there.</p></CardHeader><CardContent><Button asChild><a href="https://fast.com/" target="_blank" rel="noopener noreferrer">Netflix Fast.com - Client Speed Test</a></Button></CardContent></Card>
+      <NetflixSpeedTest />
       <motion.div variants={staggerItem}>{body}</motion.div>
       <p className="text-sm text-muted-foreground">Inseego FX4210 · DrDolomite recipes. Counters measure queued packets; carrier results depend on your network.</p>
     </motion.div>
