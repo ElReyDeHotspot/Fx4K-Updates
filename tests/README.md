@@ -17,3 +17,5 @@ ZeroTier: `ESIM_CGI_BASE=/path/to/baseline/lib/cgi_base.sh python3 tests/test_ze
 Speedify GUI gateway: run `go test -mod=vendor ./...` and `go test -race -mod=vendor ./...` in `tools/speedify-web`. These check session/origin rejection, compressed and plain asset serving, traversal, managed connection hooks, unsupported settings, websocket forwarding and auth revocation. Vendor assets stay out of the source and signed package.
 
 Password recovery: `python3 -m unittest discover -s tests -p test_password_recovery.py` runs isolated checks for the manual web-password helper; it never changes a router password.
+
+Manual DNS/WARP/WireGuard: compile `tools/net-control` for the Linux host, then run `NET_CONTROL_TEST_BIN=/path/to/net-control python3 tests/test_network_vpn.py`. Provider tests use fake wgcf and never register with Cloudflare. `go test ./...` in the helper directory covers parsing, route plans, IPv6 bypass prevention, native firewall scoping and secret preservation. See [release 45](../docs/RELEASE-45.md) for hardware validation.

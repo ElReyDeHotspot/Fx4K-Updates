@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "version": "userspace-1",
+  "url": "https://raw.githubusercontent.com/ElReyDeHotspot/Fx4K-Updates/main/packages/wireguard-tools-arm64-1.tar.gz",
+  "sha256": "23dab155c7d85a31cc03a19a2fe24c9b18eaefb55fdbbf18cb6c3c17234a24f3",
+  "size_bytes": 6507326,
+  "binaries": {
+    "wireguard-go": "43f3acfa711cce937635d17f48434b51349cd7bd8019cd8d1ebd2a6f24d7ca0c",
+    "wgcf": "ee073b3a672699b8519684d52196ec7fbaf3eb95c7d7ee0f6419ac682b051823"
+  },
+  "wireguard_go_commit": "b3bc704ef0ee21a36298601a9e1e5ff90377ac52",
+  "wgcf_commit": "de6bba7147dc965a1b8e4de113a709750697ccea",
+  "licenses": [
+    "MIT (wireguard-go)",
+    "MIT (wgcf)"
+  ]
+}

@@ -71,7 +71,9 @@
     "sqm": "SQM",
     "reboot_recorder": "Reboot recorder",
     "wan_bonding": "WAN Bonding",
-    "live_traffic": "Live Traffic"
+    "live_traffic": "Live Traffic",
+    "manual_dns": "Manual DNS",
+    "warp_wireguard": "WARP / WireGuard"
   },
   "switcher": {
     "opens_new_tab": "Opens in a new tab",

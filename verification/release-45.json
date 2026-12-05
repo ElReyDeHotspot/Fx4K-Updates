@@ -1,0 +1,72 @@
+{
+  "version": "0.1.35+inseego.45-2",
+  "tested_on": "2026-12-05",
+  "platform": "FX4210 2.27.1 SVN 7",
+  "package": "qmanager-inseego_0.1.35+inseego.45-2_aarch64_cortex-a53.ipk",
+  "package_sha256": "3d1aecb308a9badf2a6a6354f03ddae18c98a573530d05ceb349380c545e85c8",
+  "runtime_sha256": "28a1227a092bb5530d355b51a1aca2750d76c0970d4320cb43db52d8ef4c15c9",
+  "optional_tools_archive_sha256": "23dab155c7d85a31cc03a19a2fe24c9b18eaefb55fdbbf18cb6c3c17234a24f3",
+  "tests": {
+    "go": 18,
+    "isolated_dns_vpn": 12,
+    "zerotier_regression": 25,
+    "browser_fixture_checks": 7,
+    "production_web_build": true,
+    "live_browser": true,
+    "installed_api": {
+      "dns_presets_and_carrier_default": true,
+      "optional_tools_not_auto_installed": true,
+      "optional_download_seconds": 4.45,
+      "actual_GitHub_optional_download_verified": true,
+      "real_API_server_creation": true,
+      "real_API_peer_generation_and_redaction": true,
+      "real_API_private_client_export": true,
+      "saved_boot_preference": true,
+      "real_API_procd_server_start": true,
+      "real_API_stop_preserves_boot_choice": true,
+      "test_profile_removed_no_VPN_enabled": true,
+      "real_DNS_test_reports_timings": true,
+      "real_DNS_apply_job": true,
+      "real_DNS_carrier_restore": true,
+      "signed_45_2_installed": true
+    },
+    "live_router_checks": [
+      "server-key-and-dual-stack-peer-generation",
+      "server-engine-and-routes-started",
+      "real-server-IPv4-IPv6-handshake-and-counters",
+      "idempotent-reconcile-retains-handshake",
+      "router-IPv4-Internet-baseline",
+      "server-IPv4-Internet-sharing",
+      "server-IPv6-Internet-sharing",
+      "server-stop",
+      "peer-client-stopped",
+      "peer-IPv4-rule-cleanup",
+      "peer-server-engine-started",
+      "peer-server-configured",
+      "root-client-started",
+      "real-client-IPv4-IPv6-handshake",
+      "LAN-IPv4-packets",
+      "LAN-client-IPv4-IPv6-forwarding-and-NAT",
+      "profile-DNS-source-binding-IPv4-and-IPv6",
+      "default-client-routing-and-IPv6-bypass-protection",
+      "client-stop-removes-owned-rules-and-interface"
+    ]
+  },
+  "preservation": {
+    "installed_delta_files_match": 1151,
+    "no_router_reboot": true,
+    "ipv4_mangle_unchanged": true,
+    "ipv6_mangle_unchanged": true,
+    "preexisting_configuration_unchanged": true
+  },
+  "final_state": {
+    "carrier_dns": true,
+    "vpn_tools_installed_for_testing": true,
+    "saved_vpn_profiles": 0,
+    "warp_account_created": false,
+    "warp_plus_verification": "Skipped as requested",
+    "inseego_ota_off": true,
+    "data_free_mib": 483
+  },
+  "local_test_revision": "45-1 was tested locally, corrected for missing firmware timeout utility, and superseded before publication."
+}

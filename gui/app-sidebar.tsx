@@ -98,6 +98,7 @@ const navCellular: NavItem[] = [
 ];
 
 const navLocalNetwork: NavItem[] = [
+  { t_key: "manual_dns", url: "/local-network/manual-dns", icon: "hub" },
   {
     t_key: "ethernet_status",
     url: "/local-network/ethernet",
@@ -138,6 +139,7 @@ const navMonitoring: NavItem[] = [
   { t_key: "watchdog", url: "/monitoring/watchdog", icon: "pets" },
   { t_key: "tailscale", url: "/monitoring/tailscale", icon: "vpn_lock" },
   { t_key: "zerotier", url: "/monitoring/zerotier", icon: "hub" },
+  { t_key: "warp_wireguard", url: "/monitoring/warp-wireguard", icon: "vpn_lock" },
   { t_key: "netbird", url: "/monitoring/netbird", icon: "hub" },
 ];
 
@@ -297,13 +299,14 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   ] },
   { groupKey: "local_network", items: [
     {t_key:"wifi_wan",url:"/local-network/wifi-wan",icon:"router"},
+    {t_key:"manual_dns",url:"/local-network/manual-dns",icon:"hub"},
     {t_key:"ttl_mtu_settings",url:"/local-network/ttl-settings",icon:"tune"},
     {t_key:"traffic_engine",url:"/local-network/traffic-engine",icon:"speed"},
     {t_key:"sqm",url:"/local-network/sqm",icon:"speed"},
       {t_key:"wan_bonding",url:"/local-network/wan-bonding",icon:"hub"},
       {t_key:"live_traffic",url:"/local-network/live-traffic",icon:"hub"},
   ] },
-  { groupKey: "monitoring", items: [{t_key:"tailscale",url:"/monitoring/tailscale",icon:"vpn_lock"},{t_key:"zerotier",url:"/monitoring/zerotier",icon:"hub"}] },
+  { groupKey: "monitoring", items: [{t_key:"tailscale",url:"/monitoring/tailscale",icon:"vpn_lock"},{t_key:"zerotier",url:"/monitoring/zerotier",icon:"hub"},{t_key:"warp_wireguard",url:"/monitoring/warp-wireguard",icon:"vpn_lock"}] },
   { groupKey: "system", items: [
     {t_key:"system_settings",url:"/system-settings",icon:"settings",items:[{t_key:"device_access",url:"/system-settings/device-access"},{t_key:"software_update",url:"/system-settings/software-update"}]},
     {t_key:"at_terminal",url:"/system-settings/at-terminal",icon:"terminal"},

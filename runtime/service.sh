@@ -115,6 +115,17 @@ start|bind)
         command=$(jq -cn --arg root "$QM_ROOT" '["/bin/sh",$root+"/live-traffic-resume.sh"]')
         net_spawn qmi-live-traffic-resume "$command" || true
     fi
+    if [ -f "$QM_ROOT/dns-native.sh" ] && [ -f "$QM_ROOT/config/manual-dns.json" ];then
+        . "$QM_ROOT/network.sh"
+        command=$(jq -cn --arg root "$QM_ROOT" '["/bin/sh",$root+"/dns-worker.sh","resume"]')
+        net_spawn qmi-manual-dns "$command" || true
+    fi
+    if [ -f "$QM_ROOT/wireguard-resume.sh" ];then
+        . "$QM_ROOT/network.sh"
+        boot_mode=bind;[ "$1" != start ] || boot_mode=boot
+        command=$(jq -cn --arg root "$QM_ROOT" --arg mode "$boot_mode" '["/bin/sh",$root+"/wireguard-resume.sh",$mode]')
+        net_spawn qmi-wireguard-resume "$command" || true
+    fi
     if [ -f "$QM_ROOT/fx4k-auto-monitor.sh" ];then
         . "$QM_ROOT/fx4k-update-native.sh"
         fx4k_auto_bind > "$QM_RUN/fx4k-auto-bind.log" 2>&1 || true
