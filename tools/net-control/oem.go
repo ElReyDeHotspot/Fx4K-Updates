@@ -84,6 +84,20 @@ func oemOperation(command string) {
 	}
 	defer b.client.Close()
 	switch command {
+	case "mode-status":
+		v, e := readMode(b)
+		if e != nil {
+			output(nil, e)
+		}
+		output(modePublic(v), nil)
+	case "mode-apply":
+		var r ModeRequest
+		if e := input(&r); e != nil {
+			output(nil, e)
+		}
+		e := applyMode(b, r)
+		output(map[string]bool{"success": e == nil}, e)
+
 	case "wifi-status":
 		v, e := readWiFi(b)
 		if e != nil {

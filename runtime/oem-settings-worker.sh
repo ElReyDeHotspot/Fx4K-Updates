@@ -2,7 +2,7 @@
 . /data/qmanager-inseego/native.sh
 . "$QM_ROOT/network.sh"
 . "$QM_ROOT/dns-native.sh"
-case "${1:-}" in wifi) kind=wifi;;apn) kind=apn;;*) exit 1;;esac
+case "${1:-}" in wifi) kind=wifi;;apn) kind=apn;;mode) kind=mode;;*) exit 1;;esac
 pending=$QM_RUN/oem-$kind-pending.json
 error=$QM_RUN/oem-$kind-error
 job=$QM_RUN/oem-$kind-job.json
