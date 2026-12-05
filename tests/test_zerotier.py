@@ -7,7 +7,7 @@ class ZeroTier(unittest.TestCase):
  def setUp(self):
   self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.root=Path(self.tmp.name)
   for d in ['bin','config','state','run','lib']:(self.root/d).mkdir()
-  for name in ['zerotier-native.sh','zerotier-api.sh','service.sh']:
+  for name in ['zerotier-native.sh','zerotier-api.sh','zerotier-startup.sh','service.sh']:
    (self.root/name).write_text((BASE/'runtime'/name).read_text().replace('. /data/qmanager-inseego/native.sh',f'. "{self.root}/native.sh"').replace('[ -c /dev/net/tun ]','[ -f "$QM_ROOT/tun" ]'))
   (self.root/'native.sh').write_text(f'QM_ROOT="{self.root}"\nQM_RUN="$QM_ROOT/run"\nexport QM_ROOT QM_RUN\nPATH="$QM_ROOT/bin:$PATH";export PATH\numask 077\nnative_identity_guard(){{ [ "${{BAD_DEVICE:-0}}" = 0 ]; }}\n')
   (self.root/'network.sh').write_text('net_spawn(){ ctl spawn "$1" "$2" >/dev/null; }\nts_boot(){ return 1; }\n')
@@ -75,6 +75,7 @@ raise RuntimeError(kind)
 ''')
   for name in ['ubus','curl','iptables','ip6tables','ip']:self.exe('bin/'+name,f'#!/bin/sh\nexec "$QM_ROOT/bin/ctl" {name} "$@"\n')
   self.exe('bin/pidof','#!/bin/sh\nexit 1\n')
+  self.exe('bin/sync','#!/bin/sh\nprintf "sync\\n" >> "$QM_ROOT/sync-calls"\n')
  def exe(self,name,text):p=self.root/name;p.write_text(text);p.chmod(0o755)
  def state(self,value=None):
   p=self.root/'fixture.json'
@@ -88,6 +89,7 @@ raise RuntimeError(kind)
   self.assertIsNotNone(value,(proc.stdout,proc.stderr));return value
  def act(self,action,**values):return self.request({'action':action,'confirmed':True}|values)
  def shell(self,code):return subprocess.run(['sh','-c',f'. "{self.root}/native.sh";. "$QM_ROOT/network.sh";. "$QM_ROOT/zerotier-native.sh";'+code],text=True,capture_output=True,timeout=20)
+ def startup(self):return subprocess.run(['sh',str(self.root/'zerotier-startup.sh')],text=True,capture_output=True,timeout=20)
  def installed(self):
   value=self.act('install');self.assertTrue(value['success'],value);self.assertTrue(value['daemon_running']);return value
  def test_status_before_install_and_secret_filtering(self):
@@ -127,7 +129,58 @@ raise RuntimeError(kind)
  def test_unreadable_service_does_not_claim_networks_empty(self):
   self.installed();v=self.request(RPC_FAIL='1');self.assertTrue(v['daemon_running']);self.assertFalse(v['readable']);self.assertFalse(v['networks_known'])
  def test_boot_toggle_stop_and_resume(self):
-  self.installed();self.assertTrue(self.act('boot',enabled=True)['boot_enabled']);self.assertFalse(self.act('stop')['daemon_running']);self.assertEqual(self.shell('zt_resume').returncode,0);self.assertTrue(self.request()['daemon_running']);self.assertFalse(self.act('boot',enabled=False)['boot_enabled'])
+  self.installed();self.assertTrue(self.act('boot',enabled=True)['boot_enabled']);self.assertFalse(self.act('stop')['daemon_running']);self.assertEqual(self.shell('zt_resume').returncode,0);self.assertEqual(self.startup().returncode,0);self.assertTrue(self.request()['daemon_running']);self.assertFalse(self.act('boot',enabled=False)['boot_enabled'])
+ def test_boot_worker_retries_network_lock_contention(self):
+  self.installed();self.act('boot',enabled=True);self.act('stop')
+  with (self.root/'run/network-write.lock').open('w') as lock:
+   fcntl.flock(lock,fcntl.LOCK_EX);timer=threading.Timer(0.7,lambda:fcntl.flock(lock,fcntl.LOCK_UN));timer.start()
+   try:r=self.startup()
+   finally:timer.join()
+  self.assertEqual(r.returncode,0,r.stderr);self.assertTrue(self.request()['daemon_running']);self.assertTrue(self.request()['boot_enabled'])
+  self.assertEqual(json.loads((self.root/'run/zerotier-startup.json').read_text())['phase'],'complete')
+ def test_boot_worker_retries_deployment_lock_contention(self):
+  self.installed();self.act('boot',enabled=True);self.act('stop')
+  with (self.root/'run/deploy.lock').open('w') as lock:
+   fcntl.flock(lock,fcntl.LOCK_EX);timer=threading.Timer(0.7,lambda:fcntl.flock(lock,fcntl.LOCK_UN));timer.start()
+   try:r=self.startup()
+   finally:timer.join()
+  self.assertEqual(r.returncode,0,r.stderr);self.assertTrue(self.request()['daemon_running'])
+ def test_disable_during_boot_wait_prevents_late_start(self):
+  self.installed();self.act('boot',enabled=True);self.act('stop')
+  p=self.root/'config/zerotier.json'
+  def disable():v=json.loads(p.read_text());v['boot_enabled']=False;p.write_text(json.dumps(v))
+  with (self.root/'run/network-write.lock').open('w') as lock:
+   fcntl.flock(lock,fcntl.LOCK_EX);timer=threading.Timer(0.7,disable);timer.start()
+   try:r=self.startup()
+   finally:timer.join()
+  self.assertEqual(r.returncode,0,r.stderr);self.assertFalse(self.request()['daemon_running'])
+ def test_persistent_preference_survives_fresh_runtime(self):
+  self.installed();self.act('join',network_id=ID);self.act('boot',enabled=True)
+  s=self.state();s['services']={};self.state(s)
+  for p in (self.root/'run').iterdir():
+   if p.is_file():p.unlink()
+  self.assertTrue(self.request()['boot_enabled']);self.assertEqual(self.shell('zt_resume').returncode,0);self.assertEqual(self.startup().returncode,0)
+  self.assertEqual(self.request()['networks'][0]['id'],ID);self.assertTrue(self.request()['boot_enabled']);self.assertTrue(self.request()['daemon_running'])
+ def test_save_reports_failure_if_disk_flush_fails(self):
+  self.installed();self.exe('bin/sync','#!/bin/sh\nexit 1\n')
+  self.assertFalse(self.act('boot',enabled=True)['success']);self.assertFalse(self.request()['boot_enabled'])
+ def test_boot_disabled_does_not_start_or_install_client(self):
+  self.assertEqual(self.startup().returncode,0);self.assertFalse(self.request()['installed'])
+  self.installed();self.act('stop');self.assertEqual(self.startup().returncode,0);self.assertFalse(self.request()['daemon_running'])
+ def test_startup_failure_message_does_not_clear_saved_preference(self):
+  self.installed();self.act('boot',enabled=True);self.act('stop')
+  (self.root/'run/zerotier-startup.json').write_text('{"phase":"failed","message":"Try Start ZeroTier","updated_at":1}')
+  v=self.request();self.assertTrue(v['boot_enabled']);self.assertFalse(v['daemon_running']);self.assertEqual(v['boot_startup']['phase'],'failed')
+ def test_exhausted_startup_retries_report_failure_and_retain_preference(self):
+  self.installed();self.act('boot',enabled=True);self.act('stop')
+  (self.root/'bin/zerotier-one').write_text('binary no longer matches')
+  self.exe('bin/sleep','#!/bin/sh\nexit 0\n')
+  r=self.startup();self.assertNotEqual(r.returncode,0);v=self.request()
+  self.assertTrue(v['boot_enabled']);self.assertFalse(v['daemon_running']);self.assertEqual(v['boot_startup']['phase'],'failed')
+ def test_manual_stop_cancels_pending_boot_worker_without_clearing_preference(self):
+  self.installed();self.act('boot',enabled=True);self.assertEqual(self.shell('zt_resume').returncode,0)
+  self.assertIn('qmi-zerotier-startup',self.state()['services']);self.act('stop')
+  self.assertNotIn('qmi-zerotier-startup',self.state()['services']);self.assertTrue(self.request()['boot_enabled']);self.assertFalse(self.request()['daemon_running'])
  def test_changed_local_api_exposure_is_refused(self):
   self.installed();self.act('stop');p=self.root/'state/zerotier/local.conf';v=json.loads(p.read_text());v['settings']['allowManagementFrom']=['0.0.0.0/0'];p.write_text(json.dumps(v));self.assertFalse(self.act('start')['success'])
  def test_overlay_access_uses_owned_input_chains_and_cleanup(self):

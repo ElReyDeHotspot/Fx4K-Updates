@@ -1,0 +1,52 @@
+{
+  "version": "0.1.35+inseego.44-1",
+  "tested_date": "2026-12-05",
+  "runtime_sha256": "3736b088a3e7b629e13504716f571861633d2c89c622a20ec826d3ab4c257ee6",
+  "package_sha256": "17cf1298115980e2bd53fec8a11c2e21843ce3acfe0acdb3913396db2494400f",
+  "installed_changed_files_verified": 1110,
+  "checks_passed": [
+    "25 backend tests including boot lock contention, fresh runtime, durable saves, cancellation and exhausted retries",
+    "Production frontend build and browser startup-status/regression fixtures",
+    "Signed package hash, embedded source, predecessor and preservation checks",
+    "Real client recovered after a deliberately held network lock",
+    "User-requested real reboot: enabled setting retained and daemon started automatically",
+    "Same node identity after reboot; no network memberships added",
+    "Existing settings preserved except intentional planned-reboot log",
+    "Saved TTL/HL 64 and ICMPv6/HL-255 exclusions verified after native firewall regeneration",
+    "Persistent Inseego OTA OFF verified after reboot"
+  ],
+  "controlled_startup_test": {
+    "release44_installed": true,
+    "real_client_started": true,
+    "boot_enabled_readback": true,
+    "durable_setting_read_in_fresh_shell": true,
+    "stop_retains_boot_preference": true,
+    "boot_worker_waits_for_busy_network": true,
+    "automatic_start_recovers_after_lock_release": true,
+    "node_identity_and_preference_retained": true,
+    "disable_boot_readback": true,
+    "disabled_startup_stays_stopped": true,
+    "original_optional_off_state_restored": true,
+    "no_reboot_or_mangle_changes": true
+  },
+  "requested_reboot_test": {
+    "boot_setting_enabled_before_reboot": true,
+    "real_reboot_observed": true,
+    "enabled_preference_survives_reboot": true,
+    "daemon_starts_automatically_after_reboot": true,
+    "node_identity_and_memberships_retained": true,
+    "seconds_to_verified_start": 119.6,
+    "inseego_ota_still_off": true,
+    "original_optional_off_state_restored": true
+  },
+  "storage_cleanup": {
+    "obsolete_test_downloads_and_failed_update_staging_removed": true,
+    "physical_kib_reclaimed": 257480,
+    "final_available_kib": 528816,
+    "final_filesystem_usage_percent": 22,
+    "installed_applications_vendor_files_and_identities_retained": true
+  },
+  "final_state": "Original optional-OFF ZeroTier state restored on the test box; client startup preference is never enabled by default.",
+  "client_action": "Update to 44-1, keep Start on boot ON, and use Start ZeroTier once if the current service is already stopped.",
+  "privacy": "No credentials, tokens, node IDs, network IDs or public IP addresses included."
+}

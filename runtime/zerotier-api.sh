@@ -18,11 +18,12 @@ POST)
     if [ "$action" != install ];then zt_installed || zt_reject 'Install ZeroTier first.';fi
     case "$action" in
     install) zt_install || zt_reject 'ZeroTier installation/start did not complete. Refresh its status before retrying.';;
-    start) zt_start || zt_reject 'ZeroTier did not start. Another client or a port conflict may be present.';;
-    stop) zt_stop || zt_reject 'Stopping ZeroTier or removing its access rules is unverified. Refresh status.';;
+    start) zt_cancel_startup;zt_start || zt_reject 'ZeroTier did not start. Another client or a port conflict may be present.';;
+    stop) zt_cancel_startup;zt_stop || zt_reject 'Stopping ZeroTier or removing its access rules is unverified. Refresh status.';;
     boot)
         enabled=$(printf '%s' "$POST_DATA" | jq -er '.enabled|select(type=="boolean")|tostring') || zt_reject 'Choose whether ZeroTier starts on boot.'
-        zt_save "$enabled" || zt_reject 'Could not save the startup setting.';;
+        zt_save "$enabled" || zt_reject 'Could not save the startup setting.'
+        [ "$enabled" != false ] || zt_cancel_startup;;
     join|leave|settings)
         network=$(printf '%s' "$POST_DATA" | jq -er '.network_id|select(type=="string" and length==16)|ascii_downcase') || zt_reject 'Enter a 16-digit hexadecimal network ID.'
         case "$network" in *[!0-9a-f]*|0000000000000000) zt_reject 'Enter a valid ZeroTier network ID.';;esac

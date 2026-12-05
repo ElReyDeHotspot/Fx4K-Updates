@@ -2,7 +2,16 @@
 
 Signed OpenWrt package feed for enrolled deployments on the Inseego FX4210 with modem firmware 2.27.1 SVN 7.
 
-## Current update: 0.1.35+inseego.43-1
+## Current update: 0.1.35+inseego.44-1
+
+- Fixes ZeroTier remaining stopped after reboot while **Start on boot** stays ON.
+- Retries startup through busy network/update locks and keeps the saved preference separate from startup failure status.
+- Makes boot-preference saves durable before acknowledging success.
+- Verified automatic startup and unchanged node identity across a requested router reboot.
+
+See [client instructions and verification](docs/RELEASE-44.md).
+
+## Previous update: 0.1.35+inseego.43-1
 
 - Fixes clipped SSH terminal output and adds **Scroll to bottom**.
 - Makes the top **Disconnect Wi-Fi WAN** button act immediately.

@@ -38,7 +38,7 @@ zt_rpc(){
 zt_running(){ ubus call service list '{"name":"qmi-zerotier"}' 2>/dev/null | jq -e '.["qmi-zerotier"].instances.worker.running==true' >/dev/null; }
 zt_web_port(){ if jq -e '.marker=="QMI-INSEEGO-1" and .qmanager==80' "$QM_ROOT/config/web-ports.json" >/dev/null 2>&1;then echo 80;else echo 8080;fi; }
 zt_status(){
-    local installed=false running=false readable=false boot=false info='{}' networks='[]' peers='[]' access='[]'
+    local installed=false running=false readable=false boot=false info='{}' networks='[]' peers='[]' access='[]' startup='{}'
     zt_installed && installed=true
     jq -e '.boot_enabled==true' "$zt_config" >/dev/null 2>&1 && boot=true
     if [ "$installed" = true ] && zt_running;then
@@ -50,10 +50,30 @@ zt_status(){
         else info='{}';fi
     fi
     access=$(jq -ce 'select(type=="array")' "$zt_access" 2>/dev/null) || access='[]'
-    jq -n --argjson installed "$installed" --argjson running "$running" --argjson readable "$readable" --argjson boot "$boot" --argjson info "$info" --argjson networks "$networks" --argjson peers "$peers" --argjson access "$access" --argjson port "$(zt_web_port)" --slurpfile meta "$zt_meta" \
-      '{success:true,installed:$installed,daemon_running:$running,readable:$readable,boot_enabled:$boot,available_version:$meta[0].version,version:($info.version//null),node_id:($info.address//null),online:($info.online//null),networks:$networks,networks_known:$readable,peers:$peers,web_addresses:$access,web_port:$port}'
+    startup=$(jq -ce 'select(type=="object")|{phase,message,updated_at}' "$QM_RUN/zerotier-startup.json" 2>/dev/null) || startup='{}'
+    [ -n "$startup" ] || startup='{}'
+    jq -n --argjson installed "$installed" --argjson running "$running" --argjson readable "$readable" --argjson boot "$boot" --argjson startup "$startup" --argjson info "$info" --argjson networks "$networks" --argjson peers "$peers" --argjson access "$access" --argjson port "$(zt_web_port)" --slurpfile meta "$zt_meta" \
+      '{success:true,installed:$installed,daemon_running:$running,readable:$readable,boot_enabled:$boot,boot_startup:$startup,available_version:$meta[0].version,version:($info.version//null),node_id:($info.address//null),online:($info.online//null),networks:$networks,networks_known:$readable,peers:$peers,web_addresses:$access,web_port:$port}'
 }
-zt_save(){ jq -n --argjson boot "$1" '{schema:1,installed:true,boot_enabled:$boot}' > "$zt_config.new" && chmod 600 "$zt_config.new" && mv "$zt_config.new" "$zt_config"; }
+zt_boot_enabled(){ zt_installed && jq -e '.boot_enabled==true' "$zt_config" >/dev/null 2>&1; }
+zt_save(){
+    local boot=$1 new
+    case "$boot" in true|false) ;; *) return 1;;esac
+    [ ! -L "$zt_config" ] || return 1
+    new=$(mktemp "$QM_ROOT/config/.zerotier.XXXXXXXX") || return 1
+    jq -n --argjson boot "$boot" '{schema:1,installed:true,boot_enabled:$boot}' > "$new" && chmod 600 "$new" || { rm -f "$new";return 1; }
+    # Flush the new data before rename, then the rename before acknowledging
+    # the setting. A reboot immediately after saving must keep this choice.
+    sync && mv "$new" "$zt_config" && sync || { rm -f "$new";return 1; }
+    jq -e --argjson boot "$boot" '.schema==1 and .installed==true and .boot_enabled==$boot' "$zt_config" >/dev/null
+}
+zt_cancel_startup(){
+    ubus call service delete '{"name":"qmi-zerotier-startup"}' >/dev/null 2>&1 || true
+    zt_boot_write cancelled 'Automatic startup was cancelled by a manual action.'
+}
+zt_boot_write(){
+    jq -n --arg phase "$1" --arg message "$2" --argjson at "$(date +%s)" '{phase:$phase,message:$message,updated_at:$at}' > "$QM_RUN/zerotier-startup.new" && mv "$QM_RUN/zerotier-startup.new" "$QM_RUN/zerotier-startup.json"
+}
 zt_install(){
     if zt_installed;then zt_start;return;fi
     zt_capable || return 1
@@ -147,10 +167,9 @@ EOF
     fi
 }
 zt_resume(){
-    zt_installed || return 0
-    if jq -e '.boot_enabled==true' "$zt_config" >/dev/null 2>&1;then
-        (exec 9>"$QM_RUN/zerotier.lock";flock -n 9 || exit 0
-         exec 7>"$QM_RUN/network-write.lock";flock -n 7 || exit 0
-         zt_start)
-    fi
+    zt_boot_enabled || return 0
+    ubus call service list '{"name":"qmi-zerotier-startup"}' 2>/dev/null | jq -e '.["qmi-zerotier-startup"].instances.worker.running==true' >/dev/null && return 0
+    local command
+    command=$(jq -cn --arg root "$QM_ROOT" '["/bin/sh",$root+"/zerotier-startup.sh"]')
+    net_spawn qmi-zerotier-startup "$command"
 }
