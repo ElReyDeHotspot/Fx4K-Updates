@@ -1,5 +1,5 @@
 {
   "schema": 1,
-  "implementation": "Go stdlib network configuration helper",
-  "sha256": "70ddae2f1ee5c0640898124336607d2b9a20c8de85b6a8d45a60ae270dd0d570"
+  "implementation": "Go network helper with MIT-licensed goubus native OEM socket client",
+  "sha256": "704ea3f70ac104227687d779e1d9d6a4e2ea30dd999a8b943fc8a6ca04165a01"
 }

@@ -35,6 +35,8 @@ func main() {
 		os.Exit(1)
 	}
 	switch os.Args[1] {
+	case "wifi-status", "wifi-apply", "apn-status", "apn-apply":
+		oemOperation(os.Args[1])
 	case "warp-run":
 		var r WarpRequest
 		if e := input(&r); e != nil {

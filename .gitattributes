@@ -16,3 +16,5 @@ runtime/www/tools/*.zip binary
 tools/ssh-web/** text eol=lf
 tools/speedify-web/** text eol=lf
 tools/live-traffic/** text eol=lf
+tools/net-control/** text eol=lf
+runtime/licenses/goubus/** text eol=lf

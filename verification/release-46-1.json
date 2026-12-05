@@ -1,0 +1,48 @@
+{
+  "version": "0.1.35+inseego.46-1",
+  "runtime_sha256": "ad0362776b2bb8af29034ec4203a586c3e970b37a52bd32288b3be58d52c1f92",
+  "package_sha256": "f4fa3e47af1207dd753dd47a4620a571b6883a8eacbabdc1e31eac116d46cf5d",
+  "platform": "FX4210 OEM 2.27.1 SVN 7",
+  "go_regressions": "passed",
+  "cgi_worker_tests": 5,
+  "package_checks": "passed",
+  "native_oem": {
+    "wifi_guest_both_bands": true,
+    "mlo_enable_readback_restore": true,
+    "custom_apn_add_edit_delete": true,
+    "plmn_apn_add_edit_delete": true,
+    "original_settings_restored": true
+  },
+  "browser_fixture": {
+    "on_demand_read_no_background_writes": true,
+    "requested_menu_order": true,
+    "wifi_apply": true,
+    "apn_profile_form": true,
+    "mobile_layouts": true,
+    "fast_com_client_link": true
+  },
+  "installed_pages": {
+    "wifi_live_noop_apply_job_readback": true,
+    "apn_live_noop_apply_job_readback": true,
+    "fast_com_live_button": true,
+    "no_browser_errors": true
+  },
+  "installation": {
+    "installed_delta_files_match": 1195,
+    "no_router_reboot": true,
+    "ipv4_mangle_unchanged": true,
+    "ipv6_mangle_unchanged": true,
+    "preexisting_configuration_unchanged": true
+  },
+  "preservation": {
+    "inseego_ota_off": true,
+    "no_reboot_throughout_live_tests": true,
+    "private_requests_cleaned": true
+  },
+  "limits": [
+    "No new APN activation or cellular service reconnection was requested.",
+    "MLO OEM enable/readback was tested; no MLO client association test.",
+    "Fast.com link verified; an Internet speed measurement was not run.",
+    "Wi-Fi WAN was disabled on this router; active Wi-Fi WAN coexistence was not tested in this release."
+  ]
+}

@@ -1,0 +1,3 @@
+github.com/honeybbq/goubus/v2 v2.0.0-beta.4
+Commit: 5244d104a21c033cf54bfa07112e838a4a01c929
+MIT License. Native ubus socket client for on-demand OEM Wi-Fi and APN controls.

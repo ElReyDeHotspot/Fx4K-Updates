@@ -295,9 +295,11 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     {t_key:"cellular_information",url:"/cellular",icon:"cell_tower"},
     {t_key:"band_locking",url:"/cellular/cell-locking",icon:"signal_cellular_alt"},
     {t_key:"cell_scanner",url:"/cellular/cell-scanner",icon:"search"},
+    {t_key:"apn_management",url:"/cellular/apn",icon:"tune"},
     {t_key:"sim_selection",url:"/cellular/settings",icon:"sim_card"},
   ] },
   { groupKey: "local_network", items: [
+    {t_key:"wifi_controls",url:"/local-network/wifi-controls",icon:"router"},
     {t_key:"wifi_wan",url:"/local-network/wifi-wan",icon:"router"},
     {t_key:"manual_dns",url:"/local-network/manual-dns",icon:"hub"},
     {t_key:"ttl_mtu_settings",url:"/local-network/ttl-settings",icon:"tune"},
