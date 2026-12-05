@@ -1,0 +1,35 @@
+{
+  "version": "0.1.35+inseego.43-1",
+  "tested_date": "2026-12-04",
+  "runtime_sha256": "abf8c80f5b16bb212a540b972f53d0110fe7a6197104db8c8a03dc9182f6bf4c",
+  "package_sha256": "b5638cd1e1ad34b676b61af105f891b958c996efb3f112ad03aec14b228c5952",
+  "checks_passed": [
+    "Production frontend build",
+    "240-line real-renderer terminal scrollback, wheel scrolling and Scroll to bottom",
+    "No bottom-row clipping at desktop, short viewport or 375px mobile width",
+    "SSH explicit connection, password clearing, Ctrl+C, resizing, disconnect and disabled-service behavior",
+    "Wi-Fi Scan and Test actions, direct single-click disconnect request, retained connect confirmation and password clearing",
+    "Five feed-maintenance tests: targeted rewrite, unknown-feed preservation, backup/marker behavior, symlink rejection and shortcut ownership",
+    "Shell syntax and signed package/hash/predecessor/embedded-source/preservation checks",
+    "Connected device: base, packages and routing feeds update with valid signatures after archive repair",
+    "Connected device: speedtest shortcut invokes installed ndt7-client and completes upload/download testing",
+    "Installed browser: real SSH 240-line scrollback, wheel scrolling, Scroll to bottom and desktop/mobile clipping checks",
+    "Installed browser: actual top-button Wi-Fi disconnect without second confirmation",
+    "Original Wi-Fi OFF preference restored after temporary saved-network test",
+    "Post-installation signed refresh of all three distro feeds",
+    "Post-installation maintenance marker and real speedtest shortcut",
+    "Existing configuration and both mangle tables unchanged; no reboot; persistent Inseego OTA OFF"
+  ],
+  "device_installation": "Signed 43-1 installed and configured successfully; all 1,106 changed files verified against the signed package.",
+  "speed_test_scope": "Earlier no-SIM tests used Wi-Fi WAN. During post-installation verification, the latest M-Lab client IPv6 matched rmnet_data1, confirming cellular IPv6. The command follows active routing and is not bound to a specific WAN.",
+  "privacy": "No credentials, customer identifiers or public-IP test results are included.",
+  "installed_verification": {
+    "installed_delta_files_match": 1106,
+    "no_reboot": true,
+    "ipv4_mangle_unchanged": true,
+    "ipv6_mangle_unchanged": true,
+    "preexisting_configuration_unchanged": true
+  },
+  "wifi_disconnect_request_attempts": 2,
+  "shared_lock_note": "The first direct disconnect request encountered a shared-operation lock; a subsequent direct request completed. No extra confirmation was required."
+}

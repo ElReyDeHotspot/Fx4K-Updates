@@ -105,6 +105,11 @@ start|bind)
             ubus call service set "$spec" >/dev/null || true
         fi
     fi
+    if [ -f "$QM_ROOT/opkg-maintenance.sh" ];then
+        . "$QM_ROOT/network.sh"
+        command=$(jq -cn --arg root "$QM_ROOT" '["/bin/sh",$root+"/opkg-maintenance.sh"]')
+        net_spawn qmi-opkg-maintenance "$command" || true
+    fi
     if [ -f "$QM_ROOT/live-traffic-resume.sh" ];then
         . "$QM_ROOT/network.sh"
         command=$(jq -cn --arg root "$QM_ROOT" '["/bin/sh",$root+"/live-traffic-resume.sh"]')

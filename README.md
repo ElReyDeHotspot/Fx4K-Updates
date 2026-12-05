@@ -2,7 +2,16 @@
 
 Signed OpenWrt package feed for enrolled deployments on the Inseego FX4210 with modem firmware 2.27.1 SVN 7.
 
-## Current update: 0.1.35+inseego.42-1
+## Current update: 0.1.35+inseego.43-1
+
+- Fixes clipped SSH terminal output and adds **Scroll to bottom**.
+- Makes the top **Disconnect Wi-Fi WAN** button act immediately.
+- Repairs matching distro feeds once, preserving custom repositories and signature enforcement.
+- Adds the **speedtest** shell shortcut for the installed M-Lab client; it tests the active WAN route.
+
+See [scope and validation](docs/RELEASE-43.md). Installed and tested on the connected FX4210.
+
+## Previous update: 0.1.35+inseego.42-1
 
 - Adds opt-in **Automatic QManager updates**, using the signed feed on a daily, three-day or weekly schedule.
 - Clearly separates **QManager Software Updates** from **Inseego Router Firmware Updates (OTA)**. Inseego OTA stays OFF by default.

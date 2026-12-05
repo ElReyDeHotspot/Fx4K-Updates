@@ -5,7 +5,7 @@ import {Button} from "@/components/ui/button";
 import {Input} from "@/components/ui/input";
 import {Card,CardContent,CardDescription,CardHeader,CardTitle} from "@/components/ui/card";
 type Disposable={dispose():void};
-type Terminal={cols:number;rows:number;open(node:HTMLElement):void;loadAddon(addon:unknown):void;onData(callback:(data:string)=>void):Disposable;write(data:string|Uint8Array):void;focus():void;clear():void;dispose():void};
+type Terminal={cols:number;rows:number;open(node:HTMLElement):void;loadAddon(addon:unknown):void;onData(callback:(data:string)=>void):Disposable;write(data:string|Uint8Array):void;focus():void;clear():void;scrollToBottom():void;dispose():void};
 type Fit={fit():void};
 declare global{interface Window{Terminal?:new(options:Record<string,unknown>)=>Terminal;FitAddon?:{FitAddon:new()=>Fit}}}
 type Status={success:boolean;detail?:string;gateway_running:boolean;gateway_port:number;ssh_enabled:boolean;host:string;ssh_port:number;user:string};
@@ -46,6 +46,6 @@ export default function SSHTerminal(){
    {status&&!status.gateway_running&&<p className="text-sm text-muted-foreground">The terminal gateway is unavailable. Refresh after the QManager service finishes starting.</p>}
    {!!fingerprint&&<p className="break-all font-mono text-xs text-muted-foreground">Verified SSH host key: {fingerprint}</p>}
   </CardContent></Card>
-  <Card><CardHeader><div className="flex flex-wrap items-center justify-between gap-3"><CardTitle>Terminal</CardTitle><div className="flex gap-2"><Button variant="outline" size="sm" disabled={!connected} onClick={()=>socket.current?.send(new Uint8Array([3]))}>Ctrl+C</Button><Button variant="outline" size="sm" disabled={!ready} onClick={()=>terminal.current?.clear()}>Clear screen</Button></div></div></CardHeader><CardContent><div ref={node} role="application" aria-label="SSH terminal" className="min-h-96 overflow-hidden rounded-lg bg-[#0b1120] p-3" style={{height:"60vh",maxHeight:800,contain:"inline-size"}}/><p className="mt-3 text-xs text-muted-foreground">Disconnect or leave this page to close the SSH session. Use a trusted LAN or VPN connection.</p></CardContent></Card>
+  <Card><CardHeader><div className="flex flex-wrap items-center justify-between gap-3"><CardTitle>Terminal</CardTitle><div className="flex flex-wrap gap-2"><Button variant="outline" size="sm" disabled={!connected} onClick={()=>socket.current?.send(new Uint8Array([3]))}>Ctrl+C</Button><Button variant="outline" size="sm" disabled={!ready} onClick={()=>{terminal.current?.scrollToBottom();terminal.current?.focus();}}>Scroll to bottom</Button><Button variant="outline" size="sm" disabled={!ready} onClick={()=>terminal.current?.clear()}>Clear screen</Button></div></div></CardHeader><CardContent><div className="min-h-96 overflow-hidden rounded-lg bg-[#0b1120] p-3" style={{height:"60vh",maxHeight:800,contain:"inline-size"}}><div ref={node} role="application" aria-label="SSH terminal" className="h-full min-h-0 min-w-0 w-full overflow-hidden" /></div><p className="mt-3 text-xs text-muted-foreground">Scroll inside the terminal to review output, or use Scroll to bottom to return to the prompt. Disconnect or leave this page to close the SSH session. Use a trusted LAN or VPN connection.</p></CardContent></Card>
  </div>;
 }
