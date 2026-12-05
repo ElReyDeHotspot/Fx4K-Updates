@@ -19,3 +19,5 @@ Speedify GUI gateway: run `go test -mod=vendor ./...` and `go test -race -mod=ve
 Password recovery: `python3 -m unittest discover -s tests -p test_password_recovery.py` runs isolated checks for the manual web-password helper; it never changes a router password.
 
 Manual DNS/WARP/WireGuard: compile `tools/net-control` for the Linux host, then run `NET_CONTROL_TEST_BIN=/path/to/net-control python3 tests/test_network_vpn.py`. Provider tests use fake wgcf and never register with Cloudflare. `go test ./...` in the helper directory covers parsing, route plans, IPv6 bypass prevention, native firewall scoping and secret preservation. See [release 45](../docs/RELEASE-45.md) for hardware validation.
+
+Updater prerequisites: `python3 tests/test_update_prerequisites.py` on Linux exercises missing stat with an absent or registered service, retained prerequisite during rollback, dependency checksum rejection, existing system-stat compatibility, symlink refusal, and ubus failure. No system service or utility is changed.

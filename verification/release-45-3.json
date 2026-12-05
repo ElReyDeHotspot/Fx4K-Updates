@@ -1,0 +1,39 @@
+{
+  "version": "0.1.35+inseego.45-3",
+  "tested_on": "2026-12-05",
+  "platform": "FX4210 2.27.1 SVN 7",
+  "package": "qmanager-inseego_0.1.35+inseego.45-3_aarch64_cortex-a53.ipk",
+  "package_sha256": "c1930643d4d22a7bfc4d4d395cb944f0c8f24398c7fbf04ba6782eb544430831",
+  "runtime_sha256": "5bc7176b639513be2c57dddf83edbd29a8c4cda1a9fd1f5c1ca6b3c7c7dae572",
+  "tests": {
+    "updater_recovery_transactions": 9,
+    "dns_vpn_regressions": 12,
+    "zerotier_regressions": 25,
+    "arm64_prerequisite_with_no_stat_in_path": true,
+    "arm64_prerequisite_with_unset_ld_library_path": true,
+    "uid_gid_permissions_size_mtime_device_inode_match": true,
+    "signed_install_with_service_absent": true,
+    "web_health_verified": true,
+    "package_index_delta_source_checks": true
+  },
+  "preservation": {
+    "installed_delta_files_match": 1152,
+    "no_router_reboot": true,
+    "ipv4_mangle_unchanged": true,
+    "ipv6_mangle_unchanged": true,
+    "preexisting_configuration_unchanged": true
+  },
+  "inseego_ota_off": true,
+  "stat_prerequisite": {
+    "schema": 1,
+    "implementation": "GNU coreutils stat 9.3-1 (existing pinned baseline dependency)",
+    "license": "GPL-3.0-or-later",
+    "package": "dependencies/coreutils-stat_9.3-1_aarch64_cortex-a53.ipk",
+    "package_sha256": "d092e248cede33290fa7cc18d1137a83ab56d6b8f249f573ab8f6b0a43f9c9ae",
+    "member": "./usr/libexec/stat-coreutils",
+    "sha256": "06d53f3a1470a66560f89775dbb01d3ad8204bc6aa320001777f319b07557205",
+    "size_bytes": 131153,
+    "use": "Verified extraction of the existing bundled dependency for app-local prerequisite repair"
+  },
+  "warp_registration_or_license_verification_performed": false
+}

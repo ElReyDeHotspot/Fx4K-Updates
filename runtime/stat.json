@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "implementation": "GNU coreutils stat 9.3-1 (existing pinned baseline dependency)",
+  "license": "GPL-3.0-or-later",
+  "package": "dependencies/coreutils-stat_9.3-1_aarch64_cortex-a53.ipk",
+  "package_sha256": "d092e248cede33290fa7cc18d1137a83ab56d6b8f249f573ab8f6b0a43f9c9ae",
+  "member": "./usr/libexec/stat-coreutils",
+  "sha256": "06d53f3a1470a66560f89775dbb01d3ad8204bc6aa320001777f319b07557205",
+  "size_bytes": 131153,
+  "use": "Verified extraction of the existing bundled dependency for app-local prerequisite repair"
+}

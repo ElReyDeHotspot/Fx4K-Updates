@@ -131,6 +131,11 @@ start|bind)
         fx4k_auto_bind > "$QM_RUN/fx4k-auto-bind.log" 2>&1 || true
     fi
     ;;
-stop) ubus call service delete '{"name":"qmanager-inseego"}';;
+stop)
+    services=$(ubus call service list '{"name":"qmanager-inseego"}') || exit 1
+    printf '%s' "$services" | jq -e 'type=="object"' >/dev/null || exit 1
+    if printf '%s' "$services" | jq -e 'has("qmanager-inseego")' >/dev/null;then
+        ubus call service delete '{"name":"qmanager-inseego"}'
+    fi;;
 *) echo 'Usage: service.sh start|bind|stop'; exit 2;;
 esac

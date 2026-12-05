@@ -6,6 +6,8 @@ umask 077
 
 root=/data/qmanager-inseego
 run=/var/run/qmanager-inseego
+PATH="$root/bin:$PATH"
+export PATH
 release=$root/state/fx4k-release
 version='@VERSION@'
 digest='@SHA@'
@@ -98,8 +100,46 @@ done < "$job/files"
 exec 7>"$run/network-write.lock"
 flock -n 7 || fail 'a network settings change is in progress'
 
+# Older full installations can contain coreutils-stat's IPK without having
+# installed it. The old service sources native.sh even for "stop", so repair
+# this prerequisite before stopping it or touching the runtime file list.
+# The candidate belongs to the already hash-verified signed delta. Keeping
+# this prerequisite across rollback lets the predecessor start again too.
+if [ "$(stat -c %u "$run" 2>/dev/null || true)" != 0 ];then
+    # This IPK is already part of the supported full-install baseline. Pin it
+    # explicitly and extract only its stat executable, without recursively
+    # invoking opkg while postinst owns opkg's global lock.
+    stat_package=$root/dependencies/coreutils-stat_9.3-1_aarch64_cortex-a53.ipk
+    test ! -L "$root/dependencies" && test -f "$stat_package" && test ! -L "$stat_package" || fail 'bundled stat prerequisite is missing'
+    printf '%s  %s\n' d092e248cede33290fa7cc18d1137a83ab56d6b8f249f573ab8f6b0a43f9c9ae "$stat_package" | sha256sum -c - >/dev/null || fail 'bundled stat prerequisite checksum failed'
+    mkdir -p "$job/bootstrap/usr/libexec"
+    tar -xzOf "$stat_package" ./data.tar.gz > "$job/stat-data.tar.gz"
+    tar -xzf "$job/stat-data.tar.gz" -C "$job/bootstrap" ./usr/libexec/stat-coreutils
+    candidate=$job/bootstrap/usr/libexec/stat-coreutils
+    printf '%s  %s\n' 06d53f3a1470a66560f89775dbb01d3ad8204bc6aa320001777f319b07557205 "$candidate" | sha256sum -c - >/dev/null || fail 'stat executable checksum failed'
+    test -f "$candidate" && test ! -L "$candidate" && test -x "$candidate" || fail 'stat prerequisite is not executable'
+    test "$("$candidate" -c %u "$run")" = 0 || fail 'stat prerequisite cannot verify the runtime directory owner'
+    test "$("$candidate" -c %u "$root")" = 0 || fail 'the installation directory is not root-owned'
+    test ! -L "$root/bin" && test -d "$root/bin" || fail 'unsafe application tool directory'
+    test "$("$candidate" -c %u "$root/bin")" = 0 || fail 'the application tool directory is not root-owned'
+    test ! -e "$root/bin/stat" && test ! -L "$root/bin/stat" || fail 'an existing application stat tool is unusable'
+    stat_tmp=$(mktemp "$root/bin/.stat-bootstrap.XXXXXXXX")
+    cp "$candidate" "$stat_tmp" && chmod 755 "$stat_tmp" &&
+        test "$("$stat_tmp" -c %u "$run")" = 0 && mv "$stat_tmp" "$root/bin/stat" || {
+        rm -f "$stat_tmp";fail 'could not install the stat prerequisite';
+    }
+    sync
+    echo 'Installed verified application stat prerequisite.'
+fi
+
 : > "$job/touched"
-sh "$root/service.sh" stop
+services=$(ubus call service list '{"name":"qmanager-inseego"}') || fail 'could not inspect the QManager service before update'
+printf '%s' "$services" | jq -e 'type=="object"' >/dev/null || fail 'invalid QManager service status'
+if printf '%s' "$services" | jq -e 'has("qmanager-inseego")' >/dev/null;then
+    sh "$root/service.sh" stop
+else
+    echo 'QManager is already stopped; continuing the signed update.'
+fi
 while IFS= read -r file; do
     parent=$(dirname "$file")
     mkdir -p "$root/$parent" "$job/backup/$parent"

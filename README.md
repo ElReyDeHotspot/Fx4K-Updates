@@ -2,14 +2,15 @@
 
 Signed OpenWrt package feed for enrolled deployments on the Inseego FX4210 with modem firmware 2.27.1 SVN 7.
 
-## Current update: 0.1.35+inseego.45-2
+## Current update: 0.1.35+inseego.45-3
 
+- Repairs updates on older clients with missing `stat`, and safely updates when QManager is already stopped.
 - Adds **Manual DNS** with carrier, popular IPv4/IPv6 presets and custom addresses.
 - Adds optional **WARP / WARP+** setup and profile import.
 - Adds full **WireGuard client and server** controls, generated client configurations, private exports, boot settings and live handshakes/byte counters.
 - Tested DNS changes, client/server tunnels, LAN forwarding and Internet sharing on the connected FX4210 in both address families. Live WARP+ entitlement still requires the customer's license and a successful tunnel check.
 
-See [setup and validation](docs/RELEASE-45.md).
+See [client update recovery](docs/RELEASE-45-3.md) and [DNS/VPN setup](docs/RELEASE-45.md).
 
 ## Previous update: 0.1.35+inseego.44-1
 
