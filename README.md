@@ -1,259 +1,189 @@
-# Fx4K Updates
-
-Signed OpenWrt package feed for enrolled deployments on the Inseego FX4210 with modem firmware 2.27.1 SVN 7.
-
-## Current update: 0.1.35+inseego.45-3
-
-- Repairs updates on older clients with missing `stat`, and safely updates when QManager is already stopped.
-- Adds **Manual DNS** with carrier, popular IPv4/IPv6 presets and custom addresses.
-- Adds optional **WARP / WARP+** setup and profile import.
-- Adds full **WireGuard client and server** controls, generated client configurations, private exports, boot settings and live handshakes/byte counters.
-- Tested DNS changes, client/server tunnels, LAN forwarding and Internet sharing on the connected FX4210 in both address families. Live WARP+ entitlement still requires the customer's license and a successful tunnel check.
-
-See [client update recovery](docs/RELEASE-45-3.md) and [DNS/VPN setup](docs/RELEASE-45.md).
-
-## Previous update: 0.1.35+inseego.44-1
-
-- Fixes ZeroTier remaining stopped after reboot while **Start on boot** stays ON.
-- Retries startup through busy network/update locks and keeps the saved preference separate from startup failure status.
-- Makes boot-preference saves durable before acknowledging success.
-- Verified automatic startup and unchanged node identity across a requested router reboot.
-
-See [client instructions and verification](docs/RELEASE-44.md).
-
-## Previous update: 0.1.35+inseego.43-1
-
-- Fixes clipped SSH terminal output and adds **Scroll to bottom**.
-- Makes the top **Disconnect Wi-Fi WAN** button act immediately.
-- Repairs matching distro feeds once, preserving custom repositories and signature enforcement.
-- Adds the **speedtest** shell shortcut for the installed M-Lab client; it tests the active WAN route.
-
-See [scope and validation](docs/RELEASE-43.md). Installed and tested on the connected FX4210.
-
-## Previous update: 0.1.35+inseego.42-1
-
-- Adds opt-in **Automatic QManager updates**, using the signed feed on a daily, three-day or weekly schedule.
-- Clearly separates **QManager Software Updates** from **Inseego Router Firmware Updates (OTA)**. Inseego OTA stays OFF by default.
-- Adds **Live Traffic** with raw byte totals, per-device/application observations, DNS identification, recent flows and CSV export.
-- Adds website/domain and device Internet block lists, with independent enable/disable controls.
-
-See [setup, monitoring scope, blocking limitations and validation](docs/RELEASE-42.md).
-
-## Previous update: 0.1.35+inseego.41-1
-
-- Fixes blank Speedify JSON responses on fresh devices with no cached WAN state.
-- Restores Install after an interrupted download, while keeping it disabled during a real installer operation.
-- Adds a clear **Retry status** action for unavailable or incomplete responses.
-
-See [Speedify installation-state fix and validation](docs/RELEASE-41.md).
-
-## Previous update: 0.1.35+inseego.40-2
-
-- Adds **Forgot password?** instructions for resetting only the QManager login password through USB ADB.
-- Includes a manual, root-only QManager reset helper; router settings are retained.
-- Retains the one-time firmware OTA default OFF and optional Speedify installation.
-
-See [password recovery instructions and validation](docs/RELEASE-40.md).
-
-## Previous update: 0.1.35+inseego.39-1
-
-- Sets firmware OTA to **OFF** automatically once after this update, including devices that previously had OTA enabled.
-- Uses the reversible saved-URL protection and disables automatic polling. Clients may turn OTA ON afterward; that choice remains saved.
-- Leaves QManager’s signed updates available and preserves the optional Speedify installation flow.
-
-See [OTA default behavior and verification](docs/RELEASE-39.md).
-
-## Previous update: 0.1.35+inseego.38-6
-
-- Adds **Local Network > WAN Bonding** with optional Speedify installation, Router License activation, connection controls, mode and WAN priorities.
-- Embeds Speedify’s official graphical dashboard, with equal-width cards and aligned controls across desktop and mobile.
-- Keeps Speedify in a private network namespace; uses owned forwarding/NAT and LAN IPv4 policy rules while preserving native WAN routing and mangle rules.
-- Fixes recorder hooks so they return to the native startup/shutdown dispatcher; restores normal later-service startup and OTA protection.
-- Downloads the pinned vendor client and official GUI directly instead of bundling proprietary binaries or replacing the router's web server.
-
-See [Speedify setup, scope and validation](docs/RELEASE-38.md). Activation requires a Speedify Router License; IPv6 remains native.
-
-## Previous update: 0.1.35+inseego.37-3
-
-- Adds continuous Smart SQM with independent upload/download control, configurable rate floors and active cellular interface following.
-- Adds an independent persistent reboot recorder and downloadable reports under System.
-- Adds a Home Screen battery card showing installation status and charge percentage, with explicit unavailable/stale handling.
-
-See [controls, validation and limitations](docs/RELEASE-37.md). A/A+ is a target and requires client-side verification.
-
-## Previous update: 0.1.35+inseego.36-1
-
-- Adds **Smart Tune** to SQM: capacity measurement, automatic rate trials and repeated grade verification.
-- Targets A+ and favors faster profiles within the best repeated grade; saves a verified profile or restores the previous settings.
-- Provides progress, cancellation, persistent results and manual override. Calibration runs only on demand.
-
-See [Smart Tune behavior and verification](docs/RELEASE-36.md). Cellular conditions and IPA forwarding paths still require client-side validation.
-
-## Previous update: 0.1.35+inseego.35-4
-
-- Adds **Local Network > SQM** with HTB + FQ-CoDel, explicit WAN selection, rate limits, startup preference and queue counters.
-- Adds a confirmed **Test bufferbloat** action with idle/loaded latency, throughput, indicative grade and before/after results.
-- Preserves native modem queues and existing TTL/HL, Traffic Engine and IPA settings; remains off until explicitly applied.
-- Includes a detailed [FX4200 hardware specification sheet and diagrams](docs/FX4200-SPECIFICATIONS.md).
-
-See [SQM controls, pre/post measurements and limitations](docs/RELEASE-35.md). The connected cellular test improved from indicative C to A at conservative 10/2 Mbit/s limits; this is not a client-side Waveform certification.
-
-## Previous update: 0.1.35+inseego.34-2
-
-- Adds **SSH Terminal** immediately beneath **AT Terminal**.
-- Provides an interactive root SSH terminal with resizing, Ctrl+C and disconnect controls.
-- Uses the existing router SSH password, verified native host keys and QManager session authentication.
-- Includes the ARM64 gateway, offline terminal renderer, sources and license notices.
-
-See [SSH Terminal and validation](docs/RELEASE-34.md). Install through **System Settings > Software Update > Update CustomGUI**.
-
-## Previous update: 0.1.35+inseego.33-3
-
-- Adds **Monitoring > ZeroTier** directly beneath Tailscale.
-- Provides an optional **Install and start ZeroTier** button, start/stop, startup preference, network join/leave, permissions and peer status.
-- Bundles a verified ARM64 ZeroTier 1.16.2 client, its build script, upstream source and license notices.
-- Starts new network memberships with default routes, public routes and DNS disabled.
-
-See [ZeroTier controls and validation](docs/RELEASE-33.md). Updating QManager makes the install option available; it does not activate ZeroTier automatically.
-
-## Previous update: 0.1.35+inseego.32-1
-
-- Keeps secondary NR bands, PCI and configured bandwidth visible while fresh polls confirm the same SIM and serving context.
-- Clears retained configuration after cell/SIM/frequency changes, disconnects, query failures or polling gaps.
-- Shows the original report age and identifies retained values as configured channel bandwidth.
-
-See [CA cache handling and device validation](docs/RELEASE-32.md). Install through **System Settings > Software Update > Update CustomGUI**.
-
-## Previous update: 0.1.35+inseego.31-3
-
-- Adds **System Settings > Firmware OTA**, with ON/OFF and verified configuration status.
-- OFF redirects the default and carrier-specific firmware URLs to a closed local endpoint and disables automatic polling.
-- ON restores the exact original addresses and saved polling setting.
-- Retains native updater services and watchdog settings. Signed QManager updates remain available.
-
-See [firmware OTA control and connected-device validation](docs/RELEASE-31.md). Install through **System Settings > Software Update > Update CustomGUI**.
-
-## Previous update: 0.1.35+inseego.30-2
-
-- Fixes the Wi-Fi eSIM download proxy losing its upstream DNS during SIM changes.
-- Isolates the resolver directory so firmware atomic file replacement cannot redirect Wi-Fi DNS queries to a cellular DNS server.
-- Activates an updated proxy helper automatically during installation, while retaining the saved Wi-Fi connection.
-
-See [resolver fix and connected-device validation](docs/RELEASE-30.md). Install through **System Settings > Software Update > Update CustomGUI**.
-
-## Previous update: 0.1.35+inseego.29-2
-
-- Adds **Local Network > Wi-Fi WAN**: scan, join a 5 GHz WPA2 upstream network, verify Internet and restore previous WAN priorities on disconnect.
-- Adds **Wi-Fi WAN** to the eSIM download routes, with an isolated resolver and a loopback HTTPS tunnel bound to Wi-Fi.
-- Keeps the router's access points running; the 5 GHz AP follows the upstream channel. IPv4 prefers Wi-Fi; the existing IPv6 WAN policy is retained.
-- Saves the derived WPA2 key privately for reconnecting after startup. API responses contain no password or key.
-
-**Limitation in .29, fixed in .30:** Wi-Fi remains associated during physical/eSIM switching, but Internet continuity is not yet reliable: 19 of 43 HTTPS probes failed in the full switching test. See the [test evidence](verification/release-29-sim-roundtrip.json).
-
-See [Wi-Fi WAN setup and validation](docs/RELEASE-29.md). Install through **System Settings > Software Update > Update CustomGUI**.
-
-## Previous update: 0.1.35+inseego.28-2
-
-- **Use eSIM** now prepares the eUICC, selects Slot2, enables the chosen profile if needed and verifies cellular Internet in one confirmed action.
-- **Download and use eSIM** handles a newly installed profile automatically, with a download-only option.
-- Uses visible mobile profile cards, immediate SIM-status refresh and separate IPv4/IPv6 test results.
-- Fixes IP reporting for the actual cellular interface, including `rmnet_data1`.
-
-See [streamlined eSIM workflow and validation](docs/RELEASE-28.md). Install through **System Settings > Software Update > Update CustomGUI**.
-
-## Previous update: 0.1.35+inseego.27-1
-
-- Fixes the bundled modem-agent parser to allow a blank MatchingID for EID-based carrier downloads.
-- Accepts the SM-DP+ hostname, short QR format or complete LPA code, preserving an empty ID exactly.
-- Includes a reproducible hash-guarded binary patch and ARM emulation regression checks. Live T-Mobile download verified on the connected FX4210; the downloaded profile remains disabled.
-
-See [address-only activation release notes and validation](docs/RELEASE-27.md). Install through **System Settings > Software Update > Update CustomGUI**.
-
-## Previous update: 0.1.35+inseego.26-1
-
-- Removes the Simbase APN and roaming-guard presets; Automatic and Custom remain.
-- Explains the bundled modem-agent limitation for address-only activation codes.
-
-See [release notes and validation](docs/RELEASE-26.md). Install through **System Settings â†’ Software Update â†’ Update CustomGUI**.
-
-## Previous update: 0.1.35+inseego.25-1
-
-- Replaces **Power off eSIM** with **Return to Physical â†’ Slot 1 | Slot 2**.
-- Verifies physical mapping and SIM readiness, with timeout and previous-route restoration.
-- Reconciles stale SIM-manager switching state using coherent native modem readback.
-- Keeps recovery available while the old switching flag is stuck; neither physical slot is locked.
-
-See [physical SIM recovery notes and validation](docs/RELEASE-25.md). Install through **System Settings â†’ Software Update â†’ Update CustomGUI**.
-
-## Previous update: 0.1.35+inseego.24-1
-
-- Replaces eSIM JSON and command dumps with labeled EID, eUICC readiness, profile ICCIDs, active SIM identity, network and signal fields.
-- Separates physical-SIM identity from eSIM profile identity and marks old snapshots.
-- Adds clear operation progress, completion and failure messages. Raw data stays under Advanced diagnostics.
-
-See [readable eSIM release notes](docs/RELEASE-24.md). Install through **System Settings â†’ Software Update â†’ Update CustomGUI**.
-
-## Previous update: 0.1.35+inseego.23-2
-
-- Simplifies SIM Selection to **Select Slot1**, **Select Slot2**, **Setup eSIM**, and **Power off eSIM**. Both physical slots remain available.
-- Fixes selection of detected, uninitialized SIMs.
-- Adds fresh NR secondary band, PCI and configured channel bandwidth when the modem reports BWP configuration. Secondary signal stays unknown.
-- Corrects NR CA status, partial bandwidth totals and duplicate carrier rows.
-
-See [release notes and validation](docs/RELEASE-23.md). Install through **System Settings â†’ Software Update â†’ Update CustomGUI**.
-
-## Previous update: 0.1.35+inseego.22-1
-
-- Adds **APN/roaming/mobile-data controls**, including automatic, Simbase, custom APN and the optional Simbase RoamGuard preset.
-- Adds **Workstation USB proxy** downloads with a downloadable Windows/Python helper and a proxy check.
-- Adds **Guided full setup**, saved progress across reboot, and native modem/SIM status.
-
-See [full eSIM setup release notes](docs/RELEASE-22.md). This cumulative update accepts `.19-1`, `.20-2`, `.20-3` and `.21-1`. Live hardware verification is pending; automated and simulated UI checks are recorded in `verification/release-22.json`.
-
-## Previous update: 0.1.35+inseego.21-1
-
-- Adds **eSIM management** under **Cellular â†’ SIM selection**: EID/profiles, one-time unlock, eUICC power, LPA download and profile enabling.
-- Includes the executable owner-supplied `modem-agent`; no manual ADB push is needed for QManager.
-- Uses authenticated, confirmed background operations and the existing signed-update/rollback mechanism. Installation does not unlock, activate or switch an eSIM.
-
-This cumulative update accepts the enrolled `.19-1`, `.20-2` and `.20-3` releases. See [eSIM release notes](docs/RELEASE-21.md) for setup and build instructions.
-
-## Previous update: 0.1.35+inseego.20-3
-
-- Adds NR primary and secondary **serving frequencies** to the CA information, separate from neighbor frequencies. The carrier list refreshes during speedtests. Missing secondary band, PCI, bandwidth and signal values remain unknown.
-- Adds **CustomGUI updates** with **Check for updates** and **Update CustomGUI** under **System Settings â†’ Software Update**.
-- Uses the existing signed package feed, authenticated same-origin requests, background installation, predecessor verification and rollback.
-
-This cumulative release upgrades either the enrolled **0.1.35+inseego.19-1** baseline (runtime hash `7782b06acaf2c7e3ee98f1e2d0090b5da96198ba26e110f2f3df47351f28ab7b`) or **0.1.35+inseego.20-2** (runtime hash `bf9d9b01e31fcebd6862dc468cb0a6fba543fbf30716bbc12f1375e7e9993113`).
-
-**Stale box or missing the button?** Follow the [step-by-step update, enrollment and recovery guide](docs/UPDATING.md), including its checksum-verified updater refresh. Then already enrolled `.19-1` boxes can install this release and its new button with:
-
-```sh
-/data/.fx4k-updates/fx4k-update
+# FX4200 / FX4210 board specification sheet
+
+[Official datasheet (PDF)](https://static.inseego.com/us/download/fx4200-datasheet.pdf) · [Onboard / enroll a box](#onboard-and-enroll-a-box) · [Updates log](UPDATES.md)
+
+Verified against the connected FX4210 on **December 4, 2026**. This sheet combines manufacturer specifications with read-only Linux inspection. It is a functional overview, not a PCB schematic or teardown. Firmware, carrier variants and usable resources can differ between units.
+
+## Board overview
+
+Solid connections group functional components; they do not establish undocumented internal buses or chip packaging.
+
+```mermaid
+flowchart TB
+    subgraph Router["Inseego FX4200 product · FX4210 model"]
+        Platform["Qualcomm Dragonwing FWA Gen 3 platform<br/>Linux board: SDXPINN IDP CPE V2 MOONRISE"]
+        CPU["Application CPU<br/>4 × ARM Cortex-A55 · up to 2.208 GHz<br/>AArch64 / ARMv8"]
+        RAM["Linux-visible memory<br/>1,612,972 KiB · approximately 1.54 GiB<br/>Physical DRAM capacity not independently verified"]
+        Flash["NAND / MTD storage<br/>56 exposed partitions · 2 GiB allocated<br/>UBI system and data volumes"]
+        Modem["Inseego RM4210 module<br/>Qualcomm Snapdragon SDX72 Modem-RF<br/>5G sub-6 GHz / LTE"]
+        IPA["Qualcomm IP Accelerator<br/>Vendor IPA, GSI and client drivers<br/>Hardware traffic acceleration"]
+        WiFi["Wi-Fi 7 · manufacturer: 2×2 MU-MIMO<br/>Board identifier includes QCN9224<br/>EHT capability visible to iw"]
+        Ethernet["Ethernet<br/>2 × 2.5 GbE RJ45<br/>2 × 1 GbE RJ45"]
+        USB["USB-C data: USB 3.1<br/>Separate USB-C PD power"]
+        SIM["2 × physical nano-SIM<br/>Test unit also exposes an eUICC<br/>QManager supports physical/eSIM selection"]
+        Platform --- CPU
+        CPU --- RAM
+        CPU --- Flash
+        Platform --- Modem
+        Modem --- IPA
+        Platform --- WiFi
+        Platform --- Ethernet
+        Platform --- USB
+        Modem --- SIM
+    end
+    Power["12 V / 2.5 A, 30 W adapter<br/>5050 mAh backup battery"] --- Router
+    Antennas["4 external cellular SMA connectors<br/>Internal antennas"] --- Modem
 ```
 
-After verified completion, reload CustomGUI and use the buttons for later updates. See [release notes and verification](docs/RELEASE-20.md).
+## Hardware specifications
 
-## Enroll an existing installation
+| Component | Specification | Evidence / qualification |
+|---|---|---|
+| Product / model | FX4200 / FX4210 | Manufacturer naming; connected model FX4210 |
+| Platform | Qualcomm Dragonwing FWA Gen 3 | Manufacturer |
+| Device-tree model | Qualcomm Technologies, Inc. SDXPINN IDP CPE V2 MOONRISE | `/proc/device-tree/model` |
+| Device-tree compatible | `qcom,sdxpinn-idp`, `qcom,sdxpinn`, `qcom,idp` | `/proc/device-tree/compatible` |
+| OpenWrt board identifier | `ap-sdxpinn-qcn9224-V1` | `/tmp/sysinfo/board_name` |
+| Application CPU | Four ARM Cortex-A55 cores, ARMv8/AArch64 | Four `/proc/cpuinfo` entries; ARM implementer `0x41`, part `0xd05` |
+| Maximum CPU frequency | 2,208,000 kHz per core | CPU0–CPU3 cpufreq limits; this is a maximum, not a constant operating frequency |
+| CPU features | NEON/ASIMD, AES, PMULL, SHA1/SHA2, CRC32, atomics and half-precision features | Reported by the kernel; not a cryptographic performance benchmark |
+| Linux-visible RAM | 1,612,972 KiB, approximately 1.54 GiB | `MemTotal`; excludes memory reserved outside Linux. Do not interpret this as the fitted DRAM chip capacity |
+| Flash layout | NAND, 56 MTD partitions totalling 2,147,483,648 bytes (2 GiB) | `/proc/mtd`, MTD type; exposed partition allocation, not a raw flash-chip identification |
+| System flash partition | `system`: 1,593,573,376 bytes | MTD55; contains UBI volumes |
+| Mounted root filesystem | `ubi0:rootfs_b`, 333,468 KiB filesystem capacity | `df -k /`; active slot on the inspected firmware |
+| Mounted persistent data | `ubi0:usrfs`, 675,100 KiB filesystem capacity | `df -k /data`; free space varies with installations |
+| Firmware partition structure | Paired boot, modem, IPA firmware and other `_b` partitions | Observed partition names; this does not establish a safe flashing or rollback procedure |
+| Modem module | Inseego RM4210 | Manufacturer |
+| Cellular chipset | Snapdragon SDX72 Modem-RF System | Manufacturer. Internal `sdx75` build labels are retained as software identifiers, not substituted for the published modem model |
+| Cellular technologies | 5G sub-6 GHz and LTE Cat 20 | Manufacturer; carrier, bands and aggregation depend on variant, firmware and network |
+| Advertised peak cellular rates | Up to 7.5 Gbit/s download / 3 Gbit/s upload | Manufacturer theoretical maximum; **not measured throughput or SQM capacity** |
+| Cellular antenna connectors | Four external SMA connectors | Manufacturer |
+| Physical SIM slots | Two 4FF nano-SIM slots | Manufacturer |
+| eSIM on this test unit | eUICC accessible through the integrated modem-agent workflow | Observed QManager integration; no EID, ICCID or subscriber details are published here |
+| Wi-Fi | Wi-Fi 7, 2×2 MU-MIMO | Manufacturer; Linux reports EHT capabilities. Supported capability lists do not establish the currently selected channel width or active spatial streams |
+| Wi-Fi board label | QCN9224 in the OpenWrt board identifier | Software label; package marking was not physically inspected |
+| Ethernet ports | Two 2.5 GbE plus two 1 GbE RJ45 | Manufacturer; not a claim that every port is currently negotiating at its maximum |
+| USB | USB 3.1 Type-C data and separate USB PD Type-C power | Manufacturer; RNDIS data interface observed on this unit |
+| Location | Standalone GNSS | Manufacturer |
+| Backup battery | 5050 mAh rechargeable Li-ion | Manufacturer; no runtime or battery-health measurement performed |
+| Included adapter | 30 W, 12 V / 2.5 A | Manufacturer |
+| Dimensions / mass | 210 × 140 × 54 mm; 1.47 kg | Manufacturer |
+| Temperature | 0–40 °C normal operation; −10–50 °C with limitations | Manufacturer; limitations depend on the product documentation |
 
-Paste this line into an existing root SSH session on the FX4210. Enrollment requires CustomGUI 0.1.35-inseego.19 to be installed and initialized, plus network access to GitHub.
+## Running software and queue-management capability
+
+| Item | Verified value / consequence |
+|---|---|
+| Firmware identifiers | HLA 2.27.1; OS 5.15.1.2; App 1.083.1.6, build 774 |
+| Kernel | Vendor Linux `5.15.153-perf-HLA_2.27.1_OS_5.15.1.2_App_1.083.1.6_774-dirty`, SMP PREEMPT, AArch64 |
+| OpenWrt userspace | 23.05.4, `r24012-d8dd03c46f` |
+| OpenWrt target / package architecture | `sdx75/generic` / `aarch64_cortex-a53`; the package architecture name does not override the observed Cortex-A55 CPU identification |
+| Traffic-control utility | `tc-full`, iproute2 6.2.0; libbpf 1.2.2 |
+| HTB shaping | Built in: `CONFIG_NET_SCH_HTB=y` |
+| FQ-CoDel active queue management | Built in: `CONFIG_NET_SCH_FQ_CODEL=y` |
+| Ingress hooks and IFB | Built in: `CONFIG_NET_SCH_INGRESS=y`, `CONFIG_IFB=y` |
+| Redirect actions | Built in: `CONFIG_NET_CLS_ACT=y`, `CONFIG_NET_ACT_MIRRED=y` |
+| Matchall / U32 classifiers | Built in; flower classifier is disabled |
+| CAKE | Disabled: `# CONFIG_NET_SCH_CAKE is not set` |
+| External kernel modules | `CONFIG_MODVERSIONS=y`, `CONFIG_MODULE_SIG_FORCE=y`: matching ABI and trusted signatures are required |
+| IPA drivers present | `ipam`, `gsim`, `ipa_clientsm`, `ecmipam`, `rndisipam`, `ipanetm` |
+| Existing modem queue tree | Multi-queue root with vendor `rmnet_sch` children on `rmnet_data1`; QManager SQM retains this tree |
+| Vendor Ethernet QoS utility | `eth-qos` exists. `info eth0` and `info eth1` returned `emac_qos_supported: 0`; `eth2` had no corresponding QoS-info node. A usable hardware shaping API has **not** been established |
+
+## SQM and IPA traffic paths
+
+The software path below is the intended QManager SQM path. It preserves the native WAN root queue tree, uses separate IFBs for upload/download, and does not change TTL, hop limit, netfilter marks or Zapret rules. The accelerated path is shown separately because its traffic may bypass Linux queue hooks; coverage must be checked with real clients.
+
+```mermaid
+flowchart LR
+    Client["LAN / Wi-Fi / USB client"] --> Forward["Linux forwarding / existing firewall<br/>Existing Traffic Engine hooks retained"]
+    Forward --> Egress["Selected WAN egress hook"]
+    Egress --> Up["Owned upload IFB<br/>HTB rate limit → FQ-CoDel"]
+    Up --> Native["Original WAN root queue<br/>Native rmnet_sch retained on cellular"]
+    Native --> Cell["Modem / cellular network"]
+    Cell --> Ingress["Selected WAN ingress hook"]
+    Ingress --> Down["Owned download IFB<br/>HTB rate limit → FQ-CoDel"]
+    Down --> Return["Linux forwarding back to client"]
+    Return --> Client
+    Client -. "Possible hardware fast path" .-> IPA["Qualcomm IPA acceleration<br/>Software queue coverage not guaranteed"]
+    IPA -.-> Cell
+```
+
+### What this means for an A bufferbloat target
+
+HTB caps bandwidth; FQ-CoDel separates flows and manages excessive queue delay through ECN/drop decisions. Neither supplies a permanent A grade by itself. Rates must stay below the connection's available capacity. Cellular capacity can change with signal, scheduling, congestion and carrier aggregation, so a fixed limit that works now can stop controlling the bottleneck later.
+
+CAKE cannot be enabled on this kernel merely by installing a userspace executable or changing the UI. Native CAKE needs its kernel scheduler built in, or an ABI-compatible module signed with a key this kernel trusts. A userspace network appliance implementing similar algorithms would be a different forwarding architecture and is not a drop-in `tc cake` replacement. IPA is useful for accelerated forwarding, but its presence does not establish CAKE support or an accessible equivalent AQM implementation.
+
+Actual SQM validation and its limits are recorded in [release 35](docs/RELEASE-35.md) and [machine-readable verification](verification/release-35.json). Do not infer gigabit shaping performance from Ethernet link speeds, the number of CPU cores or advertised modem rates.
+
+## Evidence and sources
+
+The device-side inspection used `uname`, `/proc/cpuinfo`, cpufreq sysfs, `/proc/meminfo`, device tree, `/etc/openwrt_release`, `/proc/mtd`, `df`, `iw`, `tc`, `/proc/config.gz`, `lsmod` and read-only `eth-qos info`. No flash writes, kernel replacement or acceleration settings were changed for this specification sheet. Subscriber identifiers, SSH keys and passwords are omitted.
+
+- [Inseego FX4200 product specifications](https://inseego.com/resources/product-documentation/wavemaker-fx4200/user-guide/product-specifications-and-regulatory-information/product-specifications/)
+- [Inseego FX4200 product page](https://inseego.com/products/routers-gateways/fx4200/)
+- [Inseego FX4200 datasheet](https://static.inseego.com/us/download/fx4200-datasheet.pdf)
+- [Linux CPU part identifiers: Cortex-A55 is 0xD05](https://github.com/torvalds/linux/blob/v5.15/arch/arm64/include/asm/cputype.h)
+- [Linux HTB scheduler](https://github.com/torvalds/linux/blob/v5.15/net/sched/sch_htb.c)
+- [Linux FQ-CoDel scheduler](https://github.com/torvalds/linux/blob/v5.15/net/sched/sch_fq_codel.c)
+- [Linux CAKE scheduler](https://github.com/torvalds/linux/blob/v5.15/net/sched/sch_cake.c)
+- [Linux IFB implementation, including reinjection paths](https://github.com/torvalds/linux/blob/v5.15/drivers/net/ifb.c)
+- [Kernel module signing requirements](https://docs.kernel.org/admin-guide/module-signing.html)
+- [Qualcomm SDK QoS reference](https://docs.qualcomm.com/doc/80-79289-1/80-79289-1_REV_AB_Telematics_SDK_API_Reference_v1_63_9.pdf): platform-specific API documentation; its existence is not proof those services are exposed on this FX4210 firmware.
+
+---
+
+## Official datasheet
+
+[Download the Inseego FX4200 datasheet (PDF)](https://static.inseego.com/us/download/fx4200-datasheet.pdf).
+
+## Onboard and enroll a box
+
+This repository provides signed **QManager software updates** for the qualified **FX4210 with modem firmware 2.27.1 SVN 7**. QManager updates are separate from **Inseego router firmware / OTA**.
+
+### Prepare the box
+
+1. Connect to the router by Ethernet or Wi-Fi. Its usual address is `192.168.1.1`; use its actual address if changed, or its configured Tailscale address for remote access.
+2. If QManager is missing, first install the qualified full **CustomGUI / SMT Offline Tool FX4210 deployment bundle** supplied with your installation. This repository supplies update packages; the initial full installer is distributed separately.
+3. Open QManager and finish its login/setup. For an unrecognized older or modified installation, follow the [installation and recovery guide](docs/UPDATING.md) before enrollment.
+4. Confirm root SSH access and router Internet access to GitHub. Use the router's root password; it can differ from the QManager login password.
+
+From PowerShell, connect to the box:
+
+```powershell
+ssh root@192.168.1.1
+```
+
+### Enroll an existing installation
+
+Run this command **inside the router's root shell**, not directly in Windows PowerShell. It checks the device, initialized installation, pinned script checksum and signed feed. An installation without a release receipt must match the qualified `.19` baseline. No GitHub account or token is needed.
 
 ```sh
 ( umask 077; f=$(mktemp /tmp/fx4k-enroll.XXXXXX) || exit 1; trap 'rm -f "$f"' EXIT; curl -q -fsS --proto '=https' 'https://raw.githubusercontent.com/ElReyDeHotspot/Fx4K-Updates/189dda1eaf605236c20a8d08230aa988aa040f3a/setup/enroll-fx4k.sh' -o "$f" && printf '%s  %s\n' '80a657e75f4bf13d7e45bdb9eba6e09557ea5c65374038d9aad3a9ad95c3ff7e' "$f" | sha256sum -c - && sh "$f" )
 ```
 
-The command verifies the checksum of the pinned [enrollment script](setup/enroll-fx4k.sh). The script checks the installed CustomGUI files and the feed signature before recording enrollment. No GitHub token is required.
+Wait for **Fx4K Updates enrollment verified**. Enrollment prepares the updater; run the update commands below to install the latest signed QManager package. Already enrolled boxes can go straight to that step.
 
-Run `/data/.fx4k-updates/fx4k-update` from the routerâ€™s root shell to apply a signed update, or add `--check` to check the published version.
+### Install the latest signed QManager update
 
-## Feed packages
+```sh
+/data/.fx4k-updates/fx4k-update --check
+/data/.fx4k-updates/fx4k-update
+cat /data/qmanager-inseego/state/fx4k-release
+```
 
-The initial package records compatibility with CustomGUI 0.1.35-inseego.19. Future packages can contain only the changed runtime files for an exact predecessor release. The update worker verifies that predecessor before applying an upgrade and checks the web service and poller after applying it.
+The check should report **Feed signature verified**, and installation should finish with **CustomGUI ... verified**. Compare the installed version with the [published feed](feed/Packages) or [updates log](UPDATES.md). The published package at this documentation update is **0.1.35+inseego.47-1**.
 
-Feed artifacts are in `feed/`. The build tool signs `Packages` with OpenWrt usign and verifies the result against the supplied public key. Keep the signing key outside the repository and increment the package version for every publication. The full CustomGUI bundle and installer are distributed separately.
+Reload QManager after verified completion; use **Ctrl+F5** if your browser keeps the old page. If an update is refused or interrupted, keep its log and follow the [update / recovery guide](docs/UPDATING.md). Do not change the recorded release hash or disable signature verification to force an update.
 
-## Sources and building
+### Update from QManager afterward
 
-`runtime/` contains the changed native provider, read-only NAS helper and authenticated update bridge. `gui/` contains the two new UI components and a patch against CustomGUI `.19` source. Apply `gui/integration.patch`, copy the component files to the paths noted in [release notes](docs/RELEASE-20.md), then build the static frontend with the full CustomGUI source and its locked dependencies.
+Open **System Settings → Software Update**, check for updates and use the QManager / CustomGUI update button. Automatic QManager updates are optional. **Inseego firmware OTA is a separate control and defaults to OFF** in this build.
 
-`build_runtime.py` overlays those files and the static web export on a checksum-verified full baseline. It retains old static assets so this delta does not remove runtime files. Pass the resulting runtime and manifest to `build_feed.py` with `--previous-runtime`, `--previous-manifest`, and the signing key kept outside the repository. The full runtime archive is a build intermediate, not the published update; publish the signed IPK, package index and public key in `feed/`.
+## More information
+
+- [Updates log](UPDATES.md)
+- [Detailed update and recovery guide](docs/UPDATING.md)
+- [Standalone hardware specification sheet](docs/FX4200-SPECIFICATIONS.md)
+- [Feed packages, source layout and building](docs/BUILDING.md)
