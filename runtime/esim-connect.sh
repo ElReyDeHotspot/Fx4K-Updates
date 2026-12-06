@@ -50,7 +50,7 @@ esim_prepare() {
         if [ "$n" = 1 ]; then esim_run 15 nwcli qmi_idl uim_power_up_esim || true; fi
         sleep 2
     done
-    message='Slot2 is selected, but the eUICC is not ready. Open Advanced setup to verify access; a first-time unlock may require one reboot.'; return 1
+    message='Slot2 is selected, but the eUICC is not ready. Use Enable eSIM — NV 67312 in Setup eSIM to verify access; a first-time unlock may require one reboot.'; return 1
 }
 esim_service_receipt() {
     jq -n --argjson id "$1" --arg v4 "$2" --arg v6 "$3" --arg i4 "$4" --arg i6 "$5" --argjson at "$(date +%s)" \

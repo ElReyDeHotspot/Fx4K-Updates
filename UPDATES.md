@@ -4,7 +4,13 @@
 
 Signed QManager package history. [View the package feed](feed/Packages) for the published version.
 
-## Current update: 0.1.35+inseego.48-1
+## Current update: 0.1.35+inseego.49-1
+
+- Makes **Enable eSIM — NV 67312** visible in SIM Selection → Setup eSIM.
+- Labels the existing verify/unlock action with its NV item and explains readback and reboot requirements.
+- Retains confirmation before unlocking; opening the page does not change the modem.
+
+## Previous update: 0.1.35+inseego.48-1
 
 - Hides Cell Scanner from the menu while reliable 5G neighbor results are unvalidated.
 - Keeps old scanner bookmarks readable with a clear notice and a link to Cellular Information.

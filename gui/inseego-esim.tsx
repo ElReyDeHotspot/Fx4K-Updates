@@ -97,7 +97,7 @@ export default function InseegoEsim({ activeSlot, onOperationComplete }: {active
     : pending?.action === "use"
     ? `Use eSIM profile ${pending.profile}? QManager will prepare the eUICC, select Slot2 in manual SIM mode, enable this profile if needed, and check cellular Internet. Cellular data may disconnect. Saved APN, roaming and mobile-data choices are retained.`
     : pending?.action === "unlock"
-    ? "Unlock writes the modem’s eSIM access setting once. A newly unlocked modem needs a reboot before eSIM access works. This button does not reboot it."
+    ? "Verify NV 67312 and write 0x00 only if eSIM access needs unlocking? QManager reads the value back. A newly unlocked modem needs one reboot; this button does not reboot it."
     : pending?.action === "power"
     ? "Prepare the eUICC and select Slot2 in manual SIM mode? An already-ready card is retained. Cellular data may disconnect."
     : pending?.action === "download"
@@ -113,6 +113,11 @@ export default function InseegoEsim({ activeSlot, onOperationComplete }: {active
         <p className="text-sm">{submitting ? "Sending your request…" : data?.job.message || "Refresh eUICC information to read the EID and installed profiles."}</p>
         {data?.job.updated_at && <p className="text-xs text-muted-foreground">Last update: {new Date(data.job.updated_at*1000).toLocaleTimeString()}</p>}
       </div>
+      <section aria-labelledby="esim-unlock-title" className="space-y-3 rounded-xl border p-4">
+        <h3 id="esim-unlock-title" className="font-semibold">Enable eSIM — NV 67312</h3>
+        <p className="text-sm text-muted-foreground">For first-time eSIM setup, verify NV 67312 and unlock access if needed. QManager reads the value back and tells you whether a reboot is required. This does not download a profile or switch SIM slots.</p>
+        <Button variant="outline" disabled={blocked} onClick={() => setPending({ action: "unlock", guided: guideStep === "unlock" })}>Verify / enable eSIM (NV 67312)</Button>
+      </section>
       <p className="text-sm">Choose <strong>Use eSIM</strong> beside your profile. QManager prepares the eUICC, selects Slot2, enables the profile if needed, and checks Internet access.</p>
       {data?.service && <section className="space-y-2 rounded-xl border p-4" aria-label="Last eSIM connection check"><h3 className="font-semibold">Last connection check · Profile {data.service.profile_id}</h3><p className="text-sm">IPv4: {data.service.ipv4 === "passed" ? "Working" : data.service.ipv4 === "unavailable" ? "Not available" : "Check failed"} · IPv6: {data.service.ipv6 === "passed" ? "Working" : data.service.ipv6 === "unavailable" ? "Not available" : "Check failed"}</p><p className="text-xs text-muted-foreground">{new Date(data.service.checked_at*1000).toLocaleString()}. This is the last test result; use Check connection for a new reading.</p></section>}
       <section aria-labelledby="euicc-information-title" className="space-y-4">
@@ -157,9 +162,8 @@ export default function InseegoEsim({ activeSlot, onOperationComplete }: {active
       </section>
       </details>
       <Button variant="outline" disabled={blocked} onClick={() => setPending({ action: "power", guided: guideStep === "power" })}>Prepare eSIM / refresh profiles</Button>
-      <details className="rounded-xl border p-4"><summary className="cursor-pointer font-medium">Advanced setup</summary><p className="my-3 text-sm text-muted-foreground">For first-time setup, verify access and reboot only if instructed. Use Prepare eSIM to turn on the eUICC and select Slot2.</p><div className="flex flex-wrap gap-3">
+      <details className="rounded-xl border p-4"><summary className="cursor-pointer font-medium">Advanced setup</summary><p className="my-3 text-sm text-muted-foreground">Use Enable eSIM — NV 67312 above for first-time unlocking. Use Prepare eSIM to turn on the eUICC and select Slot2.</p><div className="flex flex-wrap gap-3">
         <Button variant="outline" disabled={blocked} onClick={() => setPending({ action: "power", guided: guideStep === "power" })}>Power on eUICC</Button>
-        <Button variant="outline" disabled={blocked} onClick={() => setPending({ action: "unlock", guided: guideStep === "unlock" })}>Verify / unlock eSIM access</Button>
       </div></details>
       <details className="rounded-xl border p-4" open={guideStep==="apn" || undefined}><summary className="cursor-pointer font-semibold">APN and roaming</summary>      <section aria-labelledby="esim-apn-title" id="esim-apn" className="space-y-4 border-t pt-5">
         <h3 id="esim-apn-title" className="font-semibold">APN and roaming</h3>
