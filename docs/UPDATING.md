@@ -40,7 +40,7 @@ Then install the signed package:
 cat /data/qmanager-inseego/state/fx4k-release
 ```
 
-The check must print `Feed signature verified`. The install must finish with `CustomGUI ... verified`. The published package at this documentation update is **0.1.35+inseego.47-1**. Its signed installer checks the recorded predecessor; consult the [current release notes](RELEASE-47.md) and [feed](../feed/Packages). If an old client still reports `.19-1`, or a feed signature check fails immediately after publication, run the refresh command above before retrying. Do not manually change the version marker or disable signature verification.
+The check must print `Feed signature verified`. The install must finish with `CustomGUI ... verified`. The published package at this documentation update is **0.1.35+inseego.48-1**. Its signed installer checks the recorded predecessor; consult the [current release notes](RELEASE-48.md) and [feed](../feed/Packages). If an old client still reports `.19-1`, or a feed signature check fails immediately after publication, run the refresh command above before retrying. Do not manually change the version marker or disable signature verification.
 
 Reload CustomGUI in your browser, sign in, and open **System Settings → Software Update**. If the old interface is cached, use **Ctrl+F5**. You should see **CustomGUI updates**, the installed release, and both update buttons.
 

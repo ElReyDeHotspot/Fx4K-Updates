@@ -70,21 +70,6 @@ const navCellular: NavItem[] = [
     ],
   },
   {
-    t_key: "cell_scanner",
-    url: "/cellular/cell-scanner",
-    icon: "radar",
-    items: [
-      {
-        t_key: "neighboring_cells",
-        url: "/cellular/cell-scanner/neighbourcell-scanner",
-      },
-      {
-        t_key: "frequency_calculator",
-        url: "/cellular/cell-scanner/frequency-calculator",
-      },
-    ],
-  },
-  {
     t_key: "settings",
     url: "/cellular/settings",
     icon: "tune",
@@ -294,7 +279,6 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   { groupKey: "cellular", items: [
     {t_key:"cellular_information",url:"/cellular",icon:"cell_tower"},
     {t_key:"band_locking",url:"/cellular/cell-locking",icon:"signal_cellular_alt"},
-    {t_key:"cell_scanner",url:"/cellular/cell-scanner",icon:"search"},
     {t_key:"apn_management",url:"/cellular/apn",icon:"tune"},
     {t_key:"sim_selection",url:"/cellular/settings",icon:"sim_card"},
   ] },

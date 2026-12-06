@@ -33,7 +33,7 @@ Wait for **Fx4K Updates enrollment verified**. Enrollment prepares the updater; 
 cat /data/qmanager-inseego/state/fx4k-release
 ```
 
-The check should report **Feed signature verified**, and installation should finish with **CustomGUI ... verified**. Compare the installed version with the [published feed](../feed/Packages) or [updates log](../UPDATES.md). The published package at this documentation update is **0.1.35+inseego.47-1**.
+The check should report **Feed signature verified**, and installation should finish with **CustomGUI ... verified**. Compare the installed version with the [published feed](../feed/Packages) or [updates log](../UPDATES.md). The published package at this documentation update is **0.1.35+inseego.48-1**.
 
 Reload QManager after verified completion; use **Ctrl+F5** if your browser keeps the old page. If an update is refused or interrupted, keep its log and follow the [update / recovery guide](UPDATING.md). Do not change the recorded release hash or disable signature verification to force an update.
 

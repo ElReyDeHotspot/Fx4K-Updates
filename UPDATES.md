@@ -4,7 +4,15 @@
 
 Signed QManager package history. [View the package feed](feed/Packages) for the published version.
 
-## Current update: 0.1.35+inseego.47-1
+## Current update: 0.1.35+inseego.48-1
+
+- Hides Cell Scanner from the menu while reliable 5G neighbor results are unvalidated.
+- Keeps old scanner bookmarks readable with a clear notice and a link to Cellular Information.
+- Stops those pages from polling neighbor readings or starting carrier scans.
+
+See [scanner findings and validation](docs/RELEASE-48.md).
+
+## Previous update: 0.1.35+inseego.47-1
 
 - Adds **Auto, LTE, NSA and SA** controls inside Home's **Network Status** card.
 - Shows the saved mode separately from the live serving connection, with Apply and Refresh controls.
