@@ -30,8 +30,7 @@ RAM and storage figures are reported by the tested FX4210.
 
 1. **Web UI:** [192.168.1.1](http://192.168.1.1)
 2. **Password:** use the password supplied with your box.
-3. **Enroll your box:** [follow the setup and enrollment guide](docs/ONBOARDING.md).
-4. Get updates in **System Settings → Software Update**.
+3. Get updates in **System Settings → Software Update**.
 
 New box without QManager? Install it with the Offline Tool first.
 
