@@ -1,6 +1,6 @@
 # Update an existing CustomGUI box
 
-This feed supports the Inseego FX4210 running modem firmware **2.27.1 SVN 7**. For first-time enrollment, start with the [README onboarding steps](../README.md#onboard-and-enroll-a-box). Published features and versions are listed in the [updates log](../UPDATES.md).
+This feed supports the Inseego FX4210 running modem firmware **2.27.1 SVN 7**. For first-time enrollment, start with the [README onboarding steps](ONBOARDING.md). Published features and versions are listed in the [updates log](../UPDATES.md).
 
 ## 1. Connect to the right box
 
@@ -46,7 +46,7 @@ Reload CustomGUI in your browser, sign in, and open **System Settings → Softwa
 
 ## 4. CustomGUI `.19` is installed, but the box is not enrolled
 
-Use the checksum-verified, pinned enrollment command in the [repository README](../README.md#enroll-an-existing-installation), then run step 3. Enrollment checks the exact `.19` baseline files and installs the public signing key. No GitHub account or token is needed on the router.
+Use the checksum-verified, pinned enrollment command in the [onboarding guide](ONBOARDING.md#enroll-an-existing-installation), then run step 3. Enrollment checks the exact `.19` baseline files and installs the public signing key. No GitHub account or token is needed on the router.
 
 ## 5. A box older than `.19`, modified, or missing CustomGUI
 
@@ -56,7 +56,7 @@ This delta feed cannot identify an arbitrary older or modified runtime safely. F
 2. Confirm that the box is an FX4210 with modem firmware **2.27.1 SVN 7**.
 3. Use the full installation bundle's deployment instructions to install CustomGUI `.19`. This repository contains update deltas, not the full initial installation bundle.
 4. Open CustomGUI and complete its login/setup if required.
-5. Run the pinned enrollment command from the README.
+5. Run the pinned enrollment command from the onboarding guide.
 6. Follow step 3 to install the current signed release and its update buttons.
 
 If the full bundle is missing, obtain it from the distributor before proceeding. A stock-only box, different model, different modem firmware, or unknown release hash needs the correct full installer; changing the marker does not make it compatible.

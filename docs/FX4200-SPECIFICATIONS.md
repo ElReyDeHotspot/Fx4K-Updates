@@ -2,37 +2,6 @@
 
 Verified against the connected FX4210 on **December 4, 2026**. This sheet combines manufacturer specifications with read-only Linux inspection. It is a functional overview, not a PCB schematic or teardown. Firmware, carrier variants and usable resources can differ between units.
 
-## Board overview
-
-Solid connections group functional components; they do not establish undocumented internal buses or chip packaging.
-
-```mermaid
-flowchart TB
-    subgraph Router["Inseego FX4200 product · FX4210 model"]
-        Platform["Qualcomm Dragonwing FWA Gen 3 platform<br/>Linux board: SDXPINN IDP CPE V2 MOONRISE"]
-        CPU["Application CPU<br/>4 × ARM Cortex-A55 · up to 2.208 GHz<br/>AArch64 / ARMv8"]
-        RAM["Linux-visible memory<br/>1,612,972 KiB · approximately 1.54 GiB<br/>Physical DRAM capacity not independently verified"]
-        Flash["NAND / MTD storage<br/>56 exposed partitions · 2 GiB allocated<br/>UBI system and data volumes"]
-        Modem["Inseego RM4210 module<br/>Qualcomm Snapdragon SDX72 Modem-RF<br/>5G sub-6 GHz / LTE"]
-        IPA["Qualcomm IP Accelerator<br/>Vendor IPA, GSI and client drivers<br/>Hardware traffic acceleration"]
-        WiFi["Wi-Fi 7 · manufacturer: 2×2 MU-MIMO<br/>Board identifier includes QCN9224<br/>EHT capability visible to iw"]
-        Ethernet["Ethernet<br/>2 × 2.5 GbE RJ45<br/>2 × 1 GbE RJ45"]
-        USB["USB-C data: USB 3.1<br/>Separate USB-C PD power"]
-        SIM["2 × physical nano-SIM<br/>Test unit also exposes an eUICC<br/>QManager supports physical/eSIM selection"]
-        Platform --- CPU
-        CPU --- RAM
-        CPU --- Flash
-        Platform --- Modem
-        Modem --- IPA
-        Platform --- WiFi
-        Platform --- Ethernet
-        Platform --- USB
-        Modem --- SIM
-    end
-    Power["12 V / 2.5 A, 30 W adapter<br/>5050 mAh backup battery"] --- Router
-    Antennas["4 external cellular SMA connectors<br/>Internal antennas"] --- Modem
-```
-
 ## Hardware specifications
 
 | Component | Specification | Evidence / qualification |
@@ -88,26 +57,7 @@ flowchart TB
 | Existing modem queue tree | Multi-queue root with vendor `rmnet_sch` children on `rmnet_data1`; QManager SQM retains this tree |
 | Vendor Ethernet QoS utility | `eth-qos` exists. `info eth0` and `info eth1` returned `emac_qos_supported: 0`; `eth2` had no corresponding QoS-info node. A usable hardware shaping API has **not** been established |
 
-## SQM and IPA traffic paths
-
-The software path below is the intended QManager SQM path. It preserves the native WAN root queue tree, uses separate IFBs for upload/download, and does not change TTL, hop limit, netfilter marks or Zapret rules. The accelerated path is shown separately because its traffic may bypass Linux queue hooks; coverage must be checked with real clients.
-
-```mermaid
-flowchart LR
-    Client["LAN / Wi-Fi / USB client"] --> Forward["Linux forwarding / existing firewall<br/>Existing Traffic Engine hooks retained"]
-    Forward --> Egress["Selected WAN egress hook"]
-    Egress --> Up["Owned upload IFB<br/>HTB rate limit → FQ-CoDel"]
-    Up --> Native["Original WAN root queue<br/>Native rmnet_sch retained on cellular"]
-    Native --> Cell["Modem / cellular network"]
-    Cell --> Ingress["Selected WAN ingress hook"]
-    Ingress --> Down["Owned download IFB<br/>HTB rate limit → FQ-CoDel"]
-    Down --> Return["Linux forwarding back to client"]
-    Return --> Client
-    Client -. "Possible hardware fast path" .-> IPA["Qualcomm IPA acceleration<br/>Software queue coverage not guaranteed"]
-    IPA -.-> Cell
-```
-
-### What this means for an A bufferbloat target
+## Queue management and bufferbloat
 
 HTB caps bandwidth; FQ-CoDel separates flows and manages excessive queue delay through ECN/drop decisions. Neither supplies a permanent A grade by itself. Rates must stay below the connection's available capacity. Cellular capacity can change with signal, scheduling, congestion and carrier aggregation, so a fixed limit that works now can stop controlling the bottleneck later.
 
