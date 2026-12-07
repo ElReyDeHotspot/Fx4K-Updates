@@ -1,0 +1,6 @@
+*.sh text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+feed/* binary
+LICENSE-UPSTREAM -text
+third_party/coreutils-COPYING.GPL-3.0 -text

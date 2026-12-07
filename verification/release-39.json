@@ -1,0 +1,23 @@
+{
+  "version": "0.1.35+inseego.39-1",
+  "runtime_sha256": "e363ab9bebd87b54ca49ef52fb1250d086a83b68cbd01298e62a2d086bbe7803",
+  "package_sha256": "4b137815c61c6d04ea9cdafa9778772b1e686c1443cae1bc3a43338038bdb150",
+  "tests": {
+    "ota_tests_passed": 21,
+    "shell_syntax": "passed",
+    "signed_package_source_hash_predecessor_and_preservation_checks": "passed"
+  },
+  "policy": {
+    "first_apply": "Firmware OTA OFF, including previously enabled devices",
+    "persisted_completion_only_after_verified_block": true,
+    "later_manual_ota_on_preserved": true,
+    "busy_or_unknown_updater_not_reloaded": true,
+    "background_worker_retries_initialization": true,
+    "qmanager_signed_updates_remain_available": true
+  },
+  "live_device": {
+    "installation_test": "pending",
+    "reason": "Prior unit disconnected; fresh FX4200 is undergoing user-managed firmware update. No QManager installation or OTA mutation attempted on the new unit.",
+    "firmware_compatibility_check_required_before_install": true
+  }
+}

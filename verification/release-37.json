@@ -1,0 +1,70 @@
+{
+  "version": "0.1.35+inseego.37-3",
+  "runtime_sha256": "93e2f4f20c86f453f50b447208d731d622e59a45a903efb18e7a76713e11eead",
+  "ipk_sha256": "a9dc21bb922e489418bc39ad211a98787fc191c2a10bbb1767a80bfff46f272c",
+  "checks_passed": [
+    "36 SQM tests: 14 existing request/ownership/grading, 10 calibration lifecycle/ranking, 12 adaptive direction/recovery/floor/probe/PDP/API cases",
+    "13 recorder/battery tests: boot transitions, non-reboot process restart, bounded retention, ownership/symlink guards, native restart-policy payload, authentication, presence/capacity and stale telemetry",
+    "production frontend build and TypeScript",
+    "browser fixture: Home battery absent/present/percentage/stale states, adaptive confirmation/bounds/manual override, bulk-test locks, recorder page/export",
+    "signed package source/hash/predecessor and preservation boundary checks",
+    "Final signed installation: Home battery reading, fresh recorder and JSON export, adaptive controls/rates, native restart policy and automatic process recovery; OTA OFF, stable boot ID and unchanged mangle rules"
+  ],
+  "connected_load_checks": {
+    "type": "bounded paced router-originated cellular iPerf; not a certified grade",
+    "cellular_interface": "rmnet_data0",
+    "upload": {
+      "seconds": 10,
+      "paced_mbps": 3,
+      "received_mbps": 2.18847949678689,
+      "live_upload_limit_kbps_after_congestion": 1984,
+      "download_limit_retained_kbps": 100200
+    },
+    "download": {
+      "seconds": 10,
+      "paced_mbps": 80,
+      "received_mbps": 70.5594840387899,
+      "sampled_added_rtt_ms_at_completion": 2.9870699971199954,
+      "download_limit_kbps": 100200
+    }
+  },
+  "recorder_live_checks": {
+    "native_event_preserved": true,
+    "event_reader_recovers_after_targeted_TERM": true,
+    "router_reboot_intentionally_triggered": false,
+    "old_reboot_cause": "Undetermined; no matching preserved panic/OOM/watchdog-expiry evidence",
+    "battery_absence_confirmed_by_owner": true,
+    "native_procd_restart_policy_readback": {
+      "threshold": 3600,
+      "timeout": 5,
+      "retry": 3
+    },
+    "sqm_worker_recovers_after_targeted_TERM": true
+  },
+  "installation_note": "A final install attempt refused a briefly busy deployment lock before runtime changes; the same signed package was retried. Earlier local 37-1/37-2 candidates were not published.",
+  "installed_browser_checks": {
+    "version": "0.1.35+inseego.37-3",
+    "steps": [
+      "Home card reads native MCU absence and no percentage from the installed signed backend",
+      "Independent recorder remains active across signed installation, preserves test diagnostic event and does not invent a reboot",
+      "Installed reboot page and local JSON export work",
+      "Installed controls preserve cancellation, update bounded rates, start supervised feedback and retain settings on refresh",
+      "Native procd restart policy readback is correct; terminating only the SQM worker demonstrates automatic recovery without rebooting the router"
+    ],
+    "battery": {
+      "installed": false,
+      "percentage": null,
+      "stale": false
+    },
+    "live_limits_kbps": {
+      "upload": 3100,
+      "download": 100200
+    },
+    "ota_off": true,
+    "kernel_rebooted_during_checks": false,
+    "mangle_rules_unchanged": true,
+    "active_cellular_interface": "rmnet_data0",
+    "controller_status": "controlling-delay",
+    "result": "passed"
+  }
+}

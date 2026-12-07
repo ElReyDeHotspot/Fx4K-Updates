@@ -1,0 +1,34 @@
+{
+  "release": "0.1.35+inseego.24-1",
+  "date": "2026-12-02",
+  "platform": "FX4210 2.27.1 SVN 7",
+  "runtime_sha256": "4d05bc9298d6711ce4e56beae163415984ebfaf08075194cf39c7680a5b1f789",
+  "package_filename": "qmanager-inseego_0.1.35+inseego.24-1_aarch64_cortex-a53.ipk",
+  "package_sha256": "78fa1bf293ad0b7933e0e864751ca120e8a3cb72b434456b8829c063866e43e5",
+  "checks": {
+    "typescript": "passed",
+    "production_export": "passed",
+    "signed_package": "passed; current and predecessor hashes, package index, source equality and UI text",
+    "esim_mock_tests": 16,
+    "workstation_proxy_tests": 3,
+    "nr_regressions": "passed",
+    "version_guard": "passed",
+    "presentation_parser": "passed native text parsing, EID validation, profile aliases, full NR channel, unknown enum and missing values",
+    "browser": "passed labeled EID and separate ICCID contexts, hidden raw diagnostics, fresh channel display, running-to-failed transition and390px no overflow"
+  },
+  "data_handling": {
+    "fixtures": "Invented identities only; subscriber identifiers from user message not used in fixtures.",
+    "missing_information": "Explicit Not yet read / Not reported; no generated identifiers or guessed numeric profile enums.",
+    "radio": "Uses fresh validated provider for full NR-ARFCN; excludes truncated native NR channel.",
+    "snapshots": "Read time labeled; warning when currently selected slot differs from cached modem snapshot."
+  },
+  "deployment": "Published for user self-update; no SIM power, activation, unlock or selection performed during this change.",
+  "supported_predecessors": [
+    "0.1.35+inseego.19-1",
+    "0.1.35+inseego.20-2",
+    "0.1.35+inseego.20-3",
+    "0.1.35+inseego.21-1",
+    "0.1.35+inseego.22-1",
+    "0.1.35+inseego.23-2"
+  ]
+}

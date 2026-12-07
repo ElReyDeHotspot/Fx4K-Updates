@@ -1,0 +1,51 @@
+{
+  "version": "0.1.35+inseego.48-1",
+  "runtime_sha256": "d91f33faa0dd96ab5e4efcd8d78c3a5322e68172870e527d60b641990f457fc8",
+  "package_sha256": "49df74398a2f4ca2162389c1d5050e4d124e492977cf3837a26375ebe41c61c9",
+  "investigation": {
+    "connection": "5G SA",
+    "vendor_neighbor_reply": "success with zero-filled LTE entries; parser returned no cells",
+    "qmi_cell_tlvs": [
+      2,
+      46,
+      47,
+      50
+    ],
+    "qmi_nr_neighbor_frequencies": 3,
+    "qmi_neighbor_pci_signal_measurements_available": false,
+    "nr_ca_signal_query_error": 94,
+    "note": "NR neighbor frequencies alone do not establish a measured-cell list or active carriers; no claim of hardware-wide impossibility."
+  },
+  "production_build": "passed",
+  "package_checks": "passed",
+  "browser_fixture": {
+    "scanner_not_in_menu": true,
+    "scanner_and_neighbor_bookmarks_show_notice": true,
+    "no_scanner_requests": true,
+    "cellular_information_link": true,
+    "mobile_layout": true
+  },
+  "installed_browser": {
+    "live_scanner_removed_from_navigation": true,
+    "live_bookmarks_show_notice": true,
+    "no_scanner_requests": true,
+    "mobile_layout": true,
+    "no_page_errors": true
+  },
+  "installation": {
+    "installed_delta_files_match": 1246,
+    "no_router_reboot": true,
+    "ipv4_mangle_unchanged": true,
+    "ipv6_mangle_unchanged": true,
+    "preexisting_configuration_unchanged": true,
+    "configured_ttl_hl_with_icmpv6_and_hl255_protection_present": true,
+    "full_mangle_note": "Read-only scanner checks and the web update preserved both complete IPv4 and IPv6 mangle rule hashes at installation verification."
+  },
+  "preservation": {
+    "lte_and_sa_band_masks_unchanged": true,
+    "antenna_unchanged": true,
+    "user_confirmed_mode_and_nsa_band_changes": true,
+    "user_changes_left_intact": true,
+    "inseego_ota_off": true
+  }
+}

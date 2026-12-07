@@ -1,0 +1,48 @@
+{
+  "versions": [
+    "0.1.35+inseego.50-4",
+    "0.1.35+inseego.49-3",
+    "0.1.35+inseego.48-2"
+  ],
+  "notice_files_per_ipk": 37,
+  "approved_customer_notice_in_every_ipk": true,
+  "all_existing_upstream_license_blobs_preserved": true,
+  "managed_runtime_archives_byte_unchanged": true,
+  "gnu_stat_sha256": "06d53f3a1470a66560f89775dbb01d3ad8204bc6aa320001777f319b07557205",
+  "gnu_source_sha256": "5c914c3c579c5b442036ae3b672e145f32352557db4fed252bde7aa39c985533",
+  "matching_gnu_source_and_openwrt_recipe_verified": true,
+  "gnu_source_patch_application_passed": true,
+  "bit_identical_sdk_rebuild_performed": false,
+  "private_chester_tech_source_in_gnu_archive": false,
+  "notice_pipeline_tests_passed": 19,
+  "package_rebuild_tests_passed": 7,
+  "updater_prerequisite_tests_passed": 9,
+  "actual_preinst_checks_without_stat_passed": 9,
+  "latest_feed_signature_verified": true,
+  "all_three_catalog_signature_verified": true,
+  "upgrades_from_original_public_receipts_supported": true,
+  "router_install_or_reboot_performed": false,
+  "packages": [
+    {
+      "version": "0.1.35+inseego.50-4",
+      "filename": "qmanager-inseego_0.1.35+inseego.50-4_aarch64_cortex-a53.ipk",
+      "size": 16824441,
+      "sha256": "a64ddd43356970d25e71fbe5977da825f6343ba2c6544f7477a9050db902a96c",
+      "runtime_sha256": "223f4ea37bfaf60a62f018576943058671fc502855e8007cf70b6bf07cc4c1a1"
+    },
+    {
+      "version": "0.1.35+inseego.49-3",
+      "filename": "qmanager-inseego_0.1.35+inseego.49-3_aarch64_cortex-a53.ipk",
+      "size": 19448917,
+      "sha256": "fffced5b5ed86ebb658246dfafc2cf7895302dc32f0fa09e818d35a769e6ac18",
+      "runtime_sha256": "369b5ad7d036856bd2ba7655dc3bb1ef7dae741212c22b3d128f94b42a87af96"
+    },
+    {
+      "version": "0.1.35+inseego.48-2",
+      "filename": "qmanager-inseego_0.1.35+inseego.48-2_aarch64_cortex-a53.ipk",
+      "size": 19438695,
+      "sha256": "0fd369a5d3d8dbd8b24a778e537b42bd171818c4a7d1c843905890fecd74b69f",
+      "runtime_sha256": "d91f33faa0dd96ab5e4efcd8d78c3a5322e68172870e527d60b641990f457fc8"
+    }
+  ]
+}

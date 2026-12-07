@@ -1,0 +1,274 @@
+{
+  "schema": 1,
+  "latest_version": "0.1.35+inseego.50-5",
+  "gnu_coreutils_source": "https://github.com/ElReyDeHotspot/Fx4K-Updates/blob/main/third_party/coreutils-stat-9.3-1-corresponding-source.tar.gz",
+  "notice_files": [
+    {
+      "path": "GNU-coreutils/COPYING",
+      "size": 35149,
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    },
+    {
+      "path": "GNU-coreutils/SOURCE.txt",
+      "size": 898,
+      "sha256": "4a38904d59e1da4eecd11c85f6d320bddfbe77dea446e1d19dfa1642f689f98c"
+    },
+    {
+      "path": "goubus/LICENSE",
+      "size": 1065,
+      "sha256": "3c0e748de06201cf1e884806308cbbacfed91d271c31007c18f40d043618544b"
+    },
+    {
+      "path": "goubus/SOURCE",
+      "size": 174,
+      "sha256": "f69806627790f7dc54b20d643304a1ddb4b66b8ce531e3f8bd02bbaf43d27566"
+    },
+    {
+      "path": "musl/COPYRIGHT",
+      "size": 6397,
+      "sha256": "5f7c882fccb097ee08aa9ff223cff44e4d5b284dedb85a8cc09d80768b2ecef9"
+    },
+    {
+      "path": "NOTICE.txt",
+      "size": 702,
+      "sha256": "6b9e3d7c2e0731e1a6d1326c215dd04e525b3f94284c75d6603d3b9d840ed049"
+    },
+    {
+      "path": "QManager/LICENSE.txt",
+      "size": 2195,
+      "sha256": "0ba10c436856a32d5a0e91fb417b7fe8743e4c049948c13cc74b2989ca227cde"
+    },
+    {
+      "path": "ssh-web/addon-fit-LICENSE",
+      "size": 1103,
+      "sha256": "e256f01188af527e4d06d21d06fbf785ae9c50d4b328bf03cbe0ba7f0aa4228f"
+    },
+    {
+      "path": "ssh-web/github.com-gorilla-websocket-LICENSE",
+      "size": 1312,
+      "sha256": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d"
+    },
+    {
+      "path": "ssh-web/go-LICENSE",
+      "size": 1453,
+      "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+    },
+    {
+      "path": "ssh-web/golang.org-x-crypto-LICENSE",
+      "size": 1453,
+      "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+    },
+    {
+      "path": "ssh-web/golang.org-x-sys-LICENSE",
+      "size": 1453,
+      "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+    },
+    {
+      "path": "ssh-web/xterm-LICENSE",
+      "size": 1261,
+      "sha256": "b569f629d00f2626a8100df2a1798210535621e42164dfd426a6fe5aac7b0ccd"
+    },
+    {
+      "path": "Tailscale/LICENSE.txt",
+      "size": 1515,
+      "sha256": "a7ca6186a7963a0a60740f6047760eecd7a0234e8c38bd7e1e0bbcb324bda45b"
+    },
+    {
+      "path": "zapret/LICENSE.txt",
+      "size": 1069,
+      "sha256": "dcf5abd3e5d876c1065982871c0cec7368c0e61fc795c541798729516bb6b54f"
+    },
+    {
+      "path": "zerotier/compiler/libcxx-LICENSE.TXT",
+      "size": 16703,
+      "sha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b"
+    },
+    {
+      "path": "zerotier/compiler/libcxxabi-LICENSE.TXT",
+      "size": 16706,
+      "sha256": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c"
+    },
+    {
+      "path": "zerotier/compiler/libunwind-LICENSE.TXT",
+      "size": 16706,
+      "sha256": "b5efebcaca80879234098e52d1725e6d9eb8fb96a19fce625d39184b705f7b6d"
+    },
+    {
+      "path": "zerotier/compiler/musl-COPYRIGHT",
+      "size": 6204,
+      "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af"
+    },
+    {
+      "path": "zerotier/compiler/zig-LICENSE",
+      "size": 1080,
+      "sha256": "5c537d6853e005298a285d508cff9ac7192cea23576c840d485b2b586a7ff177"
+    },
+    {
+      "path": "zerotier/ext/hiredis-0.14.1/COPYING",
+      "size": 1617,
+      "sha256": "580a08236f1ef3c465fb08c8b40bd0b1c3d54a02007b95c8781f7405b93106a9"
+    },
+    {
+      "path": "zerotier/ext/hiredis-1.0.2/COPYING",
+      "size": 1617,
+      "sha256": "580a08236f1ef3c465fb08c8b40bd0b1c3d54a02007b95c8781f7405b93106a9"
+    },
+    {
+      "path": "zerotier/ext/http-parser/LICENSE-MIT",
+      "size": 1274,
+      "sha256": "601db1017102482d1dafd638936111f8cf267aa722c87308d0d1dd0ce74f923d"
+    },
+    {
+      "path": "zerotier/ext/inja/LICENSE",
+      "size": 1092,
+      "sha256": "72db4f80b7a2abe042becd5f48431f8c7b7c5c05bd1420bcf3d928bb7dac9b2d"
+    },
+    {
+      "path": "zerotier/ext/libnatpmp/LICENSE",
+      "size": 1496,
+      "sha256": "992e05e5443aea44c62d0d3cb46e6a07cfe38e90981d25708eaa2f6d47b129da"
+    },
+    {
+      "path": "zerotier/ext/libpqxx-7.7.3/COPYING",
+      "size": 1521,
+      "sha256": "cb969772e42d0facc18c703d9b79935e81ef4312b1a44117d2900719a05e84e8"
+    },
+    {
+      "path": "zerotier/ext/miniupnpc/LICENSE",
+      "size": 1507,
+      "sha256": "19d0dc1762c5b5f9685c30f05808559521959573dc6502bc7707b970d1944f2d"
+    },
+    {
+      "path": "zerotier/ext/nlohmann/LICENSE.MIT",
+      "size": 1097,
+      "sha256": "9b449f8b5cde638cb0e930b8ea4da1b3b48f9b12679531d6a153c964ccf72c47"
+    },
+    {
+      "path": "zerotier/ext/opentelemetry-cpp-1.21.0/exporters/etw/include/opentelemetry/exporters/etw/LICENSE",
+      "size": 1152,
+      "sha256": "b465cb4cebb6c32c579d563c572e4f50c07fb2fc3d0127825e34b0f81acd6687"
+    },
+    {
+      "path": "zerotier/ext/opentelemetry-cpp-1.21.0/LICENSE",
+      "size": 11558,
+      "sha256": "1eb85fc97224598dad1852b5d6483bbcf0aa8608790dcc657a5a2a761ae9c8c6"
+    },
+    {
+      "path": "zerotier/ext/prometheus-cpp-lite-1.0/3rdparty/http-client-lite/LICENSE",
+      "size": 1132,
+      "sha256": "74c0add915ce3a3f0526319a8d6c674f83f079fb8b57b93e0c8111253e793e78"
+    },
+    {
+      "path": "zerotier/ext/prometheus-cpp-lite-1.0/LICENSE",
+      "size": 1103,
+      "sha256": "982f2543ff2a96a6b8343726a2885100fb1b239dff7f426698b32a82541a1046"
+    },
+    {
+      "path": "zerotier/ext/redis-plus-plus-1.1.1/LICENSE",
+      "size": 11558,
+      "sha256": "1eb85fc97224598dad1852b5d6483bbcf0aa8608790dcc657a5a2a761ae9c8c6"
+    },
+    {
+      "path": "zerotier/ext/redis-plus-plus-1.3.3/LICENSE",
+      "size": 11558,
+      "sha256": "1eb85fc97224598dad1852b5d6483bbcf0aa8608790dcc657a5a2a761ae9c8c6"
+    },
+    {
+      "path": "zerotier/LICENSE-MPL.txt",
+      "size": 17098,
+      "sha256": "2684de17300e0a434686f1ec7f8af6045207a4b457a3fe04b2b9ce655e7c5d50"
+    },
+    {
+      "path": "zerotier/LICENSE.txt",
+      "size": 325,
+      "sha256": "6af87dbbb4e7f1a6ce93bfc88a3d3fb818951708232e0585d6f33a514a593974"
+    },
+    {
+      "path": "zerotier/SOURCE.md",
+      "size": 412,
+      "sha256": "0a90a878512ec89970a5ac9636c24f27fbc71fb99e312e16eb9f1c58640b722f"
+    }
+  ],
+  "packages": [
+    {
+      "version": "0.1.35+inseego.50-5",
+      "filename": "qmanager-inseego_0.1.35+inseego.50-5_aarch64_cortex-a53.ipk",
+      "size": 16825340,
+      "sha256": "43b37e47f2f49aa8b7c9424a9743134ae55de386d91066ac7f477f736d01f403",
+      "original_version": "0.1.35+inseego.50-4",
+      "original_filename": "qmanager-inseego_0.1.35+inseego.50-4_aarch64_cortex-a53.ipk",
+      "original_package_sha256": "a64ddd43356970d25e71fbe5977da825f6343ba2c6544f7477a9050db902a96c",
+      "runtime_sha256": "223f4ea37bfaf60a62f018576943058671fc502855e8007cf70b6bf07cc4c1a1",
+      "incoming_archive_sha256": "b01b42d9609d8bc1242130b20638f284752b3a260368134d2376d7a8417d6992",
+      "runtime_archive_bytes_unchanged": true,
+      "runtime_file_count": 1109,
+      "existing_license_files_reproduced": 36,
+      "gnu_stat_sha256": "06d53f3a1470a66560f89775dbb01d3ad8204bc6aa320001777f319b07557205",
+      "accepted_predecessor_count": 52,
+      "new_predecessor_pairs": [
+        "0.1.35+inseego.50-4 223f4ea37bfaf60a62f018576943058671fc502855e8007cf70b6bf07cc4c1a1",
+        "0.1.35+inseego.48-3 d91f33faa0dd96ab5e4efcd8d78c3a5322e68172870e527d60b641990f457fc8",
+        "0.1.35+inseego.49-4 369b5ad7d036856bd2ba7655dc3bb1ef7dae741212c22b3d128f94b42a87af96"
+      ],
+      "worker_only_version_and_receipts_changed": true,
+      "postinst_unchanged": true,
+      "license_preinst_guard_present": true,
+      "direct_opkg_archives_ustar_only": true,
+      "explicit_license_directories": 31
+    },
+    {
+      "version": "0.1.35+inseego.49-4",
+      "filename": "qmanager-inseego_0.1.35+inseego.49-4_aarch64_cortex-a53.ipk",
+      "size": 19449578,
+      "sha256": "1c1eca8e6c7af4badd83850eab85240eebd5697ea7547aa60b48fda55c42b53b",
+      "original_version": "0.1.35+inseego.49-3",
+      "original_filename": "qmanager-inseego_0.1.35+inseego.49-3_aarch64_cortex-a53.ipk",
+      "original_package_sha256": "fffced5b5ed86ebb658246dfafc2cf7895302dc32f0fa09e818d35a769e6ac18",
+      "runtime_sha256": "369b5ad7d036856bd2ba7655dc3bb1ef7dae741212c22b3d128f94b42a87af96",
+      "incoming_archive_sha256": "33df2fbe6e112249a89613213f242b88415be8c815fb2a0903efe95df7b10b8d",
+      "runtime_archive_bytes_unchanged": true,
+      "runtime_file_count": 1250,
+      "existing_license_files_reproduced": 33,
+      "gnu_stat_sha256": null,
+      "accepted_predecessor_count": 47,
+      "new_predecessor_pairs": [
+        "0.1.35+inseego.49-3 369b5ad7d036856bd2ba7655dc3bb1ef7dae741212c22b3d128f94b42a87af96",
+        "0.1.35+inseego.48-3 d91f33faa0dd96ab5e4efcd8d78c3a5322e68172870e527d60b641990f457fc8"
+      ],
+      "worker_only_version_and_receipts_changed": true,
+      "postinst_unchanged": true,
+      "license_preinst_guard_present": true,
+      "direct_opkg_archives_ustar_only": true,
+      "explicit_license_directories": 31
+    },
+    {
+      "version": "0.1.35+inseego.48-3",
+      "filename": "qmanager-inseego_0.1.35+inseego.48-3_aarch64_cortex-a53.ipk",
+      "size": 19439207,
+      "sha256": "cb0cef2c332df2b31fca16bbd9902e2dd98b558c0e4ce47e423b82abc3fbdab5",
+      "original_version": "0.1.35+inseego.48-2",
+      "original_filename": "qmanager-inseego_0.1.35+inseego.48-2_aarch64_cortex-a53.ipk",
+      "original_package_sha256": "0fd369a5d3d8dbd8b24a778e537b42bd171818c4a7d1c843905890fecd74b69f",
+      "runtime_sha256": "d91f33faa0dd96ab5e4efcd8d78c3a5322e68172870e527d60b641990f457fc8",
+      "incoming_archive_sha256": "c7a9bcd6284ba700023f61f39c08f3825a014e2ca1aacbe660562c83a331fb25",
+      "runtime_archive_bytes_unchanged": true,
+      "runtime_file_count": 1246,
+      "existing_license_files_reproduced": 33,
+      "gnu_stat_sha256": null,
+      "accepted_predecessor_count": 44,
+      "new_predecessor_pairs": [
+        "0.1.35+inseego.48-2 d91f33faa0dd96ab5e4efcd8d78c3a5322e68172870e527d60b641990f457fc8"
+      ],
+      "worker_only_version_and_receipts_changed": true,
+      "postinst_unchanged": true,
+      "license_preinst_guard_present": true,
+      "direct_opkg_archives_ustar_only": true,
+      "explicit_license_directories": 31
+    }
+  ],
+  "gnu_coreutils_source_archive": {
+    "path": "third_party/coreutils-stat-9.3-1-corresponding-source.tar.gz",
+    "sha256": "5c914c3c579c5b442036ae3b672e145f32352557db4fed252bde7aa39c985533",
+    "size": 29501875
+  }
+}

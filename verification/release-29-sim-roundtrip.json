@@ -1,0 +1,340 @@
+{
+  "version": "0.1.35+inseego.29-2",
+  "started_utc": "2026-12-03T14:13:43.992Z",
+  "finished_utc": "2026-12-03T14:16:31.115Z",
+  "scenario": "T-Mobile eSIM on Slot2 -> physical Slot1 -> T-Mobile eSIM on Slot2; Wi-Fi WAN enabled throughout",
+  "result": "SIM round trip passed after cellular reconnection retries; Wi-Fi Internet continuity failed",
+  "cellular": {
+    "physical_slot1": {
+      "ipv4": "passed",
+      "ipv6": "passed"
+    },
+    "final_tmobile_esim": {
+      "active_slot": 2,
+      "profile_id": 2,
+      "ipv4": "passed",
+      "ipv6": "passed"
+    },
+    "registration_retries_required": true
+  },
+  "wifi": {
+    "samples": 43,
+    "association_drops": 0,
+    "wan_down_samples": 0,
+    "address_changed": false,
+    "first_uptime_seconds": 1540,
+    "last_uptime_seconds": 1705,
+    "https_passed": 24,
+    "https_failed": 19,
+    "final_https_status": 200
+  },
+  "limitation": "Remaining Wi-Fi association does not guarantee uninterrupted Internet during SIM switching. The cause of the HTTPS failures has not been established; no fix is included in this verification commit.",
+  "sampling": {
+    "interval": "Two-second delay after each bounded HTTPS probe; failures may extend the sample interval.",
+    "endpoint": "https://example.net/",
+    "path": "Loopback Wi-Fi CONNECT proxy bound to the upstream Wi-Fi IPv4 address."
+  },
+  "samples": [
+    {
+      "elapsed_seconds": 0,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1540,
+      "https_status": "200"
+    },
+    {
+      "elapsed_seconds": 3,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1543,
+      "https_status": "200"
+    },
+    {
+      "elapsed_seconds": 5,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1545,
+      "https_status": "200"
+    },
+    {
+      "elapsed_seconds": 8,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1547,
+      "https_status": "200"
+    },
+    {
+      "elapsed_seconds": 10,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1550,
+      "https_status": "200"
+    },
+    {
+      "elapsed_seconds": 13,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1552,
+      "https_status": "200"
+    },
+    {
+      "elapsed_seconds": 15,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1555,
+      "https_status": "000"
+    },
+    {
+      "elapsed_seconds": 20,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1560,
+      "https_status": "000"
+    },
+    {
+      "elapsed_seconds": 26,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1565,
+      "https_status": "000"
+    },
+    {
+      "elapsed_seconds": 31,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1571,
+      "https_status": "000"
+    },
+    {
+      "elapsed_seconds": 36,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1576,
+      "https_status": "000"
+    },
+    {
+      "elapsed_seconds": 41,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1582,
+      "https_status": "000"
+    },
+    {
+      "elapsed_seconds": 47,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1587,
+      "https_status": "000"
+    },
+    {
+      "elapsed_seconds": 52,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1592,
+      "https_status": "000"
+    },
+    {
+      "elapsed_seconds": 57,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1598,
+      "https_status": "000"
+    },
+    {
+      "elapsed_seconds": 63,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1603,
+      "https_status": "200"
+    },
+    {
+      "elapsed_seconds": 66,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1606,
+      "https_status": "200"
+    },
+    {
+      "elapsed_seconds": 69,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1609,
+      "https_status": "200"
+    },
+    {
+      "elapsed_seconds": 71,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1611,
+      "https_status": "200"
+    },
+    {
+      "elapsed_seconds": 74,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1614,
+      "https_status": "000"
+    },
+    {
+      "elapsed_seconds": 79,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1619,
+      "https_status": "000"
+    },
+    {
+      "elapsed_seconds": 85,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1625,
+      "https_status": "000"
+    },
+    {
+      "elapsed_seconds": 90,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1630,
+      "https_status": "000"
+    },
+    {
+      "elapsed_seconds": 96,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1636,
+      "https_status": "000"
+    },
+    {
+      "elapsed_seconds": 101,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1641,
+      "https_status": "000"
+    },
+    {
+      "elapsed_seconds": 106,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1647,
+      "https_status": "000"
+    },
+    {
+      "elapsed_seconds": 113,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1653,
+      "https_status": "000"
+    },
+    {
+      "elapsed_seconds": 118,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1658,
+      "https_status": "000"
+    },
+    {
+      "elapsed_seconds": 123,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1664,
+      "https_status": "200"
+    },
+    {
+      "elapsed_seconds": 126,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1666,
+      "https_status": "200"
+    },
+    {
+      "elapsed_seconds": 129,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1669,
+      "https_status": "200"
+    },
+    {
+      "elapsed_seconds": 131,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1672,
+      "https_status": "200"
+    },
+    {
+      "elapsed_seconds": 134,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1674,
+      "https_status": "200"
+    },
+    {
+      "elapsed_seconds": 136,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1677,
+      "https_status": "200"
+    },
+    {
+      "elapsed_seconds": 139,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1679,
+      "https_status": "200"
+    },
+    {
+      "elapsed_seconds": 142,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1682,
+      "https_status": "000"
+    },
+    {
+      "elapsed_seconds": 147,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1687,
+      "https_status": "200"
+    },
+    {
+      "elapsed_seconds": 152,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1692,
+      "https_status": "200"
+    },
+    {
+      "elapsed_seconds": 154,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1695,
+      "https_status": "200"
+    },
+    {
+      "elapsed_seconds": 157,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1697,
+      "https_status": "200"
+    },
+    {
+      "elapsed_seconds": 159,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1700,
+      "https_status": "200"
+    },
+    {
+      "elapsed_seconds": 162,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1702,
+      "https_status": "200"
+    },
+    {
+      "elapsed_seconds": 164,
+      "associated": true,
+      "wan_up": true,
+      "interface_uptime_seconds": 1705,
+      "https_status": "200"
+    }
+  ]
+}

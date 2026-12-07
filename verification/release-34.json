@@ -1,0 +1,48 @@
+{
+  "version": "0.1.35+inseego.34-2",
+  "runtime_sha256": "5aa44e77160b76f52417a923690ef11078e160f4f514a8d25e5c7760826ad4b4",
+  "ipk_sha256": "036cf86c4af356ad9b17db3d8df80c259a54e216e799d90d2b4bffaafb7dd2bd",
+  "gateway_sha256": "01fdc54a0ab98a8d512f39d7cceab2480cd08396eabafb6f247556e3f5569099",
+  "checks_passed": [
+    "12 host Go tests plus native-only skip",
+    "13 ARM64 Go tests on connected FX4210, including native host-key handshake without credentials",
+    "5 isolated shell adapter tests",
+    "16 existing ZeroTier regression tests",
+    "production Next.js build and TypeScript",
+    "browser fixture: sidebar order, offline xterm, explicit connect, password clearing, typing, Ctrl+C, resize, disconnect, disabled SSH",
+    "signed package hashes, source equality, executable modes and predecessor acceptance",
+    "device signature verification and signed opkg upgrade"
+  ],
+  "connected_device": {
+    "version": "0.1.35+inseego.34-2",
+    "native_root_password_login_tested": false,
+    "authenticated_gateway_rejected_invalid_frame_before_ssh": true,
+    "unauthenticated_websocket_rejected": true,
+    "gateway": {
+      "success": true,
+      "gateway_running": true,
+      "gateway_port": 222,
+      "ssh_enabled": true,
+      "host": "192.168.1.1",
+      "ssh_port": 22,
+      "user": "root"
+    },
+    "ota_off": true,
+    "rebooted": false,
+    "mangle_unchanged": true,
+    "sidebar_order": true,
+    "root_password_saved": false,
+    "result": "passed",
+    "native_host_keys_unchanged": true,
+    "native_password_file_unchanged": true,
+    "ipv6_mangle_unchanged_across_install": true,
+    "ipv4_mangle_hash_unchanged_across_install": false,
+    "saved_ttl": 64,
+    "saved_hl": 64,
+    "install_note": "The normal QManager startup reapplied persistent TTL/HL settings. IPv4 mangle rule hash differed across installation; IPv4/IPv6 hashes stayed unchanged during live gateway tests."
+  },
+  "limitations": [
+    "Actual native root-password login and commands were not tested because the password was not supplied. Positive SSH login/PTY/input/output/resize behavior was tested against an isolated SSH server on host and router.",
+    "No live VPN remote terminal session or HTTPS reverse-proxy support was verified. Direct HTTP over trusted LAN/VPN is supported."
+  ]
+}

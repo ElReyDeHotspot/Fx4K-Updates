@@ -1,0 +1,13 @@
+{
+  "version": "0.1.35+inseego.49-1",
+  "production_build": "passed",
+  "typescript": "passed",
+  "feed_signature": "verified by usign",
+  "package_sha256": "cf52ecd5535e588ee90ffa294ee86ffdceddb3a78c1897e84ae2bd01b1d23f82",
+  "runtime_sha256": "369b5ad7d036856bd2ba7655dc3bb1ef7dae741212c22b3d128f94b42a87af96",
+  "delta_files_match_runtime": 1250,
+  "compiled_nv67312_control_present": true,
+  "accepts_48_1_upgrade": true,
+  "router_installation": "not performed; publication only",
+  "modem_unlock_test": "not executed; existing action retained"
+}

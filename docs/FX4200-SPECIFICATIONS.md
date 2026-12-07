@@ -1,0 +1,81 @@
+# Inseego FX4200 / FX4210: hardware and software specification sheet
+
+Verified against the connected FX4210 on **December 4, 2026**. This sheet combines manufacturer specifications with read-only Linux inspection. It is a functional overview, not a PCB schematic or teardown. Firmware, carrier variants and usable resources can differ between units.
+
+## Hardware specifications
+
+| Component | Specification | Evidence / qualification |
+|---|---|---|
+| Product / model | FX4200 / FX4210 | Manufacturer naming; connected model FX4210 |
+| Platform | Qualcomm Dragonwing FWA Gen 3 | Manufacturer |
+| Device-tree model | Qualcomm Technologies, Inc. SDXPINN IDP CPE V2 MOONRISE | `/proc/device-tree/model` |
+| Device-tree compatible | `qcom,sdxpinn-idp`, `qcom,sdxpinn`, `qcom,idp` | `/proc/device-tree/compatible` |
+| OpenWrt board identifier | `ap-sdxpinn-qcn9224-V1` | `/tmp/sysinfo/board_name` |
+| Application CPU | Four ARM Cortex-A55 cores, ARMv8/AArch64 | Four `/proc/cpuinfo` entries; ARM implementer `0x41`, part `0xd05` |
+| Maximum CPU frequency | 2,208,000 kHz per core | CPU0–CPU3 cpufreq limits; this is a maximum, not a constant operating frequency |
+| CPU features | NEON/ASIMD, AES, PMULL, SHA1/SHA2, CRC32, atomics and half-precision features | Reported by the kernel; not a cryptographic performance benchmark |
+| Linux-visible RAM | 1,612,972 KiB, approximately 1.54 GiB | `MemTotal`; excludes memory reserved outside Linux. Do not interpret this as the fitted DRAM chip capacity |
+| Flash layout | NAND, 56 MTD partitions totalling 2,147,483,648 bytes (2 GiB) | `/proc/mtd`, MTD type; exposed partition allocation, not a raw flash-chip identification |
+| System flash partition | `system`: 1,593,573,376 bytes | MTD55; contains UBI volumes |
+| Mounted root filesystem | `ubi0:rootfs_b`, 333,468 KiB filesystem capacity | `df -k /`; active slot on the inspected firmware |
+| Mounted persistent data | `ubi0:usrfs`, 675,100 KiB filesystem capacity | `df -k /data`; free space varies with installations |
+| Firmware partition structure | Paired boot, modem, IPA firmware and other `_b` partitions | Observed partition names; this does not establish a safe flashing or rollback procedure |
+| Modem module | Inseego RM4210 | Manufacturer |
+| Cellular chipset | Snapdragon SDX72 Modem-RF System | Manufacturer. Internal `sdx75` build labels are retained as software identifiers, not substituted for the published modem model |
+| Cellular technologies | 5G sub-6 GHz and LTE Cat 20 | Manufacturer; carrier, bands and aggregation depend on variant, firmware and network |
+| Advertised peak cellular rates | Up to 7.5 Gbit/s download / 3 Gbit/s upload | Manufacturer theoretical maximum; **not measured throughput or SQM capacity** |
+| Cellular antenna connectors | Four external SMA connectors | Manufacturer |
+| Physical SIM slots | Two 4FF nano-SIM slots | Manufacturer |
+| eSIM on this test unit | eUICC accessible through the integrated modem-agent workflow | Observed QManager integration; no EID, ICCID or subscriber details are published here |
+| Wi-Fi | Wi-Fi 7, 2×2 MU-MIMO | Manufacturer; Linux reports EHT capabilities. Supported capability lists do not establish the currently selected channel width or active spatial streams |
+| Wi-Fi board label | QCN9224 in the OpenWrt board identifier | Software label; package marking was not physically inspected |
+| Ethernet ports | Two 2.5 GbE plus two 1 GbE RJ45 | Manufacturer; not a claim that every port is currently negotiating at its maximum |
+| USB | USB 3.1 Type-C data and separate USB PD Type-C power | Manufacturer; RNDIS data interface observed on this unit |
+| Location | Standalone GNSS | Manufacturer |
+| Backup battery | 5050 mAh rechargeable Li-ion | Manufacturer; no runtime or battery-health measurement performed |
+| Included adapter | 30 W, 12 V / 2.5 A | Manufacturer |
+| Dimensions / mass | 210 × 140 × 54 mm; 1.47 kg | Manufacturer |
+| Temperature | 0–40 °C normal operation; −10–50 °C with limitations | Manufacturer; limitations depend on the product documentation |
+
+## Running software and queue-management capability
+
+| Item | Verified value / consequence |
+|---|---|
+| Firmware identifiers | HLA 2.27.1; OS 5.15.1.2; App 1.083.1.6, build 774 |
+| Kernel | Vendor Linux `5.15.153-perf-HLA_2.27.1_OS_5.15.1.2_App_1.083.1.6_774-dirty`, SMP PREEMPT, AArch64 |
+| OpenWrt userspace | 23.05.4, `r24012-d8dd03c46f` |
+| OpenWrt target / package architecture | `sdx75/generic` / `aarch64_cortex-a53`; the package architecture name does not override the observed Cortex-A55 CPU identification |
+| Traffic-control utility | `tc-full`, iproute2 6.2.0; libbpf 1.2.2 |
+| HTB shaping | Built in: `CONFIG_NET_SCH_HTB=y` |
+| FQ-CoDel active queue management | Built in: `CONFIG_NET_SCH_FQ_CODEL=y` |
+| Ingress hooks and IFB | Built in: `CONFIG_NET_SCH_INGRESS=y`, `CONFIG_IFB=y` |
+| Redirect actions | Built in: `CONFIG_NET_CLS_ACT=y`, `CONFIG_NET_ACT_MIRRED=y` |
+| Matchall / U32 classifiers | Built in; flower classifier is disabled |
+| CAKE | Disabled: `# CONFIG_NET_SCH_CAKE is not set` |
+| External kernel modules | `CONFIG_MODVERSIONS=y`, `CONFIG_MODULE_SIG_FORCE=y`: matching ABI and trusted signatures are required |
+| IPA drivers present | `ipam`, `gsim`, `ipa_clientsm`, `ecmipam`, `rndisipam`, `ipanetm` |
+| Existing modem queue tree | Multi-queue root with vendor `rmnet_sch` children on `rmnet_data1`; QManager SQM retains this tree |
+| Vendor Ethernet QoS utility | `eth-qos` exists. `info eth0` and `info eth1` returned `emac_qos_supported: 0`; `eth2` had no corresponding QoS-info node. A usable hardware shaping API has **not** been established |
+
+## Queue management and bufferbloat
+
+HTB caps bandwidth; FQ-CoDel separates flows and manages excessive queue delay through ECN/drop decisions. Neither supplies a permanent A grade by itself. Rates must stay below the connection's available capacity. Cellular capacity can change with signal, scheduling, congestion and carrier aggregation, so a fixed limit that works now can stop controlling the bottleneck later.
+
+CAKE cannot be enabled on this kernel merely by installing a userspace executable or changing the UI. Native CAKE needs its kernel scheduler built in, or an ABI-compatible module signed with a key this kernel trusts. A userspace network appliance implementing similar algorithms would be a different forwarding architecture and is not a drop-in `tc cake` replacement. IPA is useful for accelerated forwarding, but its presence does not establish CAKE support or an accessible equivalent AQM implementation.
+
+Actual SQM validation and its limits are recorded in [release 35](RELEASE-35.md) and [machine-readable verification](../verification/release-35.json). Do not infer gigabit shaping performance from Ethernet link speeds, the number of CPU cores or advertised modem rates.
+
+## Evidence and sources
+
+The device-side inspection used `uname`, `/proc/cpuinfo`, cpufreq sysfs, `/proc/meminfo`, device tree, `/etc/openwrt_release`, `/proc/mtd`, `df`, `iw`, `tc`, `/proc/config.gz`, `lsmod` and read-only `eth-qos info`. No flash writes, kernel replacement or acceleration settings were changed for this specification sheet. Subscriber identifiers, SSH keys and passwords are omitted.
+
+- [Inseego FX4200 product specifications](https://inseego.com/resources/product-documentation/wavemaker-fx4200/user-guide/product-specifications-and-regulatory-information/product-specifications/)
+- [Inseego FX4200 product page](https://inseego.com/products/routers-gateways/fx4200/)
+- [Inseego FX4200 datasheet](https://static.inseego.com/us/download/fx4200-datasheet.pdf)
+- [Linux CPU part identifiers: Cortex-A55 is 0xD05](https://github.com/torvalds/linux/blob/v5.15/arch/arm64/include/asm/cputype.h)
+- [Linux HTB scheduler](https://github.com/torvalds/linux/blob/v5.15/net/sched/sch_htb.c)
+- [Linux FQ-CoDel scheduler](https://github.com/torvalds/linux/blob/v5.15/net/sched/sch_fq_codel.c)
+- [Linux CAKE scheduler](https://github.com/torvalds/linux/blob/v5.15/net/sched/sch_cake.c)
+- [Linux IFB implementation, including reinjection paths](https://github.com/torvalds/linux/blob/v5.15/drivers/net/ifb.c)
+- [Kernel module signing requirements](https://docs.kernel.org/admin-guide/module-signing.html)
+- [Qualcomm SDK QoS reference](https://docs.qualcomm.com/doc/80-79289-1/80-79289-1_REV_AB_Telematics_SDK_API_Reference_v1_63_9.pdf): platform-specific API documentation; its existence is not proof those services are exposed on this FX4210 firmware.

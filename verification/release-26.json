@@ -1,0 +1,8 @@
+{
+  "version": "0.1.35+inseego.26-1",
+  "runtime_sha256": "979b0607c8b33dae0fe1e45746fe5a1abe9cf13e301fafd02dbd724178f1816d",
+  "ipk_sha256": "a3f9a010ecbe767d5af322dac2e9bea08f911f130a44402d85bd164ac809c479",
+  "checks_passed": ["production frontend build", "TypeScript", "17 eSIM tests including rejected removed preset and preserved automatic APN profile", "8 physical-return tests", "5 UIM-slot tests", "2 SIM-readback tests", "9 SIM-selection tests", "NR CA tests", "version guard tests", "runtime shell syntax", "browser: exactly Automatic and Custom APN choices, no Simbase controls, explicit downloader limitation, no empty-matching-ID submission", "signed feed build verification", "package hashes, delta integrity, predecessor and source equality checks"],
+  "activation_code_limitation": "Bundled agent direct path requires nonempty MatchingID; address-only downloads remain unsupported. No agent modification in this release.",
+  "live_changes": "None: no eSIM download, SIM switch, APN change or reboot performed."
+}

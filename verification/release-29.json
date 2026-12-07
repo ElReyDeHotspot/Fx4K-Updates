@@ -1,0 +1,66 @@
+{
+  "version": "0.1.35+inseego.29-2",
+  "runtime_sha256": "e9f934c1fca86e6ed1e35b20a61e1e5ff4598a78d5e242472c229b0b9da9d8ba",
+  "ipk_sha256": "0a879f6853bad0cd4723deebad2e8d956516f5fa543ea78135c95195e214a55c",
+  "checks_passed": [
+    "30 eSIM bridge tests",
+    "8 Wi-Fi route/privacy/ownership/cleanup tests",
+    "5 authenticated Wi-Fi API tests",
+    "6 public WPA2 vectors and rejection cases on installed ARM helper",
+    "8 physical return, 5 UIM, 2 SIM readback, 9 SIM selection tests",
+    "NR CA and version guard regressions",
+    "16 carrier summary checks",
+    "production frontend export and TypeScript",
+    "simulated Wi-Fi controls and existing streamlined eSIM browser regressions",
+    "package signatures, hashes, source equality, modes and predecessor checks"
+  ],
+  "installed_ui": [
+    {
+      "step": "installed UI connects upstream",
+      "result": "passed",
+      "phase": "online"
+    },
+    {
+      "step": "installed Test Internet button",
+      "result": "passed"
+    },
+    {
+      "step": "disconnect restores native WAN priority",
+      "result": "passed"
+    },
+    {
+      "step": "saved key reconnect",
+      "result": "passed",
+      "phase": "online"
+    },
+    {
+      "step": "eSIM automatically selects verified Wi-Fi route",
+      "result": "passed"
+    }
+  ],
+  "wifi_only_test": {
+    "cellular_data_enabled_during_test": false,
+    "cellular_ipv4_defaults_present": false,
+    "https_example_net": 200,
+    "https_cloudflare": 200,
+    "tmobile_smdp_tls_transport": "reached GSMA RSP server; certificate inspected, no profile download",
+    "local_2_4ghz_ap": "active",
+    "local_5ghz_ap": "active"
+  },
+  "startup_resume_path": "passed; no full reboot performed",
+  "cellular_restored": {
+    "enabled": true,
+    "ipv4": "passed after registration settling and retry",
+    "ipv6": "passed",
+    "active_slot": 2,
+    "active_esim_profile": 2
+  },
+  "new_carrier_download_performed": false,
+  "ttl_hl_rules": "QMINSG4/6 unchanged; IPv6 ICMPv6 and HL255 exclusions retained",
+  "subsequent_sim_roundtrip": {
+    "report": "release-29-sim-roundtrip.json",
+    "sim_switching": "passed after reconnection retries",
+    "wifi_association": "maintained",
+    "wifi_internet_continuity": "failed: 19 of 43 HTTPS probes failed"
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "version": "0.1.35+inseego.31-3",
+  "runtime_sha256": "d67c4adbf3fc0d1b4871f61cb159ad36ac8404b61119f9ffb6e6263f0d7d0f23",
+  "ipk_sha256": "cf694b9c2d96dc3b00fd6bfe5675b4e234b2de3936031b70a83796fcca1da3af",
+  "validated_device": "FX4210, firmware 2.27.1 SVN 7",
+  "mechanism": {
+    "off": "Bind-mount modified private XML views over both recognized configurations; redirect all configured firmware hosts to https://127.0.0.1:9; disable automatic polling; reload NUA.",
+    "on": "Remove only verified owned mounts; restore exact original configuration views and saved polling; reload NUA.",
+    "configured_url_entries_redirected": 38,
+    "configurations": [
+      "/opt/nvtl/etc/nua/config.xml",
+      "/data/nvtldata/data/branding/etc/nua/config.xml"
+    ],
+    "persistence": "Own S94qmanager-ota hooks in runlevels 3 and 4 mount configurations before the normal S95nuad startup. No modem/IPC calls from the boot hook.",
+    "vendor_startup_files_unchanged": true,
+    "fota_service_retained": true,
+    "global_watchdog_settings_unchanged": true
+  },
+  "checks_passed": [
+    "16 isolated firmware OTA regression tests",
+    "production frontend build and TypeScript",
+    "browser fixture: OFF/ON, explicit ON confirmation/cancel and partial-state feedback",
+    "runtime shell syntax",
+    "signed package signature, checksum, source equality, executable modes and predecessor validation",
+    "local signed opkg upgrade from .31-2 to .31-3",
+    "post-reboot IPv4 and IPv6 HTTPS each returned HTTP 200",
+    "feed signature verified with enrolled trust key while firmware OTA was OFF"
+  ],
+  "installed_ui": [
+    {
+      "step": "UI OFF redirects both configurations and reloads updater",
+      "result": "passed"
+    },
+    {
+      "step": "cancel ON leaves OTA OFF",
+      "result": "passed"
+    },
+    {
+      "step": "UI ON restores exact original configurations and polling",
+      "result": "passed"
+    },
+    {
+      "step": "UI OFF again verifies polling disabled",
+      "result": "passed"
+    },
+    {
+      "step": "vendor startup, FOTA service, global watchdog and kernel boot preserved",
+      "result": "passed"
+    }
+  ],
+  "post_reboot": {
+    "boot_id_changed": true,
+    "blocked": true,
+    "config_redirected": true,
+    "persistent": true,
+    "updater_running": true,
+    "ui_toggle_checked": false
+  },
+  "updater_memory_probe": {
+    "local_url_occurrences": 19,
+    "production_url_occurrences": 0,
+    "test_url_occurrences": 1,
+    "writable_memory_bytes_scanned": 4952064
+  },
+  "memory_probe_scope": "Read-only counts confirm loaded local URLs. Counts are informational; they do not prove that every possible firmware code path is blocked. No raw memory was saved or published.",
+  "firmware_ota_check_download_install_triggered_by_test": false,
+  "restart_observations": "The persistence reboot was explicitly initiated. The cause of the earlier unplanned kernel reboot was not established. Agent-shutdown prototypes were abandoned."
+}

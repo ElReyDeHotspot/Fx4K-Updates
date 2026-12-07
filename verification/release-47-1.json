@@ -1,0 +1,67 @@
+{
+  "version": "0.1.35+inseego.47-1",
+  "runtime_sha256": "8a57f0057d95d39d7593e7221544713a29e837d857380a8ce8711ed8eb6202ab",
+  "package_sha256": "333861e04c009a8ec173b616885908c7f9f7ca4abf210c0b160922a8df18a796",
+  "go_regressions": "passed",
+  "cgi_worker_tests": 5,
+  "production_static_build": "passed",
+  "package_checks": "passed",
+  "mode_mapping_source": "Shipped OEM cellular_config.json and combined radiotechnologies.set_preferred_technmode operation",
+  "native_preferences": {
+    "lte": {
+      "techs": 16,
+      "nr_mode": 0,
+      "readback_verified": true
+    },
+    "nsa": {
+      "techs": 48,
+      "nr_mode": 2,
+      "readback_verified": true
+    },
+    "sa": {
+      "techs": 32,
+      "nr_mode": 1,
+      "readback_verified": true
+    },
+    "auto": {
+      "techs": 48,
+      "nr_mode": 0,
+      "readback_verified": true
+    },
+    "original_mode_restored": true,
+    "bands_configuration_mangle_boot_unchanged": true
+  },
+  "browser_fixture": {
+    "inside_network_status": true,
+    "auto_lte_nsa_sa": true,
+    "explicit_apply_required": true,
+    "current_mode_readback": true,
+    "no_idle_oem_polling": true,
+    "mobile_buttons_visible": true
+  },
+  "installed_browser": {
+    "inside_home_network_status": true,
+    "live_lte_apply_readback": true,
+    "live_auto_restore": true,
+    "mobile_width": true,
+    "no_page_errors": true
+  },
+  "installation": {
+    "installed_delta_files_match": 1209,
+    "no_router_reboot": true,
+    "ipv4_mangle_unchanged": false,
+    "ipv6_mangle_unchanged": false,
+    "preexisting_configuration_unchanged": true,
+    "configured_ttl_hl_with_icmpv6_and_hl255_protection_present": true,
+    "full_mangle_note": "Cellular mode testing reconnects the carrier link; complete vendor routing/prefix rule hashes can change. QManager TTL/HL policy and saved configuration were checked separately."
+  },
+  "final_state": {
+    "auto_restored": true,
+    "ota_still_off": true,
+    "mode_request_cleaned": true
+  },
+  "limits": [
+    "Preference readbacks verified for all four modes; carrier registration and Internet service in every mode were not certified.",
+    "Full vendor mangle tables can change after cellular reconnection, including carrier IPv6 prefix and backhaul rules. Saved configuration and QManager TTL/HL protections were validated separately."
+  ]
+}

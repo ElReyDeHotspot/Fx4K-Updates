@@ -1,0 +1,148 @@
+{
+  "version": "0.1.35+inseego.38-6",
+  "runtime_sha256": "5a44d8073d78d9e8258e06b2c9ddae9a999041894495f566bc473fe21ccd247f",
+  "ipk_sha256": "225cc87939362fbc7320f15a4533f890b28844ae730234b9a8d0155af70fb1b3",
+  "vendor_client": {
+    "version": "17.3.0-12956",
+    "package_sha256": "015b2b91c7156551c0645888dff03399cb22e6c77954aed8d973e6915409e975",
+    "downloaded_directly_from_publisher": true,
+    "redistributed_executable": false
+  },
+  "checks_passed": [
+    "18 Speedify authentication, account gating, inputs, activation URL, boot/disconnect, native route formats/ownership, PDP discovery, LAN gating/private bypass, concurrent cache and persistent namespace ownership/reuse tests; optional installation worker without preinstalled client",
+    "36 existing SQM/calibration/adaptive tests",
+    "15 recorder/battery/API tests, including sourced and line-evaluated native hook dispatcher continuation",
+    "cold-start empty SIM reply fixture and connected-device reproduction/fix",
+    "production frontend build and TypeScript",
+    "browser fixture: install/cancel, activation/no password, logged-out gates, IPv6-only notice, already-connected tunnel to LAN, mode/priority, boot and disconnect",
+    "signed package source/hash/predecessor/preservation checks",
+    "7 authenticated official GUI gateway Go tests and race detector: session/origin rejection, gzip/plain assets, traversal, WebSocket forwarding/revocation and managed connection hooks"
+  ],
+  "live_staging": {
+    "client_daemon_compatible": true,
+    "reported_version": {
+      "major": 17,
+      "minor": 3,
+      "patch": 0,
+      "build": 12956
+    },
+    "wifi_namespace_ping_packets": 2,
+    "wifi_namespace_ping_received": 2,
+    "wifi_namespace_https_to_publisher": true,
+    "api_listener": "127.0.0.1:9330 inside private namespace; no host listener",
+    "cellular_ipv6_default_route_present": true,
+    "cellular_ipv4_default_route_present": false,
+    "licensed_bond_activated": false,
+    "two_wan_throughput_or_failover_claimed": false
+  },
+  "reboot_evidence": {
+    "new_boot_observed_during_development": true,
+    "intentional_router_reboot_requested_for_testing": false,
+    "last_preserved_available_memory_kb": 927136,
+    "last_preserved_battery_installed": false,
+    "matching_pstore_panic_preserved": false,
+    "matching_orderly_shutdown_hook_preserved": false,
+    "cause": "Undetermined",
+    "initial_boot_clock_unsynchronized": true,
+    "raw_evidence_kept_private": true
+  },
+  "vendor_gui": {
+    "version": "17.3.0-12956",
+    "package_sha256": "b522bf8ba5246a7afac77a39ba0db5243a012f7638ee9f0f54ed9fcd5692dc73",
+    "proprietary_assets_bundled": false,
+    "original_assets_modified": false,
+    "gateway_sha256": "e67ace96e585b83be6a61cd2e88e3b5c3f95b167b49aa8af5383f54779ff1507"
+  },
+  "startup_hook_recovery": {
+    "bug": "exec replaced native runlevel dispatcher at S93",
+    "fixed": "child invoked without exec; native dispatcher continues",
+    "native_later_startup_resumed_without_reboot": true,
+    "native_sfe_irq198_affinity_target_missing": true,
+    "native_ndppd_start_nonzero_daemon_already_running": true,
+    "ota_redirect_and_native_updater_restored": true
+  },
+  "battery_after_operator_install": {
+    "installed": true,
+    "percentage": 100
+  },
+  "optional_add_on": {
+    "vendor_download_on_qmanager_update": false,
+    "explicit_install_button_required": true,
+    "location": "First card under WAN Bonding title",
+    "client_and_official_gui_installed_together": true,
+    "license_activated_automatically": false
+  },
+  "official_gui_protocol": {
+    "format": "[type,data,speedify_ui]",
+    "preserved_unchanged_to_daemon": true,
+    "connect_disconnect_logout_use_managed_lan_intent": true
+  },
+  "installed_signed_verification": {
+    "version": "0.1.35+inseego.38-6",
+    "steps": [
+      "Authenticated optional add-on install schedules the verified publisher worker and completes with client plus official GUI",
+      "Installed signed WAN Bonding page, sidebar entry, service/version, account gate, IPv6-only notice and native routing state",
+      "Cancelling service confirmation makes no change",
+      "Actual service stop and restart succeed while LAN routing remains native",
+      "An unactivated connection request is rejected without enabling LAN policy",
+      "Real vendor activation code and router-role HTTPS link are generated; account sign-in stays on Speedify",
+      "Activation code is not saved in configuration or restored after page refresh",
+      "Recorder retains the actual reboot evidence, current boot first and fresh health sampling",
+      "No LAN tunnel policy before activation and no host Speedify API listener"
+    ],
+    "bonding_test": "Not activated; no licensed two-WAN throughput/failover claim",
+    "cellular_ipv6_only": true,
+    "ota_off": true,
+    "no_reboot_during_final_checks": true,
+    "mangle_rules_unchanged": true,
+    "battery_installed": true,
+    "battery_percent": 100,
+    "result": "passed"
+  },
+  "official_gui_live_verification": {
+    "checks": [
+      "Official GUI rejects missing QManager session",
+      "Official Speedify GUI card is first on the page",
+      "Unmodified official GUI loads embedded with authenticated live namespace WebSocket",
+      "Desktop paired cards have equal widths, heights and alignment",
+      "375px mobile layout has no horizontal overflow",
+      "Official full dashboard opens independently",
+      "Real official array connect command is rejected before activation and LAN intent remains off",
+      "Foreign WebSocket origin rejected"
+    ],
+    "received_event_types": [
+      "dispatch_report_settings",
+      "dispatch_report_stats",
+      "report_accounting_data",
+      "report_connected_server",
+      "report_connection_settings",
+      "report_current_state",
+      "report_default_speedify_settings",
+      "report_dev_settings",
+      "report_directory",
+      "report_feature_flags",
+      "report_localproxy_settings",
+      "report_nag",
+      "report_networks",
+      "report_networksharing_discovery",
+      "report_networksharing_settings",
+      "report_networksharing_sharesavailable",
+      "report_privacy_settings",
+      "report_referrer_data",
+      "report_request_post_data",
+      "report_server_settings",
+      "report_streaming_stats",
+      "report_system_data",
+      "report_traffic_rules",
+      "report_user_location",
+      "report_vendor_local_settings",
+      "report_vendor_remote_settings",
+      "report_version_data"
+    ],
+    "result": "passed"
+  },
+  "final_battery": {
+    "installed": true,
+    "percentage": 100
+  }
+}
