@@ -4,7 +4,15 @@
 
 The three latest signed QManager updates. [View the package feed](feed/Packages) for the published version.
 
-## Current update: 0.1.35+inseego.51-1
+## Current update: 0.1.35+inseego.51-2
+
+- Moves Device Uptime above Network Mode and fits Speedtest below it.
+- Aligns Device metrics to the right of Carrier Aggregation on desktop.
+- Preserves the installed charge limit and all 54 existing upgrade paths.
+
+See [dashboard layout and validation](docs/RELEASE-51-2.md).
+
+## Previous update: 0.1.35+inseego.51-1
 
 - Adds battery charge limits and moves battery controls into Device Information.
 - Groups Network Mode, device uptime, and Inseego Speedtest in Network Status.
@@ -29,14 +37,5 @@ See [dashboard changes and validation](docs/RELEASE-51.md).
 - Verified 65 routes and 816 current files on the connected FX4210 without a router reboot.
 
 See [cleanup and validation results](docs/RELEASE-50.md).
-
-## Previous update: 0.1.35+inseego.49-4
-
-- Adds the approved customer and full third-party notices; application runtime bytes are unchanged.
-
-
-- Makes **Enable eSIM — NV 67312** visible in SIM Selection → Setup eSIM.
-- Labels the existing verify/unlock action with its NV item and explains readback and reboot requirements.
-- Retains confirmation before unlocking; opening the page does not change the modem.
 
 [License notices and GNU source materials](docs/LICENSING.md).

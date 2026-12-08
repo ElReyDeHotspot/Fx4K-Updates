@@ -1,0 +1,21 @@
+{
+  "version": "0.1.35+inseego.51-2",
+  "runtime_sha256": "93473a8830bf95e685f04b89560d5bb8363713656e69a5f28354f790ececb6af",
+  "package_sha256": "b51b8fbef779b9f38cad371b72698b7565b9e44cc34305c20d504ca46b5cb180",
+  "frontend_files_changed": 725,
+  "non_frontend_files_verified_identical": 305,
+  "normalized_frontend_sha256": "df6674f8d11372f73f8117a3eb4997e34831925eab7859b2e716da71ac9a16aa",
+  "dashboard_chunk": "page-95c6ac08160ee2be.js",
+  "accepted_enrollment_receipts": 54,
+  "archived_receipts_simulated": 49,
+  "legacy_compatibility_receipts_preserved": 5,
+  "tested_widths_with_sample_telemetry_px": [
+    320,
+    390,
+    1280,
+    1440
+  ],
+  "signed_install_verified": true,
+  "battery_limit_setting_preserved": true,
+  "router_rebooted_during_install": false
+}
