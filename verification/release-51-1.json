@@ -1,0 +1,23 @@
+{
+  "version": "0.1.35+inseego.51-1",
+  "runtime_sha256": "e95f642c420dc264df8238c14cf2562087da1580866c6cd7257965a2f7b0866e",
+  "package_sha256": "a332c1b354e6eb65b738b2882bbf47b563bcf5a6cb7f28e457a8614f1a7180f3",
+  "native_tests_completed": 8,
+  "post_load_watch_seconds": 900,
+  "reboot_observed": false,
+  "new_boot_records": 0,
+  "monitor_transport_gaps": 0,
+  "retained_charge_limit_percent": 50,
+  "end_state_of_charge_percent": 50,
+  "end_charge_state": "paused",
+  "tested_widths_with_sample_telemetry_px": [
+    320,
+    390,
+    1280,
+    1440
+  ],
+  "signed_install_verified": true,
+  "accepted_enrollment_receipts": 53,
+  "archived_receipts_simulated": 48,
+  "legacy_compatibility_receipts_preserved": 5
+}

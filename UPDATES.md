@@ -4,7 +4,16 @@
 
 The three latest signed QManager updates. [View the package feed](feed/Packages) for the published version.
 
-## Current update: 0.1.35+inseego.50-5
+## Current update: 0.1.35+inseego.51-1
+
+- Adds battery charge limits and moves battery controls into Device Information.
+- Groups Network Mode, device uptime, and Inseego Speedtest in Network Status.
+- Adds WAN monitoring settings and diagnostics to Reboot Recorder.
+- Completed eight native Speedtests and a 15-minute reboot watch at a 50% charge limit.
+
+See [dashboard changes and validation](docs/RELEASE-51.md).
+
+## Previous update: 0.1.35+inseego.50-5
 
 - Fixes license-directory extraction on the router using USTAR packages and explicit folder entries.
 - All 37 installed notice files were hash-verified on the connected FX4210.
@@ -29,16 +38,5 @@ See [cleanup and validation results](docs/RELEASE-50.md).
 - Makes **Enable eSIM — NV 67312** visible in SIM Selection → Setup eSIM.
 - Labels the existing verify/unlock action with its NV item and explains readback and reboot requirements.
 - Retains confirmation before unlocking; opening the page does not change the modem.
-
-## Previous update: 0.1.35+inseego.48-3
-
-- Adds the approved customer and full third-party notices; application runtime bytes are unchanged.
-
-
-- Hides Cell Scanner from the menu while reliable 5G neighbor results are unvalidated.
-- Keeps old scanner bookmarks readable with a clear notice and a link to Cellular Information.
-- Stops those pages from polling neighbor readings or starting carrier scans.
-
-See [scanner findings and validation](docs/RELEASE-48.md).
 
 [License notices and GNU source materials](docs/LICENSING.md).
