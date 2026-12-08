@@ -1,0 +1,25 @@
+{
+  "version": "0.1.35+inseego.51-3",
+  "runtime_sha256": "5bb2cfbaeca57c5265e20d58473d1f73bf7124f9cbdcce62a0720ed1f9df6f1e",
+  "package_sha256": "41e404ee34412ade7d2510d580f5532544d41fa3d1dd41a03ef95ca4895d20ec",
+  "native_files_changed": [
+    "battery-limit.sh"
+  ],
+  "other_runtime_files_verified_identical": 304,
+  "controller_sha256": "3100167a46f2bb012d5798bab374c43eefe97d3372f52bdb7f31ec4f2604d4de",
+  "normalized_frontend_sha256": "65a880925422c4cb8e5fff2712e0b457f69d18f41fb26d7a696262542bfc84d5",
+  "dashboard_chunk": "page-4edf5e15134d5871.js",
+  "controller_scenarios_passed_with_mock_telemetry": 19,
+  "dashboard_presets_checked_with_sample_telemetry_percent": [
+    20,
+    50,
+    80,
+    100
+  ],
+  "accepted_enrollment_receipts": 55,
+  "archived_receipts_simulated": 50,
+  "legacy_compatibility_receipts_preserved": 5,
+  "signed_install_verified": true,
+  "battery_limit_setting_preserved": true,
+  "router_rebooted_during_install": false
+}

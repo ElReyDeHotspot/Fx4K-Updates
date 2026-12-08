@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "latest_version": "0.1.35+inseego.51-2",
+  "latest_version": "0.1.35+inseego.51-3",
   "gnu_coreutils_source": "https://github.com/ElReyDeHotspot/Fx4K-Updates/blob/main/third_party/coreutils-stat-9.3-1-corresponding-source.tar.gz",
   "notice_files": [
     {
@@ -191,6 +191,17 @@
   ],
   "packages": [
     {
+      "version": "0.1.35+inseego.51-3",
+      "filename": "qmanager-inseego_0.1.35+inseego.51-3_aarch64_cortex-a53.ipk",
+      "size": 17704978,
+      "sha256": "41e404ee34412ade7d2510d580f5532544d41fa3d1dd41a03ef95ca4895d20ec",
+      "runtime_sha256": "5bb2cfbaeca57c5265e20d58473d1f73bf7124f9cbdcce62a0720ed1f9df6f1e",
+      "incoming_archive_sha256": "80334c439e40b64db53616f137ad1d278366a79c965f9e1e32aec4b4806e6716",
+      "runtime_file_count": 1116,
+      "accepted_predecessor_count": 55,
+      "direct_opkg_archives_ustar_only": true
+    },
+    {
       "version": "0.1.35+inseego.51-2",
       "filename": "qmanager-inseego_0.1.35+inseego.51-2_aarch64_cortex-a53.ipk",
       "size": 17700939,
@@ -211,32 +222,6 @@
       "runtime_file_count": 1116,
       "accepted_predecessor_count": 53,
       "direct_opkg_archives_ustar_only": true
-    },
-    {
-      "version": "0.1.35+inseego.50-5",
-      "filename": "qmanager-inseego_0.1.35+inseego.50-5_aarch64_cortex-a53.ipk",
-      "size": 16825340,
-      "sha256": "43b37e47f2f49aa8b7c9424a9743134ae55de386d91066ac7f477f736d01f403",
-      "original_version": "0.1.35+inseego.50-4",
-      "original_filename": "qmanager-inseego_0.1.35+inseego.50-4_aarch64_cortex-a53.ipk",
-      "original_package_sha256": "a64ddd43356970d25e71fbe5977da825f6343ba2c6544f7477a9050db902a96c",
-      "runtime_sha256": "223f4ea37bfaf60a62f018576943058671fc502855e8007cf70b6bf07cc4c1a1",
-      "incoming_archive_sha256": "b01b42d9609d8bc1242130b20638f284752b3a260368134d2376d7a8417d6992",
-      "runtime_archive_bytes_unchanged": true,
-      "runtime_file_count": 1109,
-      "existing_license_files_reproduced": 36,
-      "gnu_stat_sha256": "06d53f3a1470a66560f89775dbb01d3ad8204bc6aa320001777f319b07557205",
-      "accepted_predecessor_count": 52,
-      "new_predecessor_pairs": [
-        "0.1.35+inseego.50-4 223f4ea37bfaf60a62f018576943058671fc502855e8007cf70b6bf07cc4c1a1",
-        "0.1.35+inseego.48-3 d91f33faa0dd96ab5e4efcd8d78c3a5322e68172870e527d60b641990f457fc8",
-        "0.1.35+inseego.49-4 369b5ad7d036856bd2ba7655dc3bb1ef7dae741212c22b3d128f94b42a87af96"
-      ],
-      "worker_only_version_and_receipts_changed": true,
-      "postinst_unchanged": true,
-      "license_preinst_guard_present": true,
-      "direct_opkg_archives_ustar_only": true,
-      "explicit_license_directories": 31
     }
   ],
   "gnu_coreutils_source_archive": {
