@@ -138,7 +138,7 @@ VERIFY
 chmod 700 "$tmp/verify"
 printf '%s\n' 'dest root /' 'arch all 1' 'arch aarch64_cortex-a53 10' 'option check_signature' \
     "option verify_program $tmp/verify" "option tmp_dir $tmp" \
-    "lists_dir ext $tmp/lists" "src/gz fx4k_svn9 file://$tmp" >"$tmp/opkg.conf"
+    "lists_dir ext $tmp/lists" "src fx4k_svn9 file://$tmp" >"$tmp/opkg.conf"
 feed_opkg() { FX4K_SVN9_FEED_KEY="$key" OPKG_CONF_DIR="$tmp/config" opkg -f "$tmp/opkg.conf" "$@"; }
 
 receipt=$(feed_opkg status "$package") || fail 'could not read the package status'
@@ -148,6 +148,9 @@ if [ -n "$receipt" ]; then
         fail 'unexpected existing SVN 9 package state'
 else
     feed_opkg update || fail 'opkg rejected the SVN 9 feed'
+    cmp -s "$tmp/Packages" "$tmp/lists/fx4k_svn9" &&
+        cmp -s "$tmp/Packages.sig" "$tmp/lists/fx4k_svn9.sig" ||
+        fail 'opkg did not retain the verified SVN 9 index and signature'
     feed_opkg install "$package" || fail 'could not install the SVN 9 package'
 fi
 
