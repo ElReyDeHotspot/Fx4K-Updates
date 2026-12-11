@@ -1,0 +1,14 @@
+Package: qmanager-inseego-svn9
+Version: 0.1.35+inseego.19-1
+Architecture: aarch64_cortex-a53
+Installed-Size: 154864
+Section: admin
+Priority: optional
+Maintainer: ElReyDeHotspot
+Description: Enrollment metadata for the verified Fx4K FX4210 SVN 9 QManager baseline.
+X-Fx4K-Channel: svn9
+X-Fx4K-Runtime-SHA256: fcd04d3f957fca75cb8a1fe873563c8fa5e8cbe88f5061a109cb43c2b841a851
+Filename: qmanager-inseego-svn9_0.1.35+inseego.19-1_aarch64_cortex-a53.ipk
+Size: 53133
+SHA256sum: 0137fa1bd370f182d0367adb23fead97fd68b79cf4e5a491ed30abda625fce7b
+
