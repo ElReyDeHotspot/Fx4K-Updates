@@ -1,0 +1,239 @@
+#!/bin/sh
+# Custom FX4K code and modifications are the property of Chester Tech Repairs (Chester Tech).
+# Contact chestertechrepairs@gmail.com | https://chestertechrepairs.com/
+# QManager by DrDolomite. Third-party code retains its original licenses.
+# SVN 9 QManager signed update client. The package and feed have their own namespace.
+set -eu
+PATH=/opt/nvtl/bin:/usr/sbin:/usr/bin:/sbin:/bin
+LD_LIBRARY_PATH=/opt/nvtl/lib:/opt/nvtl/data/branding/lib
+export PATH LD_LIBRARY_PATH
+unset OFFLINE_ROOT OPKG_CONF_DIR
+umask 077
+
+dir=/data/.fx4k-updates-svn9
+app=/data/qmanager-inseego
+release=$app/state/fx4k-release-svn9
+feed=https://raw.githubusercontent.com/ElReyDeHotspot/Fx4K-Updates/svn9-ota/feed-svn9
+key=$dir/feed.pub
+key_sha256='a721ffc8ab14956293394e42de1016489f2f1b4e9664f24fefc687171480430a'
+package=qmanager-inseego-svn9
+
+fail() { echo "Fx4K SVN 9 Updates: $*" >&2; exit 1; }
+healthy_app() {
+    test "$(curl -q --noproxy '*' -fsS --proto '=http' --connect-timeout 2 \
+        --max-time 5 http://127.0.0.1/health.txt)" = QMI-INSEEGO-1
+}
+
+candidate=/tmp/fx4k-svn9-candidate
+legacy=$app/state/fx4k-release
+legacy_expected='0.1.35+inseego.51-3 5bb2cfbaeca57c5265e20d58473d1f73bf7124f9cbdcce62a0720ed1f9df6f1e'
+usage() { fail 'use --check, --upgrade, --check-local or --upgrade-local'; }
+[ "$#" -le 1 ] || usage
+mode=${1:---upgrade}
+case "$mode" in
+    --check|--upgrade) staged=0 ;;
+    --check-local|--upgrade-local) staged=1 ;;
+    *) usage ;;
+esac
+
+# BusyBox on this build has no stat applet. Check ownership numerically.
+private_dir() {
+    test ! -L "$1" && test -d "$1" &&
+        LC_ALL=C ls -nd "$1" | awk 'NR==1 && $3=="0" && $1=="drwx------" {ok=1} END {exit !ok}'
+}
+safe_file() {
+    test ! -L "$1" && test -f "$1" && test -r "$1" &&
+        LC_ALL=C ls -nd "$1" | awk 'NR==1 && $3=="0" && substr($1,6,1)!="w" && substr($1,9,1)!="w" {ok=1} END {exit !ok}'
+}
+
+[ "$(id -u)" = 0 ] || fail 'run from the router root shell'
+identity=$(/opt/nvtl/bin/read_atcmd ATI | tr -d '\r') || fail 'could not identify the modem'
+[ "$(printf '%s\n' "$identity" | grep -c '^Model:')" = 1 ] &&
+    printf '%s\n' "$identity" | grep -qx 'Model: FX4210' || fail 'unsupported model'
+[ "$(printf '%s\n' "$identity" | grep -c '^Revision:')" = 1 ] &&
+    printf '%s\n' "$identity" | grep -Eq '^Revision: 2\.27\.3 +SVN +9([[:space:]]|$)' ||
+    fail 'unsupported firmware'
+unset identity
+
+for path in /data "$app" "$app/state" "$app/QMI-INSEEGO-1" "$dir" "$key" "$release" "$legacy"; do
+    test ! -L "$path" || fail 'unsafe installation path'
+done
+test -f "$app/QMI-INSEEGO-1" && grep -qx 1 "$app/QMI-INSEEGO-1" &&
+    test -d "$app/state" && healthy_app || fail 'the installed QManager baseline is unavailable'
+private_dir "$dir" && safe_file "$key" || fail 'unsafe SVN 9 update directory or key'
+if [ "$staged" = 1 ]; then
+    private_dir "$candidate" || fail 'unsafe or missing local candidate directory'
+fi
+
+# The legacy channel is never modified or used to establish SVN 9 enrollment.
+legacy_state() {
+    test ! -L "$legacy" || return 1
+    if [ -e "$legacy" ]; then
+        safe_file "$legacy" && test "$(wc -c <"$legacy")" -le 128 && { test "$(cat "$legacy")" = "$legacy_expected" || test "$(cat "$legacy")" = '0.1.35+inseego.51-4 e74e5ad9d078499664793883c8f73ffd188f128278153994d956b530af2e51d9'; } || return 1
+        sha256sum "$legacy"
+    else
+        echo absent
+    fi
+}
+legacy_before=$(legacy_state) || fail 'unrecognized SVN 7 release record'
+printf '%s  %s\n' "$key_sha256" "$key" | sha256sum -c - >/dev/null ||
+    fail 'the pinned SVN 9 feed key did not match'
+
+# Lock the existing directory itself so a check leaves no persistent lock file.
+exec 9<"$dir"
+flock -n 9 || fail 'an SVN 9 update is already active'
+tmp=$(mktemp -d "$dir/check.XXXXXXXX")
+cleanup() {
+    case "$tmp" in "$dir"/check.*) rm -rf "$tmp" ;; esac
+}
+trap cleanup EXIT
+trap 'exit 1' HUP INT TERM
+
+nonce="$(date +%s)-$$"
+fetch() {
+    if [ "$staged" = 1 ]; then
+        safe_file "$candidate/$1" && test "$(wc -c <"$candidate/$1")" -le "$2" &&
+            cp "$candidate/$1" "$tmp/$1" || return 1
+    else
+        curl -q --noproxy '*' -fsS --proto '=https' --connect-timeout 12 --max-time 180 \
+            --max-filesize "$2" -o "$tmp/$1" "$feed/$1?fx4k_check=$nonce" || return 1
+    fi
+    test -s "$tmp/$1" && test "$(wc -c <"$tmp/$1")" -le "$2"
+}
+
+fetch Packages.gz 32768 && fetch Packages.sig 1024 || fail 'could not read the SVN 9 feed'
+(ulimit -f 128 && gzip -dc "$tmp/Packages.gz" >"$tmp/Packages") || fail 'invalid compressed index'
+test "$(wc -c <"$tmp/Packages")" -le 16384 || fail 'SVN 9 index is too large'
+usign -V -p "$key" -m "$tmp/Packages" -x "$tmp/Packages.sig" ||
+    fail 'the SVN 9 feed signature did not verify'
+
+# A single stanza with no dependencies, replacement directives or field ambiguity.
+awk '
+    /^[[:blank:]]*$/ { if (NR > 1) closed=1; else bad=1; next }
+    {
+        split_at=index($0, ": ")
+        k=substr($0, 1, split_at-1)
+        if (closed || split_at<2 || k in value ||
+            k !~ /^(Package|Version|Architecture|X-Fx4K-Channel|X-Fx4K-Runtime-SHA256|Filename|Size|SHA256sum|Description|Installed-Size|Section|Priority|Maintainer)$/) {
+            bad=1
+            exit
+        }
+        value[k]=substr($0, split_at+2)
+    }
+    END {
+        version=value["Version"]
+        runtime=value["X-Fx4K-Runtime-SHA256"]
+        filename=value["Filename"]
+        size=value["Size"]
+        hash=value["SHA256sum"]
+        if (bad || version !~ /^0[.]1[.]35[+]inseego[.][1-9][0-9]*-[1-9][0-9]*$/ ||
+            value["Package"]!="qmanager-inseego-svn9" ||
+            value["Architecture"]!="aarch64_cortex-a53" ||
+            value["X-Fx4K-Channel"]!="svn9" ||
+            filename!="qmanager-inseego-svn9_" version "_aarch64_cortex-a53.ipk" ||
+            runtime !~ /^[0-9a-f]+$/ || length(runtime)!=64 ||
+            hash !~ /^[0-9a-f]+$/ || length(hash)!=64 ||
+            size !~ /^[1-9][0-9]*$/ || length(size)>8 || size+0>73400320) exit 1
+        print version
+        print runtime
+        print filename
+        print size
+        print hash
+    }
+' "$tmp/Packages" >"$tmp/fields" || fail 'unexpected SVN 9 package index'
+{
+    IFS= read -r version
+    IFS= read -r runtime_sha256
+    IFS= read -r filename
+    IFS= read -r size
+    IFS= read -r package_sha256
+} <"$tmp/fields"
+
+# Compare the two numeric components independently. Reject noncanonical input
+# and any replay below the client floor or the installed release.
+compare_versions() {
+    awk -v target="$version" -v prior="$1" '
+        BEGIN {
+            if (prior !~ /^0[.]1[.]35[+]inseego[.][1-9][0-9]*-[1-9][0-9]*$/) exit 1
+            if (split(target,t,/[.-]/)!=5 || split(prior,p,/[.-]/)!=5 ||
+                length(t[4])>6 || length(t[5])>6 || length(p[4])>6 || length(p[5])>6) exit 1
+            if (t[4]+0<p[4]+0 || (t[4]+0==p[4]+0 && t[5]+0<p[5]+0)) exit 1
+        }
+    '
+}
+compare_versions '0.1.35+inseego.51-4' || fail 'invalid package version or downgrade below the SVN 9 minimum'
+current=
+if [ -e "$release" ]; then
+    safe_file "$release" && test "$(wc -c <"$release")" -le 128 ||
+        fail 'unsafe SVN 9 release record'
+    current=$(awk '
+        NR!=1 || NF!=2 || $0!=($1 " " $2) || $2 !~ /^[0-9a-f]+$/ || length($2)!=64 {bad=1}
+        END {if (bad || NR!=1) exit 1; print $1}
+    ' "$release") || fail 'invalid SVN 9 release record'
+    compare_versions "$current" || fail 'invalid installed version or SVN 9 downgrade'
+    if [ "$current" = "$version" ]; then
+        test "$(cat "$release")" = "$version $runtime_sha256" ||
+            fail 'the signed runtime conflicts with the installed SVN 9 release'
+    fi
+fi
+if [ "$mode" = --check ]; then
+    echo "Feed signature verified. Published package: $version."
+    exit 0
+fi
+
+fetch "$filename" "$size" || fail 'could not download the signed package'
+test "$(wc -c <"$tmp/$filename")" -eq "$size" || fail 'package size did not verify'
+printf '%s  %s\n' "$package_sha256" "$tmp/$filename" | sha256sum -c - >/dev/null ||
+    fail 'package checksum did not verify'
+
+if [ "$mode" = --check-local ]; then
+    echo "Feed signature and local package verified: $version."
+    exit 0
+fi
+
+# opkg re-verifies the ephemeral feed using the same pinned public key.
+mkdir "$tmp/lists" "$tmp/config"
+cat >"$tmp/verify" <<'VERIFY'
+#!/bin/sh
+set -eu
+[ "$#" = 3 ] && [ "$1" = verify ] || exit 1
+exec usign -V -p "$FX4K_SVN9_FEED_KEY" -m "$3" -x "$2"
+VERIFY
+chmod 700 "$tmp/verify"
+printf '%s\n' 'dest root /' 'arch all 1' 'arch aarch64_cortex-a53 10' 'option check_signature' \
+    "option verify_program $tmp/verify" "option tmp_dir $tmp" \
+    "lists_dir ext $tmp/lists" "src fx4k_svn9 file://$tmp" >"$tmp/opkg.conf"
+feed_opkg() { FX4K_SVN9_FEED_KEY="$key" OPKG_CONF_DIR="$tmp/config" opkg -f "$tmp/opkg.conf" "$@"; }
+
+installed_version() {
+    status=$(feed_opkg status "$package") || return 1
+    if [ -n "$status" ]; then
+        printf '%s\n' "$status" | awk -v pkg="$package" '
+            /^Package:/ {np++; if ($0 != "Package: " pkg) bad=1}
+            /^Architecture:/ {na++; if ($0 != "Architecture: aarch64_cortex-a53") bad=1}
+            /^Version:/ {nv++; if (NF!=2) bad=1; v=$2}
+            /^Status:/ {ns++; if ($NF!="installed") bad=1}
+            END {if (bad || np!=1 || na!=1 || nv!=1 || ns!=1) exit 1; print v}
+        '
+    fi
+}
+installed=$(installed_version) || fail 'unexpected existing SVN 9 package state'
+action=install
+if [ -n "$installed" ]; then
+    compare_versions "$installed" || fail 'invalid package state or SVN 9 downgrade'
+    test "$current" = "$installed" || fail 'SVN 9 package and release record do not agree'
+    action=upgrade
+fi
+if [ "$installed" != "$version" ]; then
+    feed_opkg update || fail 'opkg rejected the SVN 9 feed'
+    cmp -s "$tmp/Packages" "$tmp/lists/fx4k_svn9" &&
+        cmp -s "$tmp/Packages.sig" "$tmp/lists/fx4k_svn9.sig" ||
+        fail 'opkg did not retain the verified SVN 9 index and signature'
+    feed_opkg "$action" "$package" || fail 'could not apply the SVN 9 package'
+fi
+
+test "$(installed_version)" = "$version" && safe_file "$release" &&
+    test "$(cat "$release")" = "$version $runtime_sha256" && healthy_app ||
+    fail 'the signed release did not become active'
+test "$(legacy_state)" = "$legacy_before" || fail 'SVN 7 release record changed unexpectedly'
+echo "CustomGUI $version verified."
