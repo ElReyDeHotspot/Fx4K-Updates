@@ -1,14 +1,14 @@
 Package: qmanager-inseego-svn9
-Version: 0.1.35+inseego.51-14
+Version: 0.1.35+inseego.51-15
 Architecture: aarch64_cortex-a53
-Installed-Size: 25997941
+Installed-Size: 26599779
 Section: admin
 Priority: optional
 Maintainer: ElReyDeHotspot
 Description: FX4210 SVN9 QManager. Chester Tech Repairs (Chester Tech) | chestertechrepairs@gmail.com | https://chestertechrepairs.com/
 X-Fx4K-Channel: svn9
-X-Fx4K-Runtime-SHA256: 185bdaa8e14a0f7c03aea71880f2b80692721984c04713fd24e69120733c94f1
-Filename: qmanager-inseego-svn9_0.1.35+inseego.51-14_aarch64_cortex-a53.ipk
-Size: 9616855
-SHA256sum: ff54dcc2a4b71279dd54bfd841bde346df997fa487bd1daae906431c3302b378
+X-Fx4K-Runtime-SHA256: 0f5f41303559ab11e63db67417f299d9607ea9c15cae46ea9ce28a1affd14aab
+Filename: qmanager-inseego-svn9_0.1.35+inseego.51-15_aarch64_cortex-a53.ipk
+Size: 9696658
+SHA256sum: ef64896a51cde4b5726a96d078fd65adea17ecb94383fcabd08cb542d3dc27d4
 
