@@ -1,12 +1,12 @@
 Package: qmanager-inseego
-Version: 0.1.35+inseego.51-14
+Version: 0.1.35+inseego.51-15
 Architecture: aarch64_cortex-a53
-Installed-Size: 18163273
+Installed-Size: 18215290
 Section: admin
 Priority: optional
 Maintainer: ElReyDeHotspot
 Description: FX4210 SVN7 QManager. Chester Tech Repairs (Chester Tech) | chestertechrepairs@gmail.com | https://chestertechrepairs.com/
-Filename: qmanager-inseego_0.1.35+inseego.51-14_aarch64_cortex-a53.ipk
-Size: 17720436
-SHA256sum: ad7f1a864daa649ec44ebfb7c73c08c7ef3b34ee03349ce8dc613464de755feb
+Filename: qmanager-inseego_0.1.35+inseego.51-15_aarch64_cortex-a53.ipk
+Size: 17772038
+SHA256sum: fea10a9b49f9261a25faa1c7e54cd78992835f117a910d489b96fcfc575278c2
 

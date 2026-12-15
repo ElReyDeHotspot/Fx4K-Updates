@@ -4,15 +4,14 @@ Open **System Settings → Software Update** and select **Check for updates**. Q
 
 | FX4200 / FX4210 modem firmware | Current QManager version |
 | --- | --- |
-| 2.27.1 SVN 7 | `0.1.35+inseego.51-14` |
-| 2.27.3 SVN 9 | `0.1.35+inseego.51-14` |
+| 2.27.1 SVN 7 | `0.1.35+inseego.51-15` |
+| 2.27.3 SVN 9 | `0.1.35+inseego.51-15` |
 
 ## What changed
 
-- **Home and navigation** restore the full menu, battery card and charge limits on supported clean SVN9 installations. Both revisions use the same sidebar and dashboard.
-- **SIM Selection** uses the same layout and shows the actions available on each installation. Clean SVN9 supports an eSIM status check. **Cell Scanner** shows measured cells and reports when no data is available.
-- **AT Terminal** accepts one AT command at a time after sign-in. Commands can change modem settings, disconnect service or reboot the device. Check the command before sending it.
-- **APN** shows the selected APN and the modem PDP context. **IMEI repair** keeps review and confirmation separate.
+- Open **System Settings → Software Update → Storage Maintenance** and select **Analyze storage** to see available space, files eligible for cleanup and space reserved for rollback. **Clean now** is available when there are eligible files.
+- **Automatic cleanup** is on by default. QManager keeps rollback files for the rest of the current boot. After a later restart, it checks the dashboard and installed files before removing those files.
+- If you turn automatic cleanup off, you can still analyze storage and clean up eligible files manually.
 
 Each firmware uses its own signed package. Updating QManager leaves your Inseego firmware in place. Checking for updates and downloading a release require internet access.
 
